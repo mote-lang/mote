@@ -1,5 +1,7 @@
 # Mote
 
+[![test](https://github.com/mote-lang/mote/actions/workflows/test.yml/badge.svg)](https://github.com/mote-lang/mote/actions/workflows/test.yml)
+
 A programming language for code written by AI agents: strict enough to catch many mistakes
 before running, and limited enough that unreviewed code can do little harm.
 

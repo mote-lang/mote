@@ -1,0 +1,40 @@
+# Publishes a release when a version tag such as v0.5.0 is pushed. Started by hand, it only makes the packages
+# and shows their checksums.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write       # to create the release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The tag must be the version in VERSION
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - run: make package
+      - name: Publish
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Mote $version" --generate-notes \
+            "build/release/mote-$version-mac-x86_64.tar.gz" \
+            "build/release/mote-$version-linux-x86_64.tar.gz" \
+            "build/release/mote-$version-sha256.txt"

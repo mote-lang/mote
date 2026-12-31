@@ -129,9 +129,14 @@ A version has a tag such as `v0.4.0`. `git checkout v0.4.0 && make` builds exact
 | 0.3.0 | `33c873f` | no C | nothing else |
 | 0.4.0 | its tag | Apache 2.0 licence, packages to download, and git guards the chain | nothing else |
 
-To release one: change `VERSION` and this table, run `make freeze`, commit, and run `make package`. Then tag the
-commit, push it with its tags, and add the files in `build/release/` to a release on GitHub. The same source gives
-the same package, byte for byte.
+To release one:
+
+1. Change `VERSION`, this table, and the version in the download commands of `README.md` and `BUILDING.md`.
+2. Run `make freeze`, commit, and push. Wait until the tests on GitHub pass.
+3. `git tag -a v0.5.0 -m "Mote 0.5.0"`, then `git push origin v0.5.0`.
+
+GitHub then tests again, makes the packages and publishes the release (`.github/workflows/release.yml`). The same
+source gives the same package, byte for byte, so `make package` can check what was published.
 
 ## 6. Where the waiting time goes
 

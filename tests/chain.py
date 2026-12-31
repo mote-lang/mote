@@ -4,8 +4,10 @@ A version of the compiler can be lost for ever if its source uses something that
 understands. Git keeps the chain: each version that `make freeze` stored in bootstrap/ has a tag, bootstrap-1,
 bootstrap-2 and so on. The first is the last commit that still has the compiler in C.
 
-usage: python3 tests/chain.py            rebuilds every version with the one before it
-       python3 tests/chain.py --from-c   the same, but starts from C, without believing any stored compiler
+usage: python3 tests/chain.py [--from-c] [--no-tag-yet]
+                                         rebuilds every version with the one before it. --from-c starts from C,
+                                         without believing any stored compiler. --no-tag-yet is for a pull
+                                         request, which gets its tag when it is merged
        python3 tests/chain.py commit     checks what is about to be committed (.githooks/pre-commit)
        python3 tests/chain.py tag        gives the last commit a tag if it stored a compiler (post-commit)
 """
@@ -119,7 +121,7 @@ def from_c(version):
     return (place / "build/trusted").read_bytes()
 
 
-def check_chain(start_with_c):
+def check_chain(start_with_c, may_lack_tag):
     names = tags()
     if not names or names != [f"bootstrap-{i + 1}" for i in range(len(names))]:
         sys.exit(f"tags are missing, the ones here are: {names}. Try `git fetch --tags`.")
@@ -138,20 +140,26 @@ def check_chain(start_with_c):
         if wrong:
             sys.exit(f"{name}: {' and '.join(wrong)} cannot be rebuilt from {older}")
         print(f"{name}: built with {older}, the same as the stored ones")
-    if stored_files("HEAD") != stored_files(names[-1]):
-        sys.exit("the last commit has a stored compiler without a tag: run `python3 tests/chain.py tag`")
     compiler, problem = rebuild(compiler, "HEAD")
     if compiler is None:
-        sys.exit(f"HEAD: {problem}")
+        sys.exit(f"the last commit, built with {names[-1]}: {problem}")
+    if stored_files("HEAD") != stored_files(names[-1]):
+        wrong = differences(compiler, "HEAD")
+        if wrong:
+            sys.exit(f"the last commit: {' and '.join(wrong)} cannot be rebuilt from {names[-1]}")
+        if not may_lack_tag:
+            sys.exit("the last commit stores a compiler without a tag: run `python3 tests/chain.py tag`, "
+                     "and push the tag")
+        print("the last commit stores a new compiler, which needs a tag once it is merged")
     print("the last commit can be built from its history")
 
 
-what = sys.argv[1] if len(sys.argv) > 1 else ""
-if what == "commit":
+what = sys.argv[1:]
+if what == ["commit"]:
     check_commit()
-elif what == "tag":
+elif what == ["tag"]:
     add_tag()
-elif what in ("", "--from-c"):
-    check_chain(what == "--from-c")
+elif set(what) <= {"--from-c", "--no-tag-yet"}:
+    check_chain("--from-c" in what, "--no-tag-yet" in what)
 else:
     sys.exit(__doc__)

@@ -80,13 +80,18 @@ This also needs Python 3, for the tests. Run `make hooks` once: git then checks 
 1. Change `compiler/mote.mt`, or `runtime/runtime.mt` for what programs use while they run.
 2. `make` builds the compiler with your change, and `make test` tests it.
 3. `make fuzz` tries thousands of damaged programs. `make linux` tests on Linux, and needs Docker.
-4. Commit.
+4. Commit, and open a pull request. GitHub builds and tests it on Linux and on two versions of macOS, and checks
+   that the compiler can still be built from its history.
 
 **A new feature takes two commits**, because the compiler in `bootstrap/` has to understand the source:
 
 1. Teach the compiler the feature, without using it in the compiler's own source. Run `make freeze`, which stores the
    new compiler in `bootstrap/`, and commit everything together.
-2. From then on, the compiler's source may use the feature.
+2. From then on, the compiler's source may use the feature. This has to be a second pull request, because the first
+   one may be merged as a single commit.
+
+Whoever merges a pull request that changes `bootstrap/` runs `python3 tests/chain.py tag` on `main` and pushes the
+tag. Until then the check on `main` fails, so that it is not forgotten.
 
 ## 4. Build from C
 

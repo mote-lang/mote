@@ -1,0 +1,37 @@
+# Builds and tests every change. See docs/BUILDING.md.
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:            # release.yml uses this too
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:               # Mote needs an Intel processor, which `macos-latest` does not have
+        system: [ubuntu-24.04, macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the compiler, without a C compiler
+        run: make CC=false
+      - run: make test
+      - name: Try damaged programs
+        run: python3 tests/fuzz.py 2000
+
+  chain:                    # can the compiler still be built from its history, starting from C?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0    # all commits and tags
+      - run: python3 tests/chain.py --from-c ${{ github.event_name == 'pull_request' && '--no-tag-yet' || '' }}
