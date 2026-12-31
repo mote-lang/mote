@@ -14,6 +14,7 @@ enum { V = BORROW_NONE, R = BORROW_REF, M = BORROW_MUT_REF };
 static const Builtin builtins[] = {
     {"print", 1, {ANY}},
     {"readInput", 0, {0}},
+    {"readBytes", 0, {0}},
     {"add", 2, {M, V}},
     {"insert", 3, {M, V, V}},
     {"removeLast", 1, {M}},

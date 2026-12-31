@@ -520,6 +520,7 @@ static char *gen_builtin(Gen *g, Expr *e) {
     char *value = text("t%d", ++g->next), *error = text("t%d", ++g->next), *call;
     printf("%s %s;\nmote_string %s;\n", out == TY_INT ? "int64_t" : ctype(out), value, error);
     if (IS("readInput")) call = text("mote_read_input(&%s, &%s)", value, error);
+    else if (IS("readBytes")) call = text("mote_read_bytes(&%s, &%s)", value, error);
     else if (IS("fromBytes")) call = text("mote_from_bytes(%s, &%s, &%s)", x, value, error);
     else if (IS("parseDouble")) call = text("mote_parse_double(%s, &%s, &%s)", x, value, error);
     else call = text("mote_parse_whole(%s, %s, &%s, &%s)", x, IS("parseInt") ? "INT32_MIN, INT32_MAX" : "INT64_MIN, INT64_MAX", value, error);

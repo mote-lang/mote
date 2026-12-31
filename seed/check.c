@@ -576,6 +576,7 @@ static int check_builtin(Checker *c, Expr *e, int call) {
     Str f = e->text;
 #define IS(name) str_is(f, name)
     if (IS("readInput")) return make_type(TY_RESULT, NULL, TY_STRING, 0);
+    if (IS("readBytes")) return make_type(TY_RESULT, NULL, make_type(TY_LIST, NULL, TY_BYTE, 0), 0);
 
     if (IS("print") || IS("toString")) {
         int t = IS("print") ? check_seen(c, a, 0, call) : check_value(c, a->value, 0);
@@ -672,7 +673,7 @@ static int check_call(Checker *c, Expr *e) {
         for (Param *p = f->params; p; p = p->next, a = a->next) {
             if (p->mark == BORROW_REF || p->mark == BORROW_MUT_REF)
                 check_lent(c, a, p->type->id, p->mark, call);
-            else if (a->mark == BORROW_NONE) check_value(c, a->value, p->type->id);
+            else if (a->mark == BORROW_NONE || !is_place(a->value)) check_value(c, a->value, p->type->id);
             else check_place(c, a->value, false);
         }
         result = f->result->id;
@@ -686,7 +687,7 @@ static int check_call(Checker *c, Expr *e) {
             c->function->callees = edge;
         }
     } else {
-        if (str_is(e->text, "print") || str_is(e->text, "readInput")) {
+        if (str_is(e->text, "print") || str_is(e->text, "readInput") || str_is(e->text, "readBytes")) {
             if (c->in_contract)
                 report(e->pos, "contract-changes", "A contract cannot print or read input.", NULL, e->text);
             c->function->acts = true;

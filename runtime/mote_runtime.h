@@ -630,17 +630,28 @@ static void mote_print_double(double x) {
     mote_print(&s);
     mote_string_drop(&s);
 }
-static bool mote_read_input(mote_string *out, mote_string *error) {
+static bool mote_read_all(mote_string *out, mote_string *error) {
     mote_string s = {0};
     char part[65536];
     size_t n;
     while ((n = fread(part, 1, sizeof part, stdin)) > 0) mote_append_bytes(&s, part, (int64_t)n);
-    if (ferror(stdin) || !mote_is_utf8(s.p, s.len)) {
-        *error = mote_message(ferror(stdin) ? "the input could not be read" : "the input is not valid UTF-8");
-        mote_string_drop(&s);
-        return false;
-    }
     *out = s;
+    if (!ferror(stdin)) return true;
+    mote_string_drop(&s);
+    *error = mote_message("the input could not be read");
+    return false;
+}
+static bool mote_read_input(mote_string *out, mote_string *error) {
+    if (!mote_read_all(out, error)) return false;
+    if (mote_is_utf8(out->p, out->len)) return true;
+    mote_string_drop(out);
+    *error = mote_message("the input is not valid UTF-8");
+    return false;
+}
+static bool mote_read_bytes(mote_list *out, mote_string *error) {
+    mote_string s;
+    if (!mote_read_all(&s, error)) return false;
+    *out = (mote_list){s.p, s.len, s.cap}; // one byte for each item, so the block can be reused
     return true;
 }
 

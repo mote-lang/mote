@@ -532,7 +532,8 @@ mistaken for the start of the function's body.
 | Function | Does |
 |---|---|
 | `print(x)` | prints a number, boolean or `String` and a new line |
-| `readInput()` | returns all input as `Result<String>` |
+| `readInput()` | returns all input as `Result<String>`, which fails if it is not valid UTF-8 |
+| `readBytes()` | returns all input as `Result<List<byte>>` |
 | `add(mut ref list, x)` | adds to the end |
 | `insert(mut ref list, i, x)` | puts `x` at position `i` and moves the later items up |
 | `removeLast(mut ref list)` | takes out the last item and returns it as `Option<T>` |

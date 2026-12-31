@@ -35,3 +35,5 @@ Result<int> questions(Option<int> o, int i) {
 }
 Result<void> emptyReturn() { return; }          //! return-value
 void main() { }
+int half(int n) { return n / 2; }
+void literalWithMark() { print(half(ref 3)); }  //! ref-not-needed
