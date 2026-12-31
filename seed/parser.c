@@ -584,6 +584,7 @@ static Stmt *parse_if(Parser *p) {
     Stmt *first = NULL, **end = &first;
     for (;;) { // a loop, so that a long chain of `else if` does not nest
         Stmt *s = new_stmt(S_IF, take(p)->pos);
+        s->chained = first != NULL;
         s->value = parse_condition(p);
         s->body = parse_body(p);
         *end = s;

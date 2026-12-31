@@ -21,9 +21,9 @@ void values(ref Map<String, int> m, Option<int> o, mut ref Map<String, int> chan
     int j = orElse(5, 6);                       //! type-mismatch
     String k = toString("x");                   //! type-mismatch
     long l = toLong("5");                       //! type-mismatch
-    for (int x : 5) { }                         //! type-mismatch
+    for (int x : 5) { }                         //! not-a-list
     for (String x : h) { }                      //! type-mismatch
-    for (String x : m) { }                      //! type-mismatch
+    for (String x : m) { }                      //! move-borrowed
     for (ref String x : m) { }                  //! not-a-list
     print(join(["a"], 5));                      //! type-mismatch
 }

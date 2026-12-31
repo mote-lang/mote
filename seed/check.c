@@ -851,8 +851,10 @@ static void check_bindings(Checker *c, Arm *a, int type, int which, Mark mark) {
 
 static void check_enum_arms(Stmt *s, int type) {
     int n = case_count(type);
+    bool good = true;
     for (Arm *a = s->arms; a; a = a->next) {
         if (a->kind != ARM_CASE) {
+            good = false;
             report_types(a->pos, "bad-pattern", "A `switch` on an enum lists its cases.", NULL, type_name(type),
                          a->text);
             continue;
@@ -865,7 +867,7 @@ static void check_enum_arms(Stmt *s, int type) {
                 report_related(a->pos, "repeated-case", "This case was already handled.", "Remove it.", a->text,
                                b->pos);
     }
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n && good; i++) {
         Arm *a = s->arms;
         while (a && !same(a->text, case_name(type, i))) a = a->next;
         if (a) continue;
@@ -1083,7 +1085,7 @@ static void check_statement(Checker *c, Stmt *s) {
             check_block(c, s->body);
             join(c, &after);
             restore(c, skipped);
-            if (!s->other || s->other->kind != S_IF || s->other->next) break;
+            if (!s->other || !s->other->chained) break;
         }
         check_block(c, s->other);
         join(c, &after);

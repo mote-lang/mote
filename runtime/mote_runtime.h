@@ -4,13 +4,13 @@
 // a variable that was moved on only one branch can still be dropped safely.
 #include <errno.h>
 #include <math.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/resource.h>
 #include <unistd.h>
 
 typedef struct { // text is always valid UTF-8; cap 0 means that p is not ours to free
@@ -661,12 +661,6 @@ static long mote_setting(const char *name) {
     return value > 0 ? value : 0;
 }
 static void mote_start(void) {
-    char here;
-    struct rlimit stack;
-    size_t size = 8u << 20;
-    if (getrlimit(RLIMIT_STACK, &stack) == 0 && stack.rlim_cur != RLIM_INFINITY && stack.rlim_cur < size)
-        size = (size_t)stack.rlim_cur;
-    mote_stack_end = (char *)((uintptr_t)&here - size + size / 4); // the rest is for one large call
     for (int i = 0; i < 128; i++) mote_ascii[i] = (char)i;
     mote_json = mote_setting("MOTE_JSON") != 0;
     long seconds = mote_setting("MOTE_SECONDS"), megabytes = mote_setting("MOTE_MEGABYTES");
@@ -695,4 +689,27 @@ static int mote_failed(const mote_string *message) {
         fputc('\n', stderr);
     }
     return 1;
+}
+
+// The program runs in a thread of its own, because only there can we choose the size of the stack.
+#define MOTE_STACK ((size_t)64 << 20)
+static int (*mote_program)(void);
+static int mote_exit_code;
+static void *mote_thread(void *unused) {
+    char here;
+    mote_stack_end = (char *)((uintptr_t)&here - MOTE_STACK + MOTE_STACK / 8); // room for one last call
+    mote_exit_code = mote_program();
+    if (!mote_exit_code) mote_exit_code = mote_finish();
+    return unused;
+}
+static int mote_run(int (*program)(void)) {
+    pthread_attr_t attributes;
+    pthread_t thread;
+    mote_start();
+    mote_program = program;
+    if (pthread_attr_init(&attributes) || pthread_attr_setstacksize(&attributes, MOTE_STACK) ||
+        pthread_create(&thread, &attributes, mote_thread, NULL))
+        mote_stop(0, "out-of-memory", "The program could not be started.");
+    pthread_join(thread, NULL);
+    return mote_exit_code;
 }

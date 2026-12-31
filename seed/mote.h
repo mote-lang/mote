@@ -143,7 +143,7 @@ typedef enum {
     S_DECLARE,  // mark (MUT_ONLY or none), type, name, value
     S_ASSIGN,   // op, target, value
     S_EXPR,     // value
-    S_IF,       // value, body, other (a block, or a single S_IF for `else if`)
+    S_IF,       // value, body, other (a block, or a single `chained` S_IF)
     S_WHILE,    // value, body
     S_EACH,     // mark, type, name, value, body
     S_COUNT,    // type, name, value, condition, op (+= or -=), step, body
@@ -163,6 +163,7 @@ typedef struct Stmt {
     Str name;
     Expr *target, *value, *condition, *step; // step is NULL for ++ and --
     struct Stmt *body, *other;
+    bool chained; // an `if` that follows `else`
     struct Arm *arms;
 } Stmt;
 

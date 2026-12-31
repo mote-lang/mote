@@ -77,7 +77,7 @@ def run_program(path):
     with tempfile.TemporaryDirectory() as folder:
         c = pathlib.Path(folder, "a.c")
         c.write_text(out)
-        r = subprocess.run(["cc", "-std=c11", "-w", "-O1", "-fsanitize=undefined", "-fno-sanitize-recover=all",
+        r = subprocess.run(["cc", "-std=gnu11", "-w", "-O1", "-fsanitize=undefined", "-fno-sanitize-recover=all",
                             "-I", ROOT / "runtime", "-o", f"{folder}/a", c, "-lm"], capture_output=True)
         if r.returncode:
             return "the C compiler refused it: " + r.stderr.decode()[:1000]

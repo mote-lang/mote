@@ -640,11 +640,16 @@ static char *gen_value(Gen *g, Expr *e) {
 
 // ---- Statements ----
 
-static void gen_condition(Gen *g, Expr *e, const char *before, const char *after) {
+// The braces around each step end the life of its variables in C, which keeps the stack small.
+static char *gen_condition(Gen *g, Expr *e) {
     int owned = g->owned_count;
+    char *name = text("t%d", ++g->next);
+    printf("bool %s;\n{\n", name);
     char *value = gen_value(g, e);
+    printf("%s = %s;\n", name, value);
     release(g, owned);
-    printf("%s%s%s", before, value, after);
+    printf("}\n");
+    return name;
 }
 
 // Gives names to the values that a case carries. `base` is the enum itself.
@@ -735,13 +740,13 @@ static void gen_count(Gen *g, Stmt *s) {
     release(g, owned);
     add_var(g, s->name, name, type, false, false);
     printf("for (;;) {\n");
-    gen_condition(g, s->condition, "if (!", ") break;\n{\n");
+    printf("if (!%s) break;\n{\n", gen_condition(g, s->condition));
     gen_loop_body(g, s->body, label);
-    printf("}\nagain%d:;\n", label);
+    printf("}\nagain%d:;\n{\n", label);
     char *step = s->step ? gen_value(g, s->step) : "1";
     printf("%s = mote_%s_%s(%s, %s, %d);\n", name, operator_name(s->op), number_name(type), name, step, s->pos.line);
     release(g, owned);
-    printf("}\n");
+    printf("}\n}\n");
     g->var_count = vars;
 }
 
@@ -779,15 +784,19 @@ static void gen_statement(Gen *g, Stmt *s) {
     int owned = g->owned_count;
     switch (s->kind) {
     case S_DECLARE: {
-        char *name = var_name(g, s->name), *value = gen_value(g, s->value);
-        printf("%s %s = %s;\n", ctype(s->type->id), name, value);
+        char *name = var_name(g, s->name);
+        printf("%s %s;\n{\n", ctype(s->type->id), name);
+        char *value = gen_value(g, s->value);
+        printf("%s = %s;\n", name, value);
         taken(g, value);
         release(g, owned);
+        printf("}\n");
         own(g, name, s->type->id);
         add_var(g, s->name, name, s->type->id, false, s->mark == MUT_ONLY);
         return;
     }
     case S_ASSIGN: {
+        printf("{\n");
         char *place = gen_place(g, s->target);
         int type = s->target->type;
         if (s->op != P_ASSIGN && type == TY_STRING) {
@@ -803,15 +812,18 @@ static void gen_statement(Gen *g, Stmt *s) {
         }
         break;
     }
-    case S_EXPR: gen_value(g, s->value); break;
+    case S_EXPR:
+        printf("{\n");
+        gen_value(g, s->value);
+        break;
     case S_IF: {
         int label = ++g->next; // jumping to the end keeps a long chain of `else if` flat in C
         do {
-            gen_condition(g, s->value, "if (", ") {\n");
+            printf("if (%s) {\n", gen_condition(g, s->value));
             gen_block(g, s->body);
             printf("goto end%d;\n}\n", label);
             s = s->other;
-        } while (s && s->kind == S_IF && !s->next);
+        } while (s && s->chained);
         printf("{\n");
         gen_block(g, s);
         printf("}\nend%d:;\n", label);
@@ -819,7 +831,7 @@ static void gen_statement(Gen *g, Stmt *s) {
     }
     case S_WHILE:
         printf("for (;;) {\n");
-        gen_condition(g, s->value, "if (!", ") break;\n");
+        printf("if (!%s) break;\n", gen_condition(g, s->value));
         gen_loop_body(g, s->body, 0);
         printf("}\n");
         return;
@@ -833,14 +845,19 @@ static void gen_statement(Gen *g, Stmt *s) {
         gen_each(g, s);
         printf("}\n");
         return;
-    case S_SWITCH: gen_switch(g, s); break;
+    case S_SWITCH:
+        printf("{\n");
+        gen_switch(g, s);
+        break;
     case S_RETURN:
+        printf("{\n");
         if (s->value) {
             char *value = gen_value(g, s->value);
             printf("result = %s;\n", value);
             taken(g, value);
         }
         leave_function(g);
+        printf("}\n");
         g->owned_count = owned;
         return;
     case S_BREAK: case S_CONTINUE:
@@ -851,6 +868,7 @@ static void gen_statement(Gen *g, Stmt *s) {
         return;
     }
     release(g, owned);
+    printf("}\n");
 }
 
 static void gen_block(Gen *g, Stmt *s) {
@@ -871,8 +889,8 @@ static void gen_contract(Gen *g, Contract *k) {
         printf("if (result.tag == %d) {\n", which);
         gen_bindings(g, k->names, result, which, "result", true, false);
     }
-    gen_condition(g, k->value, "if (!", text(") mote_stop(%d, \"broken-%s\", \"%s\");\n", k->pos.line, k->ensures ? "ensures" : "requires",
-                                             k->ensures ? "The function did not keep its promise." : "The caller did not meet a requirement."));
+    printf("if (!%s) mote_stop(%d, \"broken-%s\", \"%s\");\n", gen_condition(g, k->value), k->pos.line, k->ensures ? "ensures" : "requires",
+           k->ensures ? "The function did not keep its promise." : "The caller did not meet a requirement.");
     if (k->only_case.n) printf("}\n");
     printf("}\n");
     g->var_count = vars;
@@ -920,8 +938,8 @@ void generate(Program *program) {
     for (Decl *d = program->decls; d; d = d->next)
         if (d->kind == D_FUNCTION) gen_function(&g, d);
     int result = find_decl(program, D_FUNCTION, (Str){"main", 4})->result->id;
-    printf("int main(void) {\nmote_start();\n");
+    printf("static int start(void) {\n");
     if (result == TY_VOID) printf("f_main();\n");
     else printf("T%d r = f_main();\nif (r.tag == 1) return mote_failed(&r.u.c1.f0);\n", result);
-    printf("return mote_finish();\n}\n");
+    printf("return 0;\n}\nint main(void) { return mote_run(start); }\n");
 }

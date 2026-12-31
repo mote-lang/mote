@@ -7,14 +7,14 @@ ADDRESS := $(shell mkdir -p build && echo 'int main(void) { return 0; }' > build
 	build/probe 2>/dev/null && echo address,)
 SANITIZE = -fsanitize=$(ADDRESS)undefined -fno-sanitize-recover=all -DSEPARATE_BLOCKS
 
-SOURCES = $(wildcard compiler/*.c)
+SOURCES = $(wildcard seed/*.c)
 
-build/mote-seed: $(SOURCES) compiler/mote.h
+build/mote-seed: $(SOURCES) seed/mote.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) -o $@ $(SOURCES)
 
 # The same program, which stops at any memory mistake or undefined behaviour. Tests use this one.
-build/mote-seed-checked: $(SOURCES) compiler/mote.h
+build/mote-seed-checked: $(SOURCES) seed/mote.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(SANITIZE) -o $@ $(SOURCES)
 
