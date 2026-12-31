@@ -77,10 +77,14 @@ def modules_of(path):
     return [(str(p.relative_to(path.parent))[:-3], p.read_bytes()) for p in sorted(path.parent.rglob("*.mt")) if p != path]
 
 
+# The library that comes with Mote. The programs in tests/run and tests/stop, and the examples, can use it.
+LIBRARY = [(str(p.relative_to(ROOT))[:-3], p.read_bytes()) for p in sorted((ROOT / "std").rglob("*.mt"))]
+
+
 def run_program(path):
     """Compiles and runs one program. Returns what is wrong with it, or an empty text."""
     source = path.read_text()
-    modules = modules_of(path)
+    modules = modules_of(path) + (LIBRARY if "import std/" in source else [])
     code, out = compile_mote(source, modules=modules)
     if code:
         return str(lines_and_codes(out) if isinstance(out, list) else out)
@@ -132,6 +136,12 @@ for name in "bad", "imports":
     check(f"modules/{name}", code == 1 and set(found) == set(expected),
           f"missing {[e for e in expected if e not in found]}, extra {[e for e in found if e not in expected]}")
 
+public = set(re.findall(r"^public .*?(\w+)\(", dict(LIBRARY)["std/strings"].decode(), re.M))
+known = re.search(r"String own = (.*?);", (ROOT / "compiler/library.mt").read_text(), re.S)[1]
+listed = set(re.findall(r"^\| `strings\.(\w+)\(", (ROOT / "docs/SYNTAX.md").read_text(), re.M))
+check("the names of std/strings", public == set(re.findall(r"\w+", known)) == listed,
+      f"std/strings.mt {sorted(public)}, compiler/library.mt {known}, docs/SYNTAX.md {sorted(listed)}")
+
 blocks = skipped = 0
 for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:
     text = path.read_text()
@@ -145,11 +155,11 @@ for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:
             source = re.sub(r"(?<!&)&(?=\w)", "ref ", source.replace("&mut ", "mut ref "))
         # Examples that use names from the text around them can only be checked for their syntax.
         declares = re.match(r"(import|public|struct|enum|[\w<>, ]+ \w+\()", source)
-        whole = declares and "void main()" in source and "import " not in source
+        whole = declares and "void main()" in source and not re.search(r"^import (?!std/)", source, re.M)
         if not declares:
             source = "void example() {\n" + source + "}\n"
         blocks += 1
-        code, errors = compile_mote(source, "check" if whole else "syntax")
+        code, errors = compile_mote(source, "check" if whole else "syntax", LIBRARY if whole and "import std/" in source else [])
         check(name, code == 0, lines_and_codes(errors))
 print(f"{blocks} examples in the docs checked, {skipped} sketches skipped")
 

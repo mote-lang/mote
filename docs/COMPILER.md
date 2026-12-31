@@ -24,6 +24,7 @@ linker or system library. It makes files for macOS and Linux, on 64-bit Intel pr
 | `compiler/check/` | names, ownership, borrowing and contracts |
 | `compiler/native/` | machine code and executable files |
 | `runtime/runtime.mt` | the runtime in Mote: memory, text, lists, maps, numbers, input, output and limits. The compiler reads it before every program |
+| `std/` | the library that programs can import, in ordinary Mote |
 | `bootstrap/mac`, `bootstrap/linux` | the compiler, compiled. It builds the next one |
 | `bin/mote` | the command that connects the compiler and the program |
 | `tests/` | see the top of `run.py` |

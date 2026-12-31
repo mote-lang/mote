@@ -93,7 +93,9 @@ deleted. `COMPILER.md` section 3 says where to find it.
 1. **Done:** the compiler is divided into 14 modules. It is the largest Mote program, so it was the real test of the
    design. The rule against circles cost nothing: only two small functions had to move. Of 440 declarations, 184
    became public. The price of always writing the module's name is long lines, above all in lists of parameters.
-2. A small standard library, `std/...`, in ordinary Mote without raw memory. First the missing text functions.
+2. **Started:** a small standard library in ordinary Mote, without raw memory. `std/strings` has the text functions that
+   were missing. Calls to functions and methods that other languages have, such as `toUpperCase`, get an error that
+   names the right one.
 3. `mote outline file.mt`: only the public declarations and contracts, so that an agent need not read a whole library.
 4. Functions and types that take a type. Without them a library cannot offer `Set<T>`, or sort any list by a rule. The
    second also needs a way to pass a function.
@@ -129,6 +131,8 @@ Decide how many may run at once, and whether they share a pool of threads.
   first.
 - Do functions as values (closures) belong in the language? They are natural in JavaScript, but they
   can hold on to borrowed data. Not at first.
+- **Who broke a contract?** When a call breaks a `requires`, the message names the line of the contract, which may be in
+  a library. The line of the call would help more.
 - **Checking one file of a library alone.** Paths start at the folder of the program, so `mote check shop/prices.mt`
   does not find what that file imports. For now, check the program that uses it.
 - What exactly does a permission cover, and where is it written?

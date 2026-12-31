@@ -2,6 +2,7 @@
 
 import messages;
 import lexer;
+import library;
 import syntax;
 
 // ---- Parser: turns tokens into a tree, following the grammar in docs/SYNTAX.md ----
@@ -601,9 +602,10 @@ Result<int> parsePostfix(mut ref Parser p) {
             take(mut ref p);
             int name = expectName(mut ref p, "The name of a field was expected here.")?;
             if (next(ref p, "(")) {
+                String fix = "Call `add(mut ref items, x)`, not `items.add(x)`. "
+                    + "A function of another file needs an `import`.";
                 complainAt(mut ref p, name, "habit-method", "There are no methods. A dot only reads a field.",
-                           "Call `add(mut ref items, x)`, not `items.add(x)`. "
-                            + "A function of another file needs an `import`.");
+                           library.fixFor(ref p.tokens[name].text, ref fix));
                 take(mut ref p);
                 // Not added to the list of calls, because it is already wrong.
                 e = makeExpr(mut ref p, "call", name, e, -1)?;
@@ -1343,12 +1345,14 @@ Result<void> parseImport(mut ref Parser p) {
                        "Rename the file or the folder.");
         }
         path += last;
-        if (path == "std") {
-            good = false;
-            complainAt(mut ref p, token, "not-supported", "`std` is kept for a library that comes with Mote.",
-                       "Rename the file or the folder.");
+        if (!accept(mut ref p, "/")) {
+            if (path == "std") {
+                good = false;
+                complainAt(mut ref p, token, "bad-import", "`std` is the library that comes with Mote.",
+                           "Import one part of it: `import std/strings;`.");
+            }
+            break;
         }
-        if (!accept(mut ref p, "/")) { break; }
         path += "/";
     }
     if (next(ref p, ".") || next(ref p, "type name") || next(ref p, "text")) {

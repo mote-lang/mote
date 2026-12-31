@@ -74,6 +74,10 @@ The checker and the generator must visit expressions in the same order, or owner
 use raw memory: the lexer accepts names that start with `$` only there, and that is the whole safety barrier. The memory
 layouts at its top must match `sizeOf`, `caseSpot` and `nativePlace` in the compiler.
 
+**`std/`** is the library that programs import, such as `std/strings`, in ordinary Mote. `bin/mote` takes these files from
+here and never from the program's folder. A new function in `std/strings` also goes into `compiler/library.mt`, which lets
+errors point to it, and into section 19 of `docs/SYNTAX.md`. `run.py` checks that the three agree.
+
 Most built-in functions need no code of their own in the generator. `nativeBuiltin` calls the runtime function of the same
 name with a `$` (`split` calls `$split`), and passes the line number if that has one more parameter. A new one of this kind
 needs an entry in `builtinMarks`, its types in `checkBuiltin` or `checkTextCall`, the function in the runtime, and a row in `docs/SYNTAX.md`.

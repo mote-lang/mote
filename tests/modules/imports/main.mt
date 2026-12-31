@@ -1,7 +1,8 @@
 import lib/a;
 import lib/none;                                                //! unknown-module
 import other/a;                                                 //! repeated-name
-import std/text;                                                //! not-supported
+import std;                                                     //! bad-import
+import std/missing;                                             //! unknown-module
 import Lib/b;                                                   //! bad-import
 import libB/b;                                                  //! bad-import
 import java.util.List;                                          //! bad-import

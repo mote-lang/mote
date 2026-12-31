@@ -17,6 +17,7 @@ helper() { }                                    //! no-return-type
 
 void main(List<String> args) {                  //! bad-main
     mut List<int> items = [];
+    items.toUpperCase();                        //! habit-method
     items.add(1);                               //! habit-method
     int a = items.get(0) + items.size();        //! habit-method
     Item i = new Item("pen");                   //! habit-new

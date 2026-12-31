@@ -620,6 +620,7 @@ form in its error.
 | `new Map()`, `new HashMap<>()` | `Map {}` |
 | `map.get(k)`, `map.set(k, v)`, `map.put(k, v)` | `get(ref map, k)`, `put(mut ref map, k, v)` |
 | `text.length` | `countBytes(ref text)` or `countChars(ref text)` |
+| `text.startsWith(x)`, `text.includes(x)`, `text.toUpperCase()` | `import std/strings;`, and then `strings.startsWith(ref text, ref x)`, `strings.contains`, `strings.upper` |
 | `map[k] = v` | `put(mut ref map, k, v)` |
 | `null`, `undefined` | `None` |
 | `x.unwrap()`, `x!` | `orStop(x, "why it must exist")` |
@@ -731,4 +732,48 @@ void main() {
 - Variables cannot have the name of a module that the file imports. Two imports in one file cannot end in the same name.
 - Importing runs nothing. A `main` in an imported file is not used.
 - A program can have up to 200 files besides the first, each up to 1 MB.
-- `std` as the first part of a path is kept for a library that will come with Mote.
+- Paths that start with `std/` mean the library that comes with Mote, as the next section says.
+
+## 19. The library that comes with Mote
+
+It is written in ordinary Mote, in the folder `std/`, and a program imports the parts that it uses. Nothing has to be
+installed. So far it has one part.
+
+```java
+import std/strings;
+
+void main() {
+    for (String line : strings.lines("pen, 2\nbook, 10")) {
+        List<String> parts = split(ref line, ", ");
+        print(strings.padEnd(ref parts[0], 6, ".") + strings.padStart(ref parts[1], 4, "."));
+    }
+}
+```
+
+This prints `pen......2` and `book....10`.
+
+### `std/strings`
+
+All arguments that are a `String` are lent, with `ref` for a variable. Positions count characters from 0.
+
+| Function | Does |
+|---|---|
+| `strings.contains(s, part)` | says whether `part` is anywhere in the text |
+| `strings.startsWith(s, start)` | says whether the text starts with `start` |
+| `strings.endsWith(s, end)` | says whether the text ends with `end` |
+| `strings.findFrom(s, part, from)` | returns `Option<int>` with the position where `part` first starts, at `from` or later |
+| `strings.findLast(s, part)` | returns `Option<int>` with the position where `part` last starts |
+| `strings.count(s, part)` | how often `part` occurs. Ones that overlap count once |
+| `strings.replace(s, old, by)` | replaces every `old` |
+| `strings.repeat(s, times)` | the text, `times` times |
+| `strings.upper(s)` | turns `a` to `z` into capitals. All other letters stay, such as `é` |
+| `strings.lower(s)` | turns `A` to `Z` into small letters. All other letters stay |
+| `strings.padStart(s, width, fill)` | adds `fill` before the text until it has `width` characters |
+| `strings.padEnd(s, width, fill)` | the same, after the text |
+| `strings.trimStart(s)` | without spaces, tabs and line ends at the start |
+| `strings.trimEnd(s)` | the same, at the end |
+| `strings.lines(s)` | returns the lines as `List<String>`, without `\n` or `\r\n` |
+| `strings.words(s)` | returns the parts between spaces, tabs and line ends, without empty ones |
+
+An empty `part`, `old` or `fill`, or a negative `from` or `times`, is a mistake in the program where it makes no sense.
+A contract in the library then stops the program.
