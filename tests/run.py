@@ -8,6 +8,9 @@ tests/run/*.mote     must run. `//> text` marks each line that is printed.
 tests/stop/*.mote    must stop. `//! code` marks the line where that happens.
 tests/bad/*.mote     must be rejected. `//! code` marks each expected error, and there must be no others.
 tests/syntax/*.mote  the same, for mistakes in the syntax. Several in one file also test that parsing goes on.
+A file that starts with `// Since stage N` uses something that the compiler in C does not have, and
+`//~ name` marks the similar name that an error suggests.
+
 docs/*.md            every complete example must be accepted, so that the documents stay true.
 """
 import concurrent.futures
@@ -68,6 +71,10 @@ def marks(source):
                   for c in re.findall(r"//! ([a-z-]+)", line))
 
 
+def is_newer(path):
+    return WHICH == "seed" and path.read_text().startswith("// Since stage")
+
+
 def run_program(path):
     """Compiles and runs one program. Returns what is wrong with it, or an empty text."""
     source = path.read_text()
@@ -97,6 +104,7 @@ def run_program(path):
 
 
 programs = sorted((ROOT / "tests/run").glob("*.mote")) + sorted((ROOT / "tests/stop").glob("*.mote"))
+programs = [p for p in programs if not is_newer(p)]
 with concurrent.futures.ThreadPoolExecutor() as pool:
     for path, problem in zip(programs, pool.map(run_program, programs)):
         check(f"{path.parent.name}/{path.name}", not problem, problem)
@@ -107,7 +115,7 @@ if WHICH == "seed":
 
 for path in sorted((ROOT / "tests/bad").glob("*.mote")) + sorted((ROOT / "tests/syntax").glob("*.mote")):
     options = ["--ampersand"] if path.stem.endswith("ampersand") else []
-    if options and WHICH != "seed":
+    if is_newer(path) or (options and WHICH != "seed"):
         continue
     source = path.read_text()
     code, errors = compile_mote(source, False, options=options)
@@ -115,6 +123,10 @@ for path in sorted((ROOT / "tests/bad").glob("*.mote")) + sorted((ROOT / "tests/
     missing = [e for e in expected if e not in found]
     extra = [e for e in found if e not in expected]
     check(path.name, code == 1 and not missing and not extra, f"missing {missing}, extra {extra}")
+    if "//~" in source:
+        expected = [(n, name) for n, line in enumerate(source.split("\n"), 1) for name in re.findall(r"//~ (\w+)", line)]
+        found = [(e["line"], e["similar"]) for e in errors if "similar" in e]
+        check(path.name + " similar names", found == expected, f"found {found}")
 
 blocks = skipped = 0
 for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:

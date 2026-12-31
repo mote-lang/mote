@@ -370,6 +370,29 @@ static void mote_list_swap(mote_list *l, int32_t i, int32_t j, size_t size, int 
         b[k] = c;
     }
 }
+// Sorting moves only whole items. The order is total, so every computer gives the same result:
+// -0.0 comes before 0.0, and NaN comes last.
+static int mote_order_int(const void *a, const void *b) {
+    int32_t x = *(const int32_t *)a, y = *(const int32_t *)b;
+    return (x > y) - (x < y);
+}
+static int mote_order_long(const void *a, const void *b) {
+    int64_t x = *(const int64_t *)a, y = *(const int64_t *)b;
+    return (x > y) - (x < y);
+}
+static int mote_order_byte(const void *a, const void *b) {
+    return (int)*(const uint8_t *)a - (int)*(const uint8_t *)b;
+}
+static int mote_order_double(const void *a, const void *b) {
+    double x = *(const double *)a, y = *(const double *)b;
+    if (isnan(x) || isnan(y)) return (isnan(x) != 0) - (isnan(y) != 0);
+    if (x == y) return (signbit(y) != 0) - (signbit(x) != 0);
+    return x > y ? 1 : -1;
+}
+static int mote_order_text(const void *a, const void *b) { return mote_compare(a, b); }
+static void mote_list_sort(mote_list *l, size_t size, int (*order)(const void *, const void *)) {
+    if (l->len > 1) qsort(l->p, (size_t)l->len, size, order);
+}
 static mote_list mote_list_copy(const mote_list *l, const mote_type *t) {
     mote_enter(0);
     mote_list r = mote_list_sized(l->len, t->size);

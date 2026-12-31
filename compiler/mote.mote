@@ -8,13 +8,13 @@
 // errors. The rest is the name of the file, for the messages.
 //
 // It ends with code 0 if the program was accepted, 1 if there were errors, and 2 if something else
-// went wrong. The compiler in seed/ does the same, and gives exactly the same output.
+// went wrong. It can only use what the last file in stages/ understands: see docs/COMPILER.md.
 //
 // The parts, in order: errors, lexer, parser, types, checker, generator, main.
 
 // ---- Errors ----
 // `message` and `fix` are always written by the compiler. Text from the source goes only into the
-// last three fields, so that a hostile name or comment cannot pass as a message.
+// last four fields, so that a hostile name or comment cannot pass as a message.
 
 struct Error {
     long at;                // the line and column in one number: see `place`
@@ -25,9 +25,13 @@ struct Error {
     String quoted;
     String expected;
     String found;
+    String similar;         // a name that exists, and may be the one that was meant
 }
 
-struct Errors { List<Error> list; }
+struct Errors {
+    List<Error> list;
+    int budget;             // what `suggest` may still do, so that a hostile program cannot keep it busy
+}
 
 long place(int line, int column) { return toLong(line) * 10_000_000 + column; }
 int lineOf(long at) { return toInt(at / 10_000_000); }
@@ -63,7 +67,7 @@ void reportRelated(mut ref Errors errors, long at, ref String code, ref String m
                    ref String quoted, long related) {
     addError(mut ref errors, Error {
         at: at, related: related, code: copy(ref code), message: copy(ref message), fix: copy(ref fix),
-        quoted: shorten(ref quoted), expected: "", found: ""
+        quoted: shorten(ref quoted), expected: "", found: "", similar: ""
     });
 }
 
@@ -76,8 +80,59 @@ void reportTypes(mut ref Errors errors, long at, ref String code, ref String mes
                  ref String expected, ref String found) {
     addError(mut ref errors, Error {
         at: at, related: 0, code: copy(ref code), message: copy(ref message), fix: copy(ref fix),
-        quoted: "", expected: shorten(ref expected), found: shorten(ref found)
+        quoted: "", expected: shorten(ref expected), found: shorten(ref found), similar: ""
     });
+}
+
+int least(int a, int b) {
+    if (a < b) { return a; }
+    return b;
+}
+
+// How many characters must be added, removed, replaced or swapped with the next to turn one name into
+// the other.
+int distance(ref List<String> a, ref List<String> b) {
+    mut List<List<int>> rows = [];      // `rows[i][j]` compares the first `i` characters with the first `j`
+    for (int i = 0; i <= a.length; i++) {
+        mut List<int> row = [i];
+        for (int j = 1; j <= b.length; j++) {
+            if (i == 0) {
+                add(mut ref row, j);
+                continue;
+            }
+            mut int best = least(rows[i - 1][j], row[j - 1]) + 1;
+            if (a[i - 1] == b[j - 1]) {
+                best = least(best, rows[i - 1][j - 1]);
+            } else {
+                best = least(best, rows[i - 1][j - 1] + 1);
+            }
+            if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+                best = least(best, rows[i - 2][j - 2] + 1);
+            }
+            add(mut ref row, best);
+        }
+        add(mut ref rows, row);
+    }
+    return rows[a.length][b.length];
+}
+
+// Adds the most similar of the names that exist to the error that was just reported about `name`.
+void suggest(mut ref Errors errors, long at, ref String name, ref List<String> names) {
+    int last = errors.list.length - 1;
+    List<String> wanted = chars(ref name);
+    if (last < 0 || errors.list[last].at != at || wanted.length > 40) { return; }
+    mut int best = least(wanted.length / 3, 3) + 1;     // names further away than this are a guess
+    for (ref String other : names) {
+        List<String> letters = chars(ref other);
+        if (letters.length > wanted.length + 3 || wanted.length > letters.length + 3) { continue; }
+        errors.budget -= (wanted.length + 1) * (letters.length + 1);
+        if (errors.budget < 0) { return; }
+        int d = distance(ref wanted, ref letters);
+        if (d > 0 && d < best) {
+            best = d;
+            errors.list[last].similar = copy(ref other);
+        }
+    }
 }
 
 String hexDigit(int n) { return slice("0123456789abcdef", n, n + 1); }
@@ -112,18 +167,25 @@ String textSource(ref String name, ref String text) {
     return "  " + name + ": " + quote(ref text) + "\n";
 }
 
-void sortErrors(mut ref List<Error> list) {
-    for (int i = 1; i < list.length; i++) {
-        mut int j = i;
-        while (j > 0 && list[j - 1].at > list[j].at) {
-            swap(mut ref list, j - 1, j);
-            j -= 1;
-        }
+// The errors from the first line to the last. No two have the same place.
+List<Error> inOrder(ref List<Error> list) {
+    mut List<long> places = [];
+    mut Map<long, int> positions = Map {};
+    for (int i = 0; i < list.length; i++) {
+        add(mut ref places, list[i].at);
+        put(mut ref positions, list[i].at, i);
     }
+    sort(mut ref places);
+    mut List<Error> sorted = [];
+    for (long at : places) {
+        int i = orStop(get(ref positions, at), "every place belongs to an error");
+        add(mut ref sorted, copy(ref list[i]));
+    }
+    return sorted;
 }
 
 void printErrors(mut ref Errors errors, ref String file, boolean json) {
-    sortErrors(mut ref errors.list);
+    errors.list = inOrder(ref errors.list);
     mut String out = "";
     if (json) {
         out += "{\"ok\": " + toString(errors.list.length == 0) + ", \"errors\": [";
@@ -140,6 +202,7 @@ void printErrors(mut ref Errors errors, ref String file, boolean json) {
             out += jsonSource("quoted", ref errors.list[i].quoted);
             out += jsonSource("expected", ref errors.list[i].expected);
             out += jsonSource("found", ref errors.list[i].found);
+            out += jsonSource("similar", ref errors.list[i].similar);
             if (related > 0) {
                 out += ", \"related\": {\"line\": " + toString(lineOf(related));
                 out += ", \"column\": " + toString(columnOf(related)) + "}";
@@ -151,6 +214,7 @@ void printErrors(mut ref Errors errors, ref String file, boolean json) {
             out += textSource("source says", ref errors.list[i].quoted);
             out += textSource("expected", ref errors.list[i].expected);
             out += textSource("found", ref errors.list[i].found);
+            out += textSource("similar name", ref errors.list[i].similar);
             if (related > 0) {
                 out += "  see also: line " + toString(lineOf(related)) + ", column ";
                 out += toString(columnOf(related)) + "\n";
@@ -1995,7 +2059,7 @@ struct Checker {
 
 Checker makeChecker(ref Tree p) {
     mut Checker c = Checker {
-        types: makeTypes(p.types.length), errors: Errors { list: [] }, expr_type: [], expr_to: [], bad: Map {},
+        types: makeTypes(p.types.length), errors: Errors { list: [], budget: 5_000_000 }, expr_type: [], expr_to: [], bad: Map {},
         functions: Map {}, structs: Map {}, enums: Map {}, vars: [], loans: [], calls: 0, reached: true,
         in_contract: false, loops: [], current: -1, todos: [], acts: [], callees: []
     };
@@ -2022,46 +2086,46 @@ Checker makeChecker(ref Tree p) {
 
 // How a built-in function takes each argument: `m` for `mut ref`, `r` for `ref`, `v` for the value
 // itself, and `a` where it depends on the type.
-Option<String> builtinMarks(ref String name) {
-    switch (ref name) {
-        case "print" -> { return Some("a"); }
-        case "readInput" -> { return Some(""); }
-        case "readBytes" -> { return Some(""); }
-        case "add" -> { return Some("mv"); }
-        case "insert" -> { return Some("mvv"); }
-        case "removeLast" -> { return Some("m"); }
-        case "removeAt" -> { return Some("mv"); }
-        case "swap" -> { return Some("mvv"); }
-        case "put" -> { return Some("mvv"); }
-        case "get" -> { return Some("ra"); }
-        case "has" -> { return Some("ra"); }
-        case "remove" -> { return Some("ma"); }
-        case "keys" -> { return Some("r"); }
-        case "countBytes" -> { return Some("r"); }
-        case "countChars" -> { return Some("r"); }
-        case "split" -> { return Some("rr"); }
-        case "join" -> { return Some("rr"); }
-        case "find" -> { return Some("rr"); }
-        case "slice" -> { return Some("rvv"); }
-        case "chars" -> { return Some("r"); }
-        case "toBytes" -> { return Some("r"); }
-        case "fromBytes" -> { return Some("r"); }
-        case "trim" -> { return Some("r"); }
-        case "copy" -> { return Some("r"); }
-        case "orElse" -> { return Some("vv"); }
-        case "orStop" -> { return Some("vr"); }
-        case "orFail" -> { return Some("vr"); }
-        case "stop" -> { return Some("r"); }
-        case "toInt" -> { return Some("v"); }
-        case "toLong" -> { return Some("v"); }
-        case "toDouble" -> { return Some("v"); }
-        case "toByte" -> { return Some("v"); }
-        case "toString" -> { return Some("v"); }
-        case "parseInt" -> { return Some("r"); }
-        case "parseLong" -> { return Some("r"); }
-        case "parseDouble" -> { return Some("r"); }
-        default -> { return None; }
-    }
+Map<String, String> builtinMarks() {
+    mut Map<String, String> marks = Map {};
+    put(mut ref marks, "print", "a");
+    put(mut ref marks, "readInput", "");
+    put(mut ref marks, "readBytes", "");
+    put(mut ref marks, "add", "mv");
+    put(mut ref marks, "insert", "mvv");
+    put(mut ref marks, "removeLast", "m");
+    put(mut ref marks, "removeAt", "mv");
+    put(mut ref marks, "swap", "mvv");
+    put(mut ref marks, "sort", "m");
+    put(mut ref marks, "put", "mvv");
+    put(mut ref marks, "get", "ra");
+    put(mut ref marks, "has", "ra");
+    put(mut ref marks, "remove", "ma");
+    put(mut ref marks, "keys", "r");
+    put(mut ref marks, "countBytes", "r");
+    put(mut ref marks, "countChars", "r");
+    put(mut ref marks, "split", "rr");
+    put(mut ref marks, "join", "rr");
+    put(mut ref marks, "find", "rr");
+    put(mut ref marks, "slice", "rvv");
+    put(mut ref marks, "chars", "r");
+    put(mut ref marks, "toBytes", "r");
+    put(mut ref marks, "fromBytes", "r");
+    put(mut ref marks, "trim", "r");
+    put(mut ref marks, "copy", "r");
+    put(mut ref marks, "orElse", "vv");
+    put(mut ref marks, "orStop", "vr");
+    put(mut ref marks, "orFail", "vr");
+    put(mut ref marks, "stop", "r");
+    put(mut ref marks, "toInt", "v");
+    put(mut ref marks, "toLong", "v");
+    put(mut ref marks, "toDouble", "v");
+    put(mut ref marks, "toByte", "v");
+    put(mut ref marks, "toString", "v");
+    put(mut ref marks, "parseInt", "r");
+    put(mut ref marks, "parseLong", "r");
+    put(mut ref marks, "parseDouble", "r");
+    return marks;
 }
 
 void checkArgument(ref Tree p, mut ref Errors errors, ref Item arg, ref String wanted, long declared) {
@@ -2113,6 +2177,7 @@ String letterOf(ref String mark) {
 }
 
 void checkCalls(ref Tree p, mut ref Checker c, mut ref Errors errors) {
+    Map<String, String> builtins = builtinMarks();
     for (int k = p.calls.length - 1; k >= 0; k--) {
         int e = p.calls[k];
         mut List<String> marks = [];
@@ -2127,12 +2192,15 @@ void checkCalls(ref Tree p, mut ref Checker c, mut ref Errors errors) {
                 add(mut ref declared, param.at);
             }
         } else {
-            switch (builtinMarks(ref p.exprs[e].text)) {
+            switch (get(ref builtins, ref p.exprs[e].text)) {
                 case Some(letters) -> { marks = chars(ref letters); }
                 case None -> {
                     put(mut ref c.bad, e, true);
                     report(mut ref errors, p.exprs[e].at, "unknown-function", "There is no function with this name.",
                            "Declare it, or use a built-in function.", ref p.exprs[e].text);
+                    mut List<String> names = keys(ref c.functions);
+                    for (String name : keys(ref builtins)) { add(mut ref names, name); }
+                    suggest(mut ref errors, p.exprs[e].at, ref p.exprs[e].text, ref names);
                     continue;
                 }
             }
@@ -2353,6 +2421,10 @@ int resolveNew(ref Tree p, mut ref Checker c, int node) {
     if (d2 >= 0) { return makeType(mut ref c.types, "enum", d2, 0, 0); }
     report(mut ref c.errors, at, "unknown-type", "There is no type with this name.",
            "Declare it, or check the spelling.", ref name);
+    mut List<String> names = ["int", "long", "double", "byte", "boolean", "String", "List", "Map", "Option", "Result"];
+    for (String other : keys(ref c.structs)) { add(mut ref names, other); }
+    for (String other : keys(ref c.enums)) { add(mut ref names, other); }
+    suggest(mut ref c.errors, at, ref name, ref names);
     return 0;
 }
 
@@ -2442,6 +2514,20 @@ boolean isStored(ref Tree p, int e) {
     return p.exprs[e].kind == "name" || p.exprs[e].kind == "field" || p.exprs[e].kind == "index";
 }
 
+List<String> fieldNames(ref Tree p, int decl) {
+    mut List<String> names = [];
+    for (ref Param f : p.decls[decl].params) { add(mut ref names, copy(ref f.name)); }
+    return names;
+}
+
+void suggestCase(ref Tree p, mut ref Checker c, long at, int type, ref String name) {
+    mut List<String> names = [];
+    for (int i = 0; i < caseCount(ref p, ref c.types, type); i++) {
+        add(mut ref names, caseName(ref p, ref c.types, type, i));
+    }
+    suggest(mut ref c.errors, at, ref name, ref names);
+}
+
 // Finds the type of a place, without using it yet. `in_switch` allows `map[key]`.
 int checkPlace(ref Tree p, mut ref Checker c, int e, boolean in_switch) {
     long at = p.exprs[e].at;
@@ -2451,6 +2537,9 @@ int checkPlace(ref Tree p, mut ref Checker c, int e, boolean in_switch) {
         if (v < 0) {
             report(mut ref c.errors, at, "unknown-name", "There is no variable with this name here.",
                    "Declare it first, or check the spelling.", ref p.exprs[e].text);
+            mut List<String> names = [];
+            for (ref Var other : c.vars) { add(mut ref names, copy(ref other.name)); }
+            suggest(mut ref c.errors, at, ref p.exprs[e].text, ref names);
             return 0;
         }
         c.vars[v].used = true;
@@ -2480,6 +2569,10 @@ int checkPlace(ref Tree p, mut ref Checker c, int e, boolean in_switch) {
         }
         reportTypes(mut ref c.errors, at, "unknown-field", "This value has no field with this name.", "", "",
                     typeName(ref p, ref c.types, base));
+        if (kind == "struct") {
+            List<String> names = fieldNames(ref p, c.types.rows[base].decl);
+            suggest(mut ref c.errors, at, ref p.exprs[e].text, ref names);
+        }
         return 0;
     }
     // Working out the position must not change the list that it belongs to.
@@ -2606,6 +2699,7 @@ int checkStruct(ref Tree p, mut ref Checker c, int e, int want) {
     if (d < 0) {
         report(mut ref c.errors, at, "unknown-type", "There is no struct with this name.",
                "Declare it, or check the spelling.", ref p.exprs[e].text);
+        suggest(mut ref c.errors, at, ref p.exprs[e].text, keys(ref c.structs));
         checkItems(ref p, mut ref c, e);
         return 0;
     }
@@ -2617,6 +2711,7 @@ int checkStruct(ref Tree p, mut ref Checker c, int e, int want) {
         if (type < 0) {
             reportRelated(mut ref c.errors, i.at, "unknown-field", "This struct has no field with this name.", "",
                           ref i.name, p.decls[d].at);
+            suggest(mut ref c.errors, i.at, ref i.name, fieldNames(ref p, d));
             type = 0;
         }
         checkValue(ref p, mut ref c, i.value, type);
@@ -2666,6 +2761,7 @@ int checkCase(ref Tree p, mut ref Checker c, int e, int want) {
             if (owner != "") {
                 report(mut ref c.errors, at, "unknown-type", "There is no enum with this name.",
                        "Check the spelling.", ref owner);
+                suggest(mut ref c.errors, at, ref owner, keys(ref c.enums));
             } else {
                 report(mut ref c.errors, at, "bad-case", "A case is written with the name of its enum.",
                        "Write `Payment.Card(...)`.", ref name);
@@ -2680,6 +2776,7 @@ int checkCase(ref Tree p, mut ref Checker c, int e, int want) {
     if (which < 0) {
         reportTypes(mut ref c.errors, at, "unknown-case", "This enum has no case with this name.", "",
                     typeName(ref p, ref c.types, type), ref name);
+        suggestCase(ref p, mut ref c, at, type, ref name);
     } else {
         size = caseSize(ref p, ref c.types, type, which);
     }
@@ -2766,6 +2863,13 @@ int checkListCall(ref Tree p, mut ref Checker c, int e, ref String f, int call) 
     if (f == "removeLast") {
         if (item == 0) { return 0; }
         return makeType(mut ref c.types, "Option", -1, item, 0);
+    }
+    if (f == "sort") {
+        if (item != 0 && item != 7 && !isNumber(item)) {
+            reportTypes(mut ref c.errors, p.exprs[e].at, "cannot-sort", "Only numbers and `String` can be sorted.",
+                        "Sort with a loop that calls `swap`.", "", typeName(ref p, ref c.types, item));
+        }
+        return 6;
     }
     argument(ref p, mut ref c, e, 1, 1);
     if (f == "removeAt") { return item; }
@@ -2878,7 +2982,8 @@ int checkBuiltin(ref Tree p, mut ref Checker c, int e, int call) {
         lent(ref p, mut ref c, e, 0, 7, "ref", call);
         return 6;
     }
-    if (f == "add" || f == "insert" || f == "removeLast" || f == "removeAt" || f == "swap") {
+    if (f == "add" || f == "insert" || f == "removeLast" || f == "removeAt" || f == "swap"
+        || f == "sort") {
         return checkListCall(ref p, mut ref c, e, ref f, call);
     }
     if (f == "put" || f == "get" || f == "has" || f == "remove" || f == "keys") {
@@ -3153,6 +3258,7 @@ void checkEnumArms(ref Tree p, mut ref Checker c, ref Stmt s, int type) {
         if (findCase(ref p, ref c.types, type, ref s.arms[i].text) < 0) {
             reportTypes(mut ref c.errors, s.arms[i].at, "unknown-case", "This enum has no case with this name.", "",
                         ref name, ref s.arms[i].text);
+            suggestCase(ref p, mut ref c, s.arms[i].at, type, ref s.arms[i].text);
         }
         for (int j = 0; j < i; j++) {
             if (s.arms[j].text == s.arms[i].text) { repeatedCase(mut ref c, ref s.arms[i], s.arms[j].at); }
@@ -3477,6 +3583,7 @@ void checkContract(ref Tree p, mut ref Checker c, ref Contract k) {
             reportTypes(mut ref c.errors, k.at, "unknown-case",
                         "The function does not return a value with this case.", "",
                         typeName(ref p, ref c.types, result), ref k.only_case);
+            suggestCase(ref p, mut ref c, k.at, result, ref k.only_case);
             for (ref Name n : k.names) { declare(mut ref c, ref n.text, n.at, 0, false, true); }
         }
     }
@@ -4156,6 +4263,13 @@ String genListCall(ref Tree p, mut ref Gen g, int e, ref String f, ref List<int>
         return temp(ref p, mut ref g, type, "(" + list + ")->len ? " + make + "_1(((" + item + " *)(" + list
                     + ")->p)[--(" + list + ")->len]) : " + make + "_0()");
     }
+    if (f == "sort") {
+        int item_type = inner(ref g, typeOf(ref g, args[0]));
+        mut String order = "text";
+        if (item_type != 7) { order = numberName(item_type); }
+        emit(mut ref g, "mote_list_sort(" + list + ", sizeof(" + item + "), mote_order_" + order + ");");
+        return "";
+    }
     String x = genValue(ref p, mut ref g, args[1]);
     if (f == "add") {
         emit(mut ref g, "*(" + item + " *)mote_list_add(" + list + ", sizeof(" + item + ")) = " + x + ";");
@@ -4339,7 +4453,8 @@ String genBuiltin(ref Tree p, mut ref Gen g, int e) {
         emit(mut ref g, "mote_stop_text(" + line + ", " + x + ");");
         return "";
     }
-    if (f == "add" || f == "insert" || f == "removeLast" || f == "removeAt" || f == "swap") {
+    if (f == "add" || f == "insert" || f == "removeLast" || f == "removeAt" || f == "swap"
+        || f == "sort") {
         return genListCall(ref p, mut ref g, e, ref f, ref args);
     }
     if (f == "put" || f == "get" || f == "has" || f == "remove" || f == "keys") {
@@ -4962,13 +5077,13 @@ Result<void> main() {
     Job job = readJob()?;
     long bad = badPlace(ref job.source);
     if (bad > 0) {
-        mut Errors errors = Errors { list: [] };
+        mut Errors errors = Errors { list: [], budget: 5_000_000 };
         report(mut ref errors, bad, "bad-encoding", "The file is not valid UTF-8 text.", "", "");
         return finish(mut ref errors, ref job);
     }
     mut Lexer l = Lexer {
         chars: chars(fromBytes(ref job.source)?), i: 0, line: 1, column: 1, words: languageWords(), tokens: [],
-        errors: Errors { list: [] }
+        errors: Errors { list: [], budget: 5_000_000 }
     };
     lex(mut ref l);
     mut Parser p = Parser {

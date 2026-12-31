@@ -26,7 +26,8 @@ ENV = {**os.environ, "MOTE_SECONDS": "5", "MOTE_MEGABYTES": "1000", "MOTE_CHECK_
 
 def attempt(number):
     data = damage(random.Random(seed * 1_000_003 + number))
-    r = subprocess.run([ROOT / "build/mote-seed-checked", "--json"], input=data, capture_output=True, timeout=20)
+    r = subprocess.run([ROOT / "build/mote-compiler"], input=b"json build input\n" + data, capture_output=True,
+                       timeout=30, env={**ENV, "MOTE_JSON": "0"})
     if r.returncode == 1:
         json.loads(r.stdout)
         return "rejected", data, ""

@@ -1,0 +1,98 @@
+#!/bin/sh
+# The `mote` command. It connects the Mote compiler, the C compiler and the program, and always runs
+# with a limit on time and memory. It writes no temporary files.
+
+usage='usage: mote check [--json] file.mote       only look for mistakes
+       mote run   [--json] file.mote       compile and run; the program reads standard input
+       mote build [--json] file.mote -o program
+       mote c     [--json] file.mote       write the generated C
+
+--json gives mistakes, and the reason why a program stopped, as JSON.
+MOTE_SECONDS (10) and MOTE_MEGABYTES (512) limit a program that is run.
+
+Exit codes: 0 success, 1 the program returned Fail, 2 the program was stopped,
+            3 the program has mistakes and was not run, 4 something else went wrong.'
+
+fail() {
+    echo "mote: $1" >&2
+    exit 4
+}
+
+root=$(cd "$(dirname "$0")/.." && pwd) || exit 4
+compiler=$root/build/mote-compiler
+action=${1:-}
+[ $# -gt 0 ] && shift
+case $action in
+check | run | build | c) ;;
+*) echo "$usage" >&2; exit 4 ;;
+esac
+format=text
+file=
+output=
+while [ $# -gt 0 ]; do
+    case $1 in
+    --json) format=json ;;
+    -o) [ $# -gt 1 ] || fail 'a name is missing after -o'; output=$2; shift ;;
+    -*) echo "$usage" >&2; exit 4 ;;
+    *) [ -z "$file" ] || fail 'give only one file'; file=$1 ;;
+    esac
+    shift
+done
+[ -n "$file" ] || fail 'give a file'
+[ -f "$file" ] && [ -r "$file" ] || fail 'the file cannot be read'
+[ "$action" != build ] || [ -n "$output" ] || fail 'say where to put the program, with -o'
+[ -x "$compiler" ] || fail 'the compiler has not been built: run make'
+
+mode=build
+[ "$action" = check ] && mode=check
+name=$(printf %s "$file" | tr '\n' ' ')
+compile() {
+    { printf '%s %s %s\n' "$format" "$mode" "$name" && cat "$file"; } |
+        MOTE_JSON=0 MOTE_CHECK_MEMORY=0 MOTE_SECONDS=30 MOTE_MEGABYTES=2000 "$compiler"
+}
+result=$(compile 2>/dev/null)
+code=$?
+if [ $code -eq 1 ]; then
+    # Only `check` writes mistakes as its output. Elsewhere they must not pass for the output of the program.
+    if [ "$action" = check ]; then printf '%s\n' "$result"; else printf '%s\n' "$result" >&2; fi
+    exit 3
+elif [ $code -ne 0 ]; then
+    compile >/dev/null # again, to show why
+    fail 'the compiler stopped, so this program cannot be compiled'
+fi
+if [ "$action" = check ] || [ "$action" = c ]; then
+    [ -z "$result" ] || printf '%s\n' "$result"
+    exit 0
+fi
+
+# Writes the program to $1.
+translate() {
+    problem=$(printf '%s\n' "$result" |
+        ${CC:-cc} -std=gnu11 -w -O1 -I "$root/runtime" -o "$1" -x c - -lm 2>&1) || {
+        printf '%s\n' "$problem" | head -20 >&2
+        fail 'the C compiler failed, which is not a mistake in the program'
+    }
+}
+if [ "$action" = build ]; then
+    translate "$output"
+    exit 0
+fi
+
+# A program that was run before is kept, because macOS is slow to start a new one.
+if command -v shasum >/dev/null; then hash='shasum -a 256'; else hash=sha256sum; fi
+key=$({ printf '%s\n' "${CC:-cc}" "$result" && cat "$root/runtime/mote_runtime.h"; } | $hash | cut -c1-64)
+[ ${#key} -eq 64 ] || fail 'the program could not be given a name: is sha256sum installed?'
+mkdir -p "$root/build/cache" || exit 4
+program=$root/build/cache/$key
+if [ ! -x "$program" ]; then
+    translate "$program.$$"
+    mv "$program.$$" "$program" || exit 4 # in one step, in case another run needs it too
+fi
+
+MOTE_JSON=0
+[ "$format" = json ] && MOTE_JSON=1
+export MOTE_JSON MOTE_SECONDS="${MOTE_SECONDS:-10}" MOTE_MEGABYTES="${MOTE_MEGABYTES:-512}"
+"$program"
+code=$?
+[ $code -le 2 ] || fail "the program ended with code $code, which no Mote program should"
+exit $code

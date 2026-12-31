@@ -2,8 +2,9 @@
 
 usage: python3 tests/compare.py [rounds] [seed]
 
-It compares the compiler in C with the one in Mote. They must agree on every byte: the C they write,
-and the errors that they report, as JSON and as text.
+It compares the compiler in C with the first one in Mote, compiler/stages/1.mote. They must agree on
+every byte: the C they write, and the errors that they report, as JSON and as text. Both are frozen,
+so this matters after a change to the runtime, or a repair to both. Later stages may differ.
 """
 import concurrent.futures
 import os
@@ -24,7 +25,7 @@ print(f"seed {seed}, {rounds} rounds")
 def answers(data, mode, action):
     options = (["--json"] if mode == "json" else []) + (["--check"] if action == "check" else [])
     c = subprocess.run([ROOT / "build/mote-seed-checked", *options], input=data, capture_output=True, timeout=60)
-    m = subprocess.run([ROOT / "build/mote-compiler"], input=f"{mode} {action} input\n".encode() + data,
+    m = subprocess.run([ROOT / "build/stage1"], input=f"{mode} {action} input\n".encode() + data,
                        capture_output=True, timeout=60, env=ENV)
     return (c.returncode, c.stdout), (m.returncode, m.stdout), m.stderr
 
@@ -41,7 +42,7 @@ def compare(job):
 
 
 def jobs():
-    for path in sorted((ROOT / "tests").glob("*/*.mote")) + [ROOT / "compiler/mote.mote"]:
+    for path in sorted((ROOT / "tests").glob("*/*.mote")) + [ROOT / "compiler/stages/1.mote"]:
         yield str(path.relative_to(ROOT)), path.read_bytes()
     for number in range(rounds):
         yield f"round {number}", damage(random.Random(seed * 1_000_003 + number))
