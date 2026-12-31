@@ -136,7 +136,8 @@ To release one:
 3. `git tag -a v0.5.0 -m "Mote 0.5.0"`, then `git push origin v0.5.0`.
 
 GitHub then tests again, makes the packages and publishes the release (`.github/workflows/release.yml`). The same
-source gives the same package, byte for byte, so `make package` can check what was published.
+source gives the same package, so `make package` can check what was published: see the top of `tools/package.py`.
+In 0.4.0 only the contents are the same, because two bytes at the start of the file depended on the version of Python.
 
 ## 6. Where the waiting time goes
 

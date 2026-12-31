@@ -2,15 +2,27 @@
 
 usage: python3 tools/package.py        (or `make package`, which tests first)
 
-The same source always gives the same bytes, so anyone can check a package that was downloaded.
+The same source gives the same bytes, so anyone can check a package that was downloaded. Only another version of
+the compression library zlib may pack the same contents differently. Then compare the contents:
+gunzip -c package.tar.gz | shasum -a 256
 """
-import gzip
 import hashlib
 import io
 import pathlib
+import struct
 import subprocess
 import sys
 import tarfile
+import zlib
+
+
+
+def compress(data):
+    """A gzip file. Python's own function writes a header that depends on the version of Python."""
+    packer = zlib.compressobj(9, zlib.DEFLATED, -15)
+    return b"\x1f\x8b\x08\0\0\0\0\0\x02\xff" + packer.compress(data) + packer.flush() + \
+        struct.pack("<II", zlib.crc32(data), len(data))
+
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = ["bin/mote", "runtime/runtime.mt", "docs/SYNTAX.md", "LICENSE", "NOTICE", "VERSION"]
@@ -36,7 +48,7 @@ for system in "mac", "linux":
             info.size = len(data)
             info.mode = 0o755 if name in ("bin/mote", "lib/mote-compiler") else 0o644
             tar.addfile(info, io.BytesIO(data))
-    data = gzip.compress(raw.getvalue(), mtime=0)
+    data = compress(raw.getvalue())
     (out / f"{folder}.tar.gz").write_bytes(data)
     sums += f"{hashlib.sha256(data).hexdigest()}  {folder}.tar.gz\n"
 (out / f"mote-{version}-sha256.txt").write_text(sums)
