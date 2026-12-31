@@ -187,6 +187,8 @@ and a strict checker for TypeScript or Rust, which AIs already know.
 
 **Purpose**
 - Is Mote for short programs that are run once, or for lasting projects that agents maintain?
+  Recommended: short programs that nobody reviews, first. Limits and strictness matter most there,
+  and the missing libraries matter least. This is not decided.
 
 **Trust**
 - Who writes the contracts: a person, a second AI, or the same one with a person's approval?
@@ -212,8 +214,9 @@ one using an existing language.** These would test it:
 
 The first question can be tested before Mote exists. The prototype has nearly the same ownership
 rules, so it can stand in for Mote. The test would not be exact, because the prototype lacks
-structs, enums and text, but a poor answer would change everything else in this document. It is step
-0 in `DESIGN.md`, and `STEP0.md` has the plan.
+structs, enums and text, but a poor answer would change everything else in this document. The
+question about contracts can be tested early too, by trying contracts written by AIs on programs known
+to be wrong. Both are part of step 0 in `DESIGN.md`, and `STEP0.md` has the plan.
 
 ## Related
 

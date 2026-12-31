@@ -45,7 +45,9 @@ declared in any order.
 - Comments start with `//`. There are no block comments.
 - Names use letters, digits and `_`, and do not start with a digit. Types you declare start with a
   capital letter, while functions and variables start with a small one. The compiler enforces this.
-- A name cannot be declared again while an earlier one with the same name is still in use.
+- A variable cannot be declared again while an earlier one with the same name is still in use. It may
+  share its name with a function, because a call always has `(` after the name:
+  `long total = total(ref items);`.
 
 ### Keywords
 
@@ -66,7 +68,10 @@ These 24 words belong to the language and cannot be used as names:
 
 - types: `String` `List` `Map` `Option` `Result`
 - cases: `Some` `None` `Ok` `Fail`
-- the functions in section 15
+
+The functions in section 15 are different: a program may declare its own `add` or `find`, which then
+replaces the built-in one throughout that program. New built-in functions can therefore be added
+later without breaking programs that already use the name.
 
 Two names have a special meaning in one place: `main` is where a program starts, and `result` is the
 returned value inside `ensures`.
@@ -108,24 +113,30 @@ List<int> numbers = [];     // an empty list takes its type from the declaration
 ```
 
 The type is always written, and a variable always has a starting value. Assignment is a statement,
-so `if (a = b)` is an error. There is no `++` or `--`: write `+= 1`.
+so `if (a = b)` is an error. Write `+= 1` to add one: `++` and `--` exist only in
+the header of a counting loop (section 9).
 
 ## 6. Numbers and operators
 
 | Operators | Work on |
 |---|---|
 | `+` `-` `*` `/` `%` | numbers. `+` also joins two `String` values |
-| `==` `!=` | numbers, booleans and `String`, compared by content |
-| `<` `<=` `>` `>=` | numbers |
+| `==` `!=` | numbers, booleans and `String`, compared by content, and enums in which no case carries data |
+| `<` `<=` `>` `>=` | numbers and `String`. Text is ordered by code point, so `"Z" < "a"` |
 | `&&` `\|\|` `!` | booleans. The right side runs only if needed |
 
 - Evaluation is always from left to right.
 - Operators only look at their values. They never take ownership.
 - A whole number fits whichever number type is expected, if it is in range: `long x = 5;`.
-- `int` becomes `long` or `double` automatically, because nothing can be lost. Every other
-  conversion is a call: `toInt(x)`, `toLong(x)`, `toDouble(x)`, `toByte(x)`.
+- A minus sign that is not a subtraction counts as part of the number after it, so `-2147483648` is a
+  valid `int`.
+- `byte` becomes `int`, `long` or `double` automatically, and `int` becomes `long` or `double`,
+  because nothing can be lost. Every other conversion is a call: `toInt(x)`, `toLong(x)`,
+  `toDouble(x)`, `toByte(x)`.
 - `toInt` and similar drop a fraction, and stop the program if the result does not fit.
 - Overflow and whole-number division by zero stop the program.
+- `text += x` adds to the end of a `String` without copying what is already there, so building long
+  text in a loop is not slow.
 
 ## 7. Functions
 
@@ -135,13 +146,20 @@ int square(int x) {
 }
 ```
 
-- Every path must return a value, unless the function is `void`.
+- Every path must return a value, unless the function is `void`. A path that ends with `stop(...)`, or
+  with a `while (true)` that has no `break`, needs no `return`.
 - Parameters cannot change unless marked `mut`.
 - Two functions cannot share a name.
+- `main` is either `void main()` or `Result<void> main()`. The second can use `?` and ends with
+  `return Ok();`. If it returns `Fail`, the message goes to the error output and the program exits
+  with code 1. A program stopped by a mistake, such as a bad index, exits with code 2.
 
 ## 8. Owning and lending
 
 Numbers and booleans are copied. **Everything else has one owner**, and passing it on moves it.
+
+**The first letter tells you which.** Types that start with a small letter, such as `int`, are copied.
+Types that start with a capital, such as `List`, `String` and your own, are owned, and move.
 
 | A parameter written | Means | The call |
 |---|---|---|
@@ -175,9 +193,13 @@ void main() {
 The rules:
 
 1. A moved variable cannot be used again.
-2. While something is borrowed to be changed, nothing else may use it.
+2. While something is borrowed to be changed, nothing else may use it. In a call, this starts once
+   all the arguments have been worked out. Until then the others may still read it, so
+   `add(mut ref a, a.length)` works. They may not change it or move it, and `f(mut ref a, ref a)` is
+   an error, because both borrows would last for the whole call.
 3. A borrow ends with its call, loop or `switch`. It cannot be returned or stored.
-4. A field or list item cannot be moved out. Use `ref`, or `copy(ref ...)`.
+4. A field or list item cannot be moved out by naming it. Use `ref`, or `copy(ref ...)`. To take an
+   item out of a list, use `removeAt` or `removeLast`.
 5. Numbers and booleans are read without `ref`, since they are copied: `square(count)`. To let a
    function change one, use `mut ref`.
 6. **A value that has no name yet needs no `ref`.** Text in quotes and the result of a call belong to
@@ -194,8 +216,12 @@ if (count > 10) {
     print("none");
 }
 
-for (int i : 0..10) {           // 0 to 9
+for (int i = 0; i < 10; i++) {      // 0 to 9
     print(i);
+}
+
+for (int i = items.length - 1; i >= 0; i--) {   // from the last item to the first
+    print(ref items[i].name);
 }
 
 for (ref Item item : items) {   // borrow each item to read it
@@ -206,15 +232,36 @@ for (mut ref Item item : items) {   // borrow each item to change it
     item.count += 1;
 }
 
+for (Item item : items) {       // take each item: items cannot be used afterwards
+    add(mut ref others, item);
+}
+
 while (sum > 100) {
     sum -= 100;
 }
 ```
 
 - A condition must be a `boolean`. There is no "truthy" value.
+- There are two kinds of `for`: one counts, and the other goes through a list. Prefer the second when
+  the position is not needed, since it cannot go past the end.
+- **A counting loop works as in Java**, with three rules:
+  - The counter is an `int` or a `long`, and only the header can change it. The body can read it but not
+    change it, so it is written without `mut`.
+  - The last part changes the counter with `i++`, `i--`, `i += 2` or `i -= 2`, by any amount.
+  - All three parts are required. For a loop without an end, write `while (true)`.
+- The condition is worked out again before every round, and `continue` still changes the counter.
+- Without `ref`, a loop takes the list, just as a call does. Numbers and booleans are copied instead,
+  so `for (int x : a)` leaves `a` as it was. Only a list you own can be taken, not a borrowed one or
+  a field.
 - `break` leaves a loop and `continue` goes to its next round.
-- A list cannot be changed in other ways while a loop goes through it.
-- There is no Java-style `for (int i = 0; ...)`, and no `a ? b : c`.
+- **`break` cannot be used directly inside a `switch`**, even one inside a loop. In Java and JavaScript
+  it would leave the `switch`, so the same code would do something else here. To leave a loop from a
+  `switch`, use `return`, or set a `boolean` that the loop checks. `continue` is allowed, because it
+  means the same everywhere. What counts is whether a loop or a `switch` is nearer: a `break` in an
+  `if` inside a case is an error too, while one in a loop inside a case is fine.
+- A list cannot be changed in other ways while a loop goes through it. A counting loop does not borrow
+  the list, so its body may change it.
+- There is no `a ? b : c`.
 
 ## 10. Structs
 
@@ -231,8 +278,27 @@ void main() {
 }
 ```
 
-Every field must be given a value. A struct cannot contain itself directly, but it can contain a
-`List` of itself, which is how trees are made.
+Every field must be given a value. A struct cannot contain itself directly, because it would never
+end. It can contain itself through a `List`, a `Map` or an enum such as `Option`, which is how trees
+are made.
+
+Different fields can be borrowed at the same time:
+
+```java
+struct State {
+    List<int> numbers;
+    List<String> lines;
+}
+
+void writeAll(mut ref State state) {
+    for (int n : state.numbers) {                       // borrows only state.numbers
+        add(mut ref state.lines, toString(n));          // so state.lines is free
+    }
+}
+```
+
+This works when both fields are named, as here. `f(ref state)` borrows all of it. Items of a list
+count as one: `ref items[i]` borrows the whole of `items`, because `i` is known only when running.
 
 ## 11. Enums and switch
 
@@ -262,9 +328,12 @@ void main() {
 - **An enum `switch` must list every case.** It has no `default`, so that adding a case later shows
   every place that needs attention.
 - A `switch` on a number or `String` must end with `default -> { ... }`.
-- `switch (ref p)` lends the data to the case. `switch (p)` gives it away.
-- Only one case runs. There is no falling through to the next one.
+- `switch (ref p)` lends the data to the case, to read. `switch (mut ref p)` lends it to be changed,
+  so `case Transfer(bank, cents) -> { cents += 5; }` changes `p`. `switch (p)` gives it away.
+- A case may carry its own enum, as in `Add(Expr left, Expr right)`.
+- Only one case runs. There is no falling through to the next one, and no `break`.
 - `switch` is a statement, not a value.
+- If no case of an enum carries data, its values can be compared: `if (color == Color.Red)`.
 
 ## 12. Nothing and failure
 
@@ -272,7 +341,7 @@ void main() {
 
 ```java
 Option<int> indexOf(ref List<int> list, int wanted) {
-    for (int i : 0..list.length) {
+    for (int i = 0; i < list.length; i++) {
         if (list[i] == wanted) {
             return Some(i);
         }
@@ -297,6 +366,17 @@ void main() {
 - **`?` means: take the value, or return the failure to my caller.** It works only inside a function
   that itself returns a `Result`.
 - A `Result` cannot be ignored. Not using one is an error.
+- **Three functions take the value out of an `Option`**, so there is no need to invent a starting value
+  and change it in a `switch`:
+
+```java
+int a = orElse(get(ref prices, "pen"), 0);                  // 0 if it is missing
+int b = orStop(get(ref prices, "pen"), "pen has no price"); // stops: this would be a mistake
+int c = orFail(get(ref prices, "pen"), "pen has no price")?; // the caller gets a failure
+```
+
+- `stop("message")` stops the program on purpose, as a bad index does. Use it for what should never
+  happen, and `Fail` for what can.
 - A failure is only a message. If callers must tell several kinds apart, return an enum of your own.
 - Mistakes in the program, such as a bad index, are not failures. They stop it.
 
@@ -311,14 +391,15 @@ print(numbers.length);
 ```
 
 Indexes are `int`, start at 0 and are always checked. If the items are not numbers or booleans, use
-`ref items[i]` to lend one or `copy(ref items[i])` to copy it.
+`ref items[i]` to lend one or `copy(ref items[i])` to copy it. Items cannot be moved by assignment, so
+sorting a list of structs uses `swap(mut ref items, i, j)`, which copies nothing.
 
-A map finds a value by its key:
+A map finds a value by its key. A `switch` can borrow what it finds:
 
 ```java
 void count(mut ref Map<String, int> counts, ref String word) {
-    switch (get(ref counts, ref word)) {
-        case Some(n) -> { put(mut ref counts, copy(ref word), n + 1); }
+    switch (mut ref counts[word]) {
+        case Some(n) -> { n += 1; }     // changes the value inside the map
         case None -> { put(mut ref counts, copy(ref word), 1); }
     }
 }
@@ -335,9 +416,13 @@ void main() {
 }
 ```
 
-- **`get` returns an `Option`**, so a missing key cannot be overlooked.
-- **`get` returns a copy.** Changing the copy does not change the map: use `put` to store it again.
-  This is simple, but slow for large values.
+- **`counts[word]` is an `Option`**, so a missing key cannot be overlooked. It can only be written in
+  `switch (ref ...)`, to read the value, or `switch (mut ref ...)`, to change it. It only looks at the
+  key, as operators do. Anywhere else it is an error that names `get` and `put`.
+- **In `Some`, the map is borrowed** and cannot be used in other ways. **In `None`, nothing is
+  borrowed**, so the missing key can be added there.
+- **`get` returns a copy**, also as an `Option`. It suits small values. Changing the copy does not
+  change the map.
 - **`put` takes the key and the value.** If the key exists, its value is replaced and it keeps its
   place.
 - **Keys stay in the order they were added**, so a program always gives the same output.
@@ -365,6 +450,18 @@ int divideUp(int a, int b)
 Arithmetic in a contract is checked too: without `toLong`, large values would overflow in the
 contract and stop a program that is correct.
 
+For an `Option`, a `Result` or another enum, `case` says what must hold when that case is returned:
+
+```java
+Option<int> indexOf(ref List<int> list, int wanted)
+    ensures case Some(i) -> list[i] == wanted
+    ensures case None -> !contains(ref list, wanted)
+```
+
+If another case is returned, that line is not checked. Here `contains` is an ordinary function in the
+program. Creating a struct with `{ }` inside a contract needs parentheses around it, so that it is not
+mistaken for the start of the function's body.
+
 ## 15. Built-in functions
 
 | Function | Does |
@@ -372,7 +469,10 @@ contract and stop a program that is correct.
 | `print(x)` | prints a number, boolean or `String` and a new line |
 | `readInput()` | returns all input as `Result<String>` |
 | `add(mut ref list, x)` | adds to the end |
-| `removeLast(mut ref list)` | returns `Option<T>` with the last item |
+| `insert(mut ref list, i, x)` | puts `x` at position `i` and moves the later items up |
+| `removeLast(mut ref list)` | takes out the last item and returns it as `Option<T>` |
+| `removeAt(mut ref list, i)` | takes out the item at `i` and returns it. The later items move down |
+| `swap(mut ref list, i, j)` | exchanges two items without copying them |
 | `put(mut ref map, key, value)` | stores a value under a key |
 | `get(ref map, key)` | returns `Option<V>` with a copy of the value |
 | `has(ref map, key)` | says whether the key exists |
@@ -381,19 +481,37 @@ contract and stop a program that is correct.
 | `countBytes(ref text)` | the size of a `String` in bytes |
 | `countChars(ref text)` | the number of Unicode characters (code points) |
 | `split(ref text, ref separator)` | returns the parts as `List<String>` |
+| `join(ref parts, ref separator)` | joins a `List<String>` into one `String` |
 | `find(ref text, ref part)` | returns `Option<int>` with the position where `part` first starts |
 | `slice(ref text, start, end)` | returns the text from `start` up to, but not including, `end` |
+| `chars(ref text)` | returns the characters as `List<String>`, one in each |
+| `toBytes(ref text)` | returns the UTF-8 bytes as `List<byte>` |
+| `fromBytes(ref bytes)` | returns `Result<String>`, which fails if the bytes are not valid UTF-8 |
 | `trim(ref text)` | returns the text without spaces, tabs and line ends at either end |
 | `copy(ref x)` | makes a separate copy of anything |
+| `orElse(option, value)` | returns the value inside, or `value` if there is none. `value` is always worked out |
+| `orStop(option, ref message)` | returns the value inside, or stops the program |
+| `orFail(option, ref message)` | returns `Ok` with the value inside, or `Fail(message)` |
+| `stop(ref message)` | stops the program with a message and the line number |
 | `toInt` `toLong` `toDouble` `toByte` | convert numbers |
 | `toString(x)` | turns a number or boolean into text |
 | `parseInt` `parseLong` `parseDouble` | turn text into a `Result` |
 
-`get`, `has` and `remove` only look at the key, so a `String` variable is passed as `ref name`.
+`get`, `has` and `remove` only look at the key, so a `String` variable is passed as `ref name`. `orElse`,
+`orStop` and `orFail` take the `Option`, so a variable holding one cannot be used afterwards.
+
+`print` and `toString` write a `double` as the shortest text that reads back as exactly the same number,
+and always with a decimal point: `0.1`, `2.0`. The result is the same on every computer.
 
 Text positions start at 0 and count characters, as `countChars` does. A `slice` outside the text and a
 `split` with an empty separator are mistakes in the program, so they stop it. `split` keeps empty
 parts: splitting `"a,,b"` at `","` gives three.
+
+Finding a position in a `String` means counting from its start, so calling `slice` for each character
+is slow on long text. Go through `chars` or `toBytes` instead: finding an item in a list is immediate.
+
+A bad position in `insert`, `removeAt` or `swap` stops the program. `insert` also accepts the length of
+the list, which adds at the end.
 
 ```java
 Result<int> readAmount(ref String line) {
@@ -419,17 +537,23 @@ form in its error.
 | `new Item(...)` | `Item { name: "pen", ... }` |
 | `new int[10]`, `int[] a` | `List<int> a = [];` |
 | `var x = 5`, `let x = 5`, `const x = 5` | `int x = 5;` |
-| `i++` | `i += 1;` |
-| `for (int i = 0; i < n; i++)` | `for (int i : 0..n)` |
+| `i++;` as a statement | `i += 1;` |
+| `for (let i = 0; i < n; i++)`, `for (mut int i = 0; ...)` | `for (int i = 0; i < n; i++)` |
+| `for (int i : 0..n)`, `for i in 0..n` | `for (int i = 0; i < n; i++)` |
 | `a ? b : c` | `if` and `else` |
 | `new Map()`, `new HashMap<>()` | `Map {}` |
 | `map.get(k)`, `map.set(k, v)`, `map.put(k, v)` | `get(ref map, k)`, `put(mut ref map, k, v)` |
 | `text.length` | `countBytes(ref text)` or `countChars(ref text)` |
+| `map[k] = v` | `put(mut ref map, k, v)` |
 | `null`, `undefined` | `None` |
+| `x.unwrap()`, `x!` | `orStop(x, "why it must exist")` |
+| `x ?? y`, `x.orElse(y)` | `orElse(x, y)` |
+| `panic(...)`, `assert(...)` | `stop(...)`, inside an `if` where needed |
 | `try`, `catch`, `throw` | `Result`, `Fail` and `?` |
 | `(int) x`, `x as int` | `toInt(x)` |
 | `"n = " + 5` | `"n = " + toString(5)` |
 | `===` | `==` |
+| `break;` at the end of a `case` | nothing: only one case runs |
 | `class`, `static`, `public`, `this` | plain functions and structs |
 | `&x`, `&mut x` | `ref x`, `mut ref x` |
 | `fn`, `function` | `int name(...) { ... }` |
@@ -445,7 +569,7 @@ enum        = "enum" TypeName "{" case { "," case } [ "," ] "}" ;
 case        = TypeName [ "(" type name { "," type name } ")" ] ;
 function    = ( type | "void" ) name "(" [ param { "," param } ] ")" { contract } block ;
 param       = [ "mut" ] [ "ref" ] type name ;
-contract    = ( "requires" | "ensures" ) expr ;
+contract    = "requires" expr | "ensures" [ "case" pattern "->" ] expr ;
 
 type        = "int" | "long" | "double" | "byte" | "boolean" | "String" | TypeName
             | ( "List" | "Option" ) "<" type ">"
@@ -458,10 +582,12 @@ statement   = [ "mut" ] type name "=" expr ";"
             | expr ";"
             | "if" "(" expr ")" block { "else" "if" "(" expr ")" block } [ "else" block ]
             | "while" "(" expr ")" block
-            | "for" "(" [ [ "mut" ] "ref" ] type name ":" expr [ ".." expr ] ")" block
+            | "for" "(" [ [ "mut" ] "ref" ] type name ":" expr ")" block
+            | "for" "(" ( "int" | "long" ) name "=" expr ";" expr ";" step ")" block
             | "switch" "(" argument ")" "{" { arm } "}"
             | "return" [ expr ] ";" | "break" ";" | "continue" ";" ;
-arm         = ( "case" ( pattern | literal ) | "default" ) "->" block ;
+step        = name ( "++" | "--" | ( "+=" | "-=" ) expr ) ;
+arm         = ( "case" ( pattern | [ "-" ] literal ) | "default" ) "->" block ;
 pattern     = TypeName [ "(" name { "," name } ")" ] ;
 place       = name { "." name | "[" expr "]" } ;
 
@@ -481,15 +607,66 @@ list        = "[" [ expr { "," expr } ] "]" ;
 literal     = number | text | "true" | "false" ;
 ```
 
+In a counting loop, the `name` in `step` must be the counter.
+
 `name` starts with a small letter and `TypeName` with a capital. This is why the parser can always
 tell a type from a variable without knowing what has been declared.
 
 ## 18. Not decided yet
 
+### `ref` or `&`
+
+This document writes borrows as `ref` and `mut ref`. The other candidate is `&` and `&mut`, as in Rust.
+Only the spelling differs: every rule in section 8 stays the same. Part B of `STEP0.md` compares them,
+and the language will keep only one.
+
+| | With `ref` (current) | With `&` |
+|---|---|---|
+| Parameter, to read | `ref List<int> a` | `&List<int> a` |
+| Parameter, to change | `mut ref List<int> a` | `&mut List<int> a` |
+| Call | `f(ref a)`, `f(mut ref a)` | `f(&a)`, `f(&mut a)` |
+| Loop | `for (ref Item item : items)` | `for (&Item item : items)` |
+| Loop, to change | `for (mut ref Item item : items)` | `for (&mut Item item : items)` |
+| `switch` | `switch (ref p)` | `switch (&p)` |
+| `switch` on a map value | `switch (mut ref counts[word])` | `switch (&mut counts[word])` |
+| Not a borrow: a variable that can change | `mut int x` | `mut int x` |
+
+The program from section 2, with `&`:
+
+```java
+struct Item {
+    String name;
+    long cents;
+    int count;
+}
+
+long total(&List<Item> items) {
+    mut long sum = 0;
+    for (&Item item : items) {
+        sum += item.cents * item.count;
+    }
+    return sum;
+}
+
+void main() {
+    mut List<Item> items = [];
+    add(&mut items, Item { name: "pen", cents: 250, count: 2 });
+    add(&mut items, Item { name: "book", cents: 1200, count: 1 });
+    print("Total in cents:");
+    print(total(&items));
+}
+```
+
+- **For `&`:** AIs know it well from Rust, it is shorter, and `&mut` cannot be confused with `mut`.
+- **For `ref`:** it is a word, so it is clearer to people who know Java or JavaScript. `&` may also bring
+  back Rust habits that Mote does not have, such as `*x` or returning a borrow.
+
+### Other questions
+
 - **Text.** `String` has no `length`, because languages disagree on what it counts. The two counting
   functions say it plainly. What people see as one character, such as some emoji, can be several to
   `countChars`. Changing between capital and small letters, and replacing text, are not covered.
-- **Changing a large value in a map** without copying it. `remove`, change and `put` avoids the copy,
-  but moves the key to the end.
+- **Sorting.** There is no built-in `sort`. One for numbers and `String` would be easy, but sorting
+  structs needs a way to say which comes first, and functions cannot be passed as values.
 - **Changing a value in a contract.** `ensures` needs a way to mention the value from before.
 - **Later features:** modules, permissions, tasks and bitwise operators have no syntax yet.
