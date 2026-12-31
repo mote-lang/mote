@@ -26,6 +26,7 @@ def compress(data):
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = ["bin/mote", "runtime/runtime.mt", "docs/SYNTAX.md", "LICENSE", "NOTICE", "VERSION"]
+FILES += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "std").rglob("*.mt"))
 version = (ROOT / "VERSION").read_text().strip()
 target = "mac" if sys.platform == "darwin" else "linux"
 if (ROOT / "build/mote-compiler").read_bytes() != (ROOT / f"bootstrap/{target}").read_bytes():

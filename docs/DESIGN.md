@@ -218,6 +218,10 @@ Decided on 2026-12-31. `SYNTAX.md` section 18 has the rules.
 | Everything is compiled together, from source | Every check covers libraries too, and there is no linker. A compiled library would escape the checks |
 | The compiler says which files it needs, and `bin/mote` reads them | The compiler still needs no permission to open files |
 
+**The library that comes with Mote** is in `std/`, and is ordinary Mote: it cannot use raw memory, so a mistake in it is
+as harmless as one in any program. What needs raw memory or takes any type stays built in. The part for text is called
+`strings`, because a variable cannot have the name of an imported module, and many are called `text`.
+
 **Libraries of others**, when they come, are copied into the project as source, with checksums. There are no install
 scripts. As long as Mote has no files or networking, a library can only compute: it can be wrong or slow, but it cannot
 reach anything.

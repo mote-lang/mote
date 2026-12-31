@@ -2,6 +2,7 @@
 
 import messages;
 import syntax;
+import library;
 import parser;
 import typing;
 
@@ -327,7 +328,8 @@ public void checkCalls(ref syntax.Tree p, mut ref Checker c, mut ref messages.Er
                     put(mut ref c.bad, e, true);
                     messages.report(mut ref errors, p.exprs[e].at, "unknown-function",
                                     "There is no function with this name.",
-                                    "Declare it, or use a built-in function.", ref p.exprs[e].text);
+                                    library.fixFor(ref p.exprs[e].text, "Declare it, or use a built-in function."),
+                                    ref p.exprs[e].text);
                     mut List<String> names = visible(ref p, ref c, "function", p.exprs[e].at, "");
                     for (String name : keys(ref builtins)) { add(mut ref names, name); }
                     messages.suggest(mut ref errors, p.exprs[e].at, ref p.exprs[e].text, ref names);

@@ -93,7 +93,9 @@ deleted. `COMPILER.md` section 3 says where to find it.
 1. **Done:** the compiler is divided into 14 modules. It is the largest Mote program, so it was the real test of the
    design. The rule against circles cost nothing: only two small functions had to move. Of 440 declarations, 184
    became public. The price of always writing the module's name is long lines, above all in lists of parameters.
-2. A small standard library, `std/...`, in ordinary Mote without raw memory. First the missing text functions.
+2. **Started:** a small standard library in ordinary Mote, without raw memory. `std/strings` has the text functions that
+   were missing. Calls to functions and methods that other languages have, such as `toUpperCase`, get an error that
+   names the right one.
 3. `mote outline file.mt`: only the public declarations and contracts, so that an agent need not read a whole library.
 4. Functions and types that take a type. Without them a library cannot offer `Set<T>`, or sort any list by a rule. The
    second also needs a way to pass a function.

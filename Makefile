@@ -35,7 +35,7 @@ fuzz: build/mote-compiler
 # Builds and tests on Linux, in a container that can change nothing here.
 linux:
 	docker run --rm --network none -v "$(CURDIR)":/mote:ro python:3 sh -c 'mkdir /w && cd /mote && \
-		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime tests /w && cd /w && \
+		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime std tests /w && cd /w && \
 		make test && python3 tests/fuzz.py 1000'
 
 # Rebuilds every stored compiler with the one before it, from the git history. See tests/chain.py.

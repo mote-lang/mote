@@ -144,13 +144,22 @@ long badPlace(int file, ref List<byte> source) {
     return 0;
 }
 
+// Is this a part of the library that comes with Mote? Its files are not in the folder of the program.
+boolean isStandard(ref String path) { return startsWith(ref path, "std/"); }
+
 // How messages name each file. A path in an import starts at the folder of the program.
 List<String> fileNames(ref Job job) {
     mut List<String> parts = split(ref job.file, "/");
     parts[parts.length - 1] = "";
     String folder = join(ref parts, "/");
     mut List<String> files = [copy(ref job.file)];
-    for (ref Module m : job.modules) { add(mut ref files, folder + m.path + ".mt"); }
+    for (ref Module m : job.modules) {
+        if (isStandard(ref m.path)) {
+            add(mut ref files, m.path + ".mt");
+        } else {
+            add(mut ref files, folder + m.path + ".mt");
+        }
+    }
     return files;
 }
 
@@ -208,6 +217,11 @@ boolean checkImports(ref syntax.Tree p, mut ref messages.Errors errors) {
         int file = checker.findPath(ref p.paths, ref i.path);
         if (file < 0) {
             complete = false;
+            if (isStandard(ref i.path)) {
+                messages.report(mut ref errors, i.at, "unknown-module", "The library of Mote has no such part.",
+                                "Its parts are listed in section 19 of docs/SYNTAX.md.", ref i.path);
+                continue;
+            }
             messages.report(mut ref errors, i.at, "unknown-module", "There is no file for this import.",
                             "Paths start at the folder of the program: `import shop/prices;` is the file "
                                 + "shop/prices.mt.",

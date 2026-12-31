@@ -626,6 +626,15 @@ int nativeBuiltin(ref syntax.Tree p, mut ref emit.Native n, int e) {
     return emit.fresh2(ref p, mut ref n, result, type);
 }
 
+// Does the function check something about its call? Then it gets the line of the call as one more argument, to say
+// who broke the requirement.
+public boolean hasRequires(ref syntax.Tree p, int f) {
+    for (ref syntax.Contract k : p.decls[f].contracts) {
+        if (!k.ensures_) { return true; }
+    }
+    return false;
+}
+
 int nativeCall(ref syntax.Tree p, mut ref emit.Native n, int e) {
     int f = checker.calledFunction(ref p, ref n.c, e);
     if (f < 0) { return nativeBuiltin(ref p, mut ref n, e); }
@@ -652,6 +661,7 @@ int nativeCall(ref syntax.Tree p, mut ref emit.Native n, int e) {
         }
     }
     for (int cell : taken) { emit.nativeTaken(mut ref n, cell); }
+    if (hasRequires(ref p, f)) { add(mut ref values, emit.constant(mut ref n, messages.codeLine(p.exprs[e].at))); }
     int unit = emit.unitFor(mut ref n, "function", f, 0);
     int type = nativeType(ref n, e);
     int result = emit.callUnit(ref p, mut ref n, unit, ref values, type);

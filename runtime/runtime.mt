@@ -298,8 +298,14 @@ void $stop(ref String message, int line) {
 void $overflow(int line) { $stopWith(line, "overflow", "The result does not fit in its number type.", 0); }
 void $zeroDivide(int line) { $stopWith(line, "divide-by-zero", "A whole number was divided by zero.", 0); }
 void $tooDeep(int line) { $stopWith(line, "too-deep", "Functions called each other too many times.", 0); }
-void $brokenRequires(int line) {
-    $stopWith(line, "broken-requires", "The caller did not meet a requirement.", 0);
+// `line` is where the call is, and `rule` where the requirement is.
+void $brokenCall(int line, int rule) {
+    mut String message = "This call does not meet the requirement at line " + $fromLong(rule % 2_000_000);
+    if (rule / 2_000_000 != line / 2_000_000) {
+        String file = $fileName(rule / 2_000_000);
+        if (file == "") { message += " of the program"; } else { message += " of " + file; }
+    }
+    $stopWith(line, "broken-requires", message + ".", 0);
 }
 void $brokenEnsures(int line) {
     $stopWith(line, "broken-ensures", "The function did not keep its promise.", 0);

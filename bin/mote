@@ -70,17 +70,26 @@ limited() {
 
 # Finds the files that the program imports. The compiler cannot open files, so it says which ones it still needs,
 # until there are none. A path has only small letters, digits, `_` and `/`, so it stays inside the program's folder.
+# What starts with `std/` is the library that comes with Mote, even if the program has a folder with that name.
 folder=$(dirname "$file")
 modules= # the paths of those that exist, from the first import to the last
 lines=   # what the compiler has to know about all of them
 known=   # the same, but only that they were found
 newline='
 '
+# Sets `path` to the file of the module $1.
+locate() {
+    case $1 in
+    std/*) path=$root/$1.mt ;;
+    *) path=$folder/$1.mt ;;
+    esac
+}
 # Writes the text of the modules given as arguments.
 sources() {
     for m in "$@"; do
         shift
-        set -- "$@" "$folder/$m.mt"
+        locate "$m"
+        set -- "$@" "$path"
     done
     [ $# -eq 0 ] || cat "$@"
 }
@@ -93,8 +102,9 @@ if grep -q import "$file"; then
         for m in $new; do known="${known}module - $m$newline"; done
         new= asked= program=/dev/null
         for m in $missing; do
-            if [ -f "$folder/$m.mt" ] && [ -r "$folder/$m.mt" ]; then
-                asked="${asked}module $(($(wc -c <"$folder/$m.mt"))) $m$newline"
+            locate "$m"
+            if [ -f "$path" ] && [ -r "$path" ]; then
+                asked="${asked}module $(($(wc -c <"$path"))) $m$newline"
                 new="$new $m"
             else
                 known="${known}module - $m$newline"
