@@ -28,9 +28,22 @@ long total(ref List<Item> items) {      // borrows the list, to read it
 | How the idea will be tested with AIs | [Step 0](docs/STEP0.md) |
 | How the compiler should work, and what exists | [Compiler](docs/COMPILER.md) |
 
-## Try it
+## Install
 
-It needs `make`, and Python for the tests. It runs on macOS and Linux, on 64-bit Intel processors.
+Mote runs on macOS and Linux, on 64-bit Intel processors. It needs nothing else: no C compiler and no libraries.
+Download the package for your system from the [releases](https://github.com/mote-lang/mote/releases), then:
+
+```sh
+tar -xzf mote-0.4.0-mac-x86_64.tar.gz
+mote-0.4.0-mac-x86_64/bin/mote run mote-0.4.0-mac-x86_64/examples/items.mt
+```
+
+To type only `mote`, link to `bin/mote` from a folder in your `PATH`. macOS may refuse programs that a browser
+downloaded, because these are not signed by Apple. `curl` or `gh release download` avoids that.
+
+## Build it from source
+
+This needs `make`, and Python for the tests.
 
 ```sh
 make                              # builds the compiler with an older copy of itself
@@ -41,3 +54,8 @@ make test
 
 The limits stop a program that runs too long or takes too much memory. **They are not a sandbox**: that
 is step 2 of the roadmap.
+
+## Licence
+
+[Apache License 2.0](LICENSE). It covers every version in this repository, including the older ones that have no
+licence file. Contributions are accepted under the same licence.

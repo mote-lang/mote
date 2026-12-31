@@ -5,6 +5,7 @@
 usage='usage: mote check [--json] file.mt       only look for mistakes
        mote run   [--json] file.mt       compile and run; the program reads standard input
        mote build [--json] file.mt -o program
+       mote version
 
 --json gives mistakes, and the reason why a program stopped, as JSON.
 MOTE_SECONDS (10) and MOTE_MEGABYTES (512) limit a program that is run.
@@ -17,12 +18,27 @@ fail() {
     exit 4
 }
 
-root=$(cd "$(dirname "$0")/.." && pwd) || exit 4
-compiler=$root/build/mote-compiler
+self=$0
+while [ -L "$self" ]; do # follow links, so that one in a folder of PATH works
+    link=$(readlink "$self")
+    case $link in
+    /*) self=$link ;;
+    *) self=$(dirname "$self")/$link ;;
+    esac
+done
+root=$(cd "$(dirname "$self")/.." && pwd) || exit 4
+if [ -x "$root/lib/mote-compiler" ]; then # an installed package, whose folder may not be writable
+    compiler=$root/lib/mote-compiler
+    cache=${XDG_CACHE_HOME:-$HOME/.cache}/mote
+else
+    compiler=$root/build/mote-compiler
+    cache=$root/build/cache
+fi
 action=${1:-}
 [ $# -gt 0 ] && shift
 case $action in
 check | run | build) ;;
+version | --version) echo "mote $(cat "$root/VERSION")"; exit 0 ;;
 *) echo "$usage" >&2; exit 4 ;;
 esac
 format=text
@@ -84,8 +100,8 @@ fi
 if command -v shasum >/dev/null; then hash='shasum -a 256'; else hash=sha256sum; fi
 key=$(cat "$compiler" "$runtime" "$file" | $hash | cut -c1-64)
 [ ${#key} -eq 64 ] || fail 'the program could not be given a name: is sha256sum installed?'
-mkdir -p "$root/build/cache" || exit 4
-program=$root/build/cache/$key
+mkdir -p "$cache" || exit 4
+program=$cache/$key
 [ -x "$program" ] || translate "$program"
 
 MOTE_JSON=0

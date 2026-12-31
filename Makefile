@@ -17,7 +17,7 @@ build/mote-compiler: compiler/mote.mt $(RUNTIME) bootstrap/$(TARGET)
 	@mv build/second $@
 	@echo 'the compiler was built, and reproduces itself'
 
-.PHONY: test fuzz linux chain hooks freeze clean
+.PHONY: test fuzz linux chain hooks package freeze clean
 test: build/mote-compiler
 	python3 tests/run.py
 	python3 tests/command.py
@@ -29,7 +29,7 @@ fuzz: build/mote-compiler
 # Builds and tests on Linux, in a container that can change nothing here.
 linux:
 	docker run --rm --network none -v "$(CURDIR)":/mote:ro python:3 sh -c 'mkdir /w && cd /mote && \
-		cp -R Makefile README.md bin bootstrap compiler docs runtime tests /w && cd /w && \
+		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime tests /w && cd /w && \
 		make test && python3 tests/fuzz.py 1000'
 
 # Rebuilds every stored compiler with the one before it, from the git history. See tests/chain.py.
@@ -40,6 +40,10 @@ chain:
 hooks:
 	@git config core.hooksPath .githooks
 	@git config push.followTags true
+
+# Makes the files of a release, for macOS and Linux. The steps of a release are in docs/COMPILER.md.
+package: test chain
+	python3 tools/package.py
 
 # Stores the current compiler as the one that builds the next. After that, its source may use its newest
 # features. Commit the files in bootstrap/ together with the source that they were made from.

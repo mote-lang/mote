@@ -118,6 +118,21 @@ understands. `tests/chain.py` prevents that, and `make hooks` turns it on:
 
 Tags have to be pushed too. `make hooks` makes `git push` take them along.
 
+### Versions and releases
+
+A version has a tag such as `v0.4.0`. `git checkout v0.4.0 && make` builds exactly that version.
+
+| Version | Commit | What is new | `make` needs |
+|---|---|---|---|
+| 0.1.0 | `c96524b` | the first compiler in Mote that is complete, and the `mote` command | a C compiler |
+| 0.2.0 | `7ce64eb` | makes executable files itself, for macOS and Linux | nothing else |
+| 0.3.0 | `33c873f` | no C | nothing else |
+| 0.4.0 | its tag | Apache 2.0 licence, packages to download, and git guards the chain | nothing else |
+
+To release one: change `VERSION` and this table, run `make freeze`, commit, and run `make package`. Then tag the
+commit, push it with its tags, and add the files in `build/release/` to a release on GitHub. The same source gives
+the same package, byte for byte.
+
 ## 6. Where the waiting time goes
 
 Measured on 2026-12-30 with small programs, on a 64-bit Intel Mac:
