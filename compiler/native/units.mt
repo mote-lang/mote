@@ -332,7 +332,8 @@ void nativeBlock(ref syntax.Tree p, mut ref emit.Native n, ref List<syntax.Stmt>
 
 // ---- Units ----
 
-void nativeContract(ref syntax.Tree p, mut ref emit.Native n, ref syntax.Contract k) {
+// `caller` is the cell with the line of the call, for a `requires`.
+void nativeContract(ref syntax.Tree p, mut ref emit.Native n, ref syntax.Contract k, int caller) {
     int vars = n.vars.length;
     int frame = n.frame;
     int result = n.c.types.written[p.decls[n.current].result];
@@ -351,7 +352,7 @@ void nativeContract(ref syntax.Tree p, mut ref emit.Native n, ref syntax.Contrac
     if (k.ensures_) {
         emit.callRuntime(ref p, mut ref n, "$brokenEnsures", [line], 6);
     } else {
-        emit.callRuntime(ref p, mut ref n, "$brokenRequires", [line], 6);
+        emit.callRuntime(ref p, mut ref n, "$brokenCall", [caller, line], 6);
     }
     emit.label(mut ref n, done);
     while (n.vars.length > vars) { removeLast(mut ref n.vars); }
@@ -395,14 +396,16 @@ void nativeFunction(ref syntax.Tree p, mut ref emit.Native n, int f) {
         evaluate.addNativeVar(mut ref n, ref p.decls[f].params[k].name, given, ref spot);
     }
     n.body = n.owned.length;
+    mut int caller = -1;
+    if (evaluate.hasRequires(ref p, f)) { caller = parameter(mut ref n, first + p.decls[f].params.length, 4); }
     for (ref syntax.Contract k : p.decls[f].contracts) {
-        if (!k.ensures_) { nativeContract(ref p, mut ref n, ref k); }
+        if (!k.ensures_) { nativeContract(ref p, mut ref n, ref k, caller); }
     }
     n.leave = emit.newLabel(mut ref n);
     nativeBlock(ref p, mut ref n, ref p.decls[f].body);
     emit.label(mut ref n, n.leave);
     for (ref syntax.Contract k : p.decls[f].contracts) {
-        if (k.ensures_) { nativeContract(ref p, mut ref n, ref k); }
+        if (k.ensures_) { nativeContract(ref p, mut ref n, ref k, -1); }
     }
     emit.nativeRelease(ref p, mut ref n, 0);
     if (typing.isCopied(type)) {
@@ -527,7 +530,11 @@ void nativeStart(ref syntax.Tree p, mut ref emit.Native n) {
         emit.callRuntime(ref p, mut ref n, "$setFiles", [files], 6);
     }
     int unit = emit.unitFor(mut ref n, "function", main, 0);
-    int result = emit.callUnit(ref p, mut ref n, unit, [], type);
+    mut List<int> values = [];
+    if (evaluate.hasRequires(ref p, main)) {        // nothing in the program calls it, so its own line has to do
+        add(mut ref values, emit.constant(mut ref n, messages.codeLine(p.decls[main].at)));
+    }
+    int result = emit.callUnit(ref p, mut ref n, unit, ref values, type);
     if (type != 6) {
         int good = emit.newLabel(mut ref n);
         int tag = emit.loadPart(mut ref n, emit.inCell(result), 0, 4);

@@ -520,6 +520,9 @@ int divideUp(int a, int b)
 Arithmetic in a contract is checked too: without `toLong`, large values would overflow in the
 contract and stop a program that is correct.
 
+When a `requires` does not hold, the message names the line of the call, since the mistake is there, and then the line of
+the requirement. For an `ensures`, it names the line of the promise.
+
 For an `Option`, a `Result` or another enum, `case` says what must hold when that case is returned:
 
 ```java
@@ -776,4 +779,4 @@ All arguments that are a `String` are lent, with `ref` for a variable. Positions
 | `strings.words(s)` | returns the parts between spaces, tabs and line ends, without empty ones |
 
 An empty `part`, `old` or `fill`, or a negative `from` or `times`, is a mistake in the program where it makes no sense.
-A contract in the library then stops the program.
+It stops the program, and the message names the line of the call.

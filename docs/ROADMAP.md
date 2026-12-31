@@ -131,8 +131,6 @@ Decide how many may run at once, and whether they share a pool of threads.
   first.
 - Do functions as values (closures) belong in the language? They are natural in JavaScript, but they
   can hold on to borrowed data. Not at first.
-- **Who broke a contract?** When a call breaks a `requires`, the message names the line of the contract, which may be in
-  a library. The line of the call would help more.
 - **Checking one file of a library alone.** Paths start at the folder of the program, so `mote check shop/prices.mt`
   does not find what that file imports. For now, check the program that uses it.
 - What exactly does a permission cover, and where is it written?

@@ -5,6 +5,7 @@ usage: python3 tests/command.py
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -109,7 +110,11 @@ r = mote("run", "std.mt")
 check("the library, and not a folder of the program", r == (0, "A\n", ""), r)
 write("std.mt", 'import std/strings;\nvoid main() { print(strings.repeat("a", -1)); }')
 r = mote("run", "std.mt")
-check("a stop in the library", r[0] == 2 and "of std/strings.mt [broken-requires]" in r[2], r)
+check("a wrong call of the library", r[0] == 2 and "stopped at line 2 [broken-requires]" in r[2]
+      and re.search(r"requirement at line \d+ of std/strings.mt", r[2]), r)
+write("main.mt", "void main() requires 1 > 2 { }")
+r = mote("run", "main.mt")
+check("main with a requirement", r[0] == 2 and "stopped at line 1 [broken-requires]" in r[2], r)
 write("std.mt", 'void main() { print("a".startsWith("a")); print(toUpperCase("a")); }')
 r = mote("check", "std.mt")
 check("errors point to the library", "call `strings.startsWith(...)`" in r[1] and "call `strings.upper(...)`" in r[1], r)
