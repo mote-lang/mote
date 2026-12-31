@@ -1,8 +1,9 @@
 """Tests for the compiler.
 
-usage: python3 tests/run.py [seed | mote]
+usage: python3 tests/run.py [seed | mote | native]
   seed  the compiler written in C, built with checks (the default)
   mote  the compiler written in Mote, which must behave in the same way
+  native  the same compiler, making executable files itself instead of C
 
 tests/run/*.mt       must run. `//> text` marks each line that is printed.
 tests/stop/*.mt      must stop. `//! code` marks the line where that happens.
@@ -29,6 +30,10 @@ failures = 0
 passed = 0
 
 
+TARGET = "mac" if sys.platform == "darwin" else "linux"
+RUNTIME = (ROOT / "runtime/runtime.mt").read_bytes()
+
+
 def compile_mote(source, check=False, json_output=True, options=()):
     """Returns the exit code, and either C or a list of errors."""
     if isinstance(source, str):
@@ -38,10 +43,14 @@ def compile_mote(source, check=False, json_output=True, options=()):
                    *(["--check"] if check else []), *options]
     else: # the first line of the input says what to do: see compiler/mote.mt
         command = [ROOT / "build/mote-compiler"]
-        source = f"{'json' if json_output else 'text'} {'check' if check else 'build'} input\n".encode() + source
+        native = WHICH == "native" and not check
+        source = f"{'json' if json_output else 'text'} {TARGET} {len(RUNTIME)} input\n".encode() + RUNTIME + source \
+            if native else f"{'json' if json_output else 'text'} {'check' if check else 'build'} input\n".encode() + source
     r = subprocess.run(command, input=source, capture_output=True, timeout=60, env={**os.environ, **LIMITS})
     if r.returncode not in (0, 1) or (r.stderr and r.returncode == 0):
         return r.returncode or 99, [(0, "crash", r.stderr.decode(errors="replace")[:2000])]
+    if r.returncode == 0 and WHICH == "native" and not check:
+        return 0, r.stdout
     if not json_output or (r.returncode == 0 and not check and "--syntax-only" not in options):
         return r.returncode, r.stdout.decode()
     data = json.loads(r.stdout)
@@ -82,12 +91,17 @@ def run_program(path):
     if code:
         return str(lines_and_codes(out) if isinstance(out, list) else out)
     with tempfile.TemporaryDirectory() as folder:
-        c = pathlib.Path(folder, "a.c")
-        c.write_text(out)
-        r = subprocess.run(["cc", "-std=gnu11", "-w", "-O1", "-fsanitize=undefined", "-fno-sanitize-recover=all",
-                            "-I", ROOT / "runtime", "-o", f"{folder}/a", c, "-lm"], capture_output=True)
-        if r.returncode:
-            return "the C compiler refused it: " + r.stderr.decode()[:1000]
+        if WHICH == "native":
+            pathlib.Path(folder, "a").write_bytes(out)
+            os.chmod(f"{folder}/a", 0o755)
+        else:
+            c = pathlib.Path(folder, "a.c")
+            c.write_text(out)
+            r = subprocess.run(["cc", "-std=gnu11", "-w", "-O1", "-fsanitize=undefined",
+                                "-fno-sanitize-recover=all", "-I", ROOT / "runtime", "-o", f"{folder}/a", c, "-lm"],
+                               capture_output=True)
+            if r.returncode:
+                return "the C compiler refused it: " + r.stderr.decode()[:1000]
         r = subprocess.run([f"{folder}/a"], input=b"", capture_output=True, timeout=60,
                            env={**os.environ, **LIMITS, "MOTE_JSON": "1"})
     wanted = "".join(line + "\n" for line in re.findall(r"//> (.*)", source))
@@ -96,7 +110,10 @@ def run_program(path):
         return f"printed {r.stdout.decode()!r}\n     wanted  {wanted!r}\n     {r.stderr.decode()[:500]}"
     if not expected:
         return "" if r.returncode == 0 else f"exit {r.returncode}: {r.stderr.decode()[:1000]}"
-    stopped = json.loads(r.stderr)
+    try:
+        stopped = json.loads(r.stderr)
+    except ValueError:
+        return f"exit {r.returncode}: {r.stderr[:500]}"
     if expected[0][1] == "failed":
         return "" if r.returncode == 1 and stopped["failed"] else str(stopped)
     found = (stopped.get("line"), stopped.get("code"))
