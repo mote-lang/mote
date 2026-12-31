@@ -84,7 +84,7 @@ static void fail_if_habit(Parser *p) {
     case R_FUNCTION: case R_FN:
         fail(p, "habit-function", "A function is declared with the type it returns.",
              "Write `int name(int x) { ... }`, outside any other function.");
-    case R_IMPORT: case R_MODULE: case R_SPAWN: case R_JOIN: case R_UNSAFE:
+    case R_IMPORT: case R_MODULE: case R_SPAWN: case R_UNSAFE:
         fail(p, "not-supported", "This word is reserved, but does nothing yet.", NULL);
     case P_EQ3: case P_NE3:
         fail(p, "habit-triple-equals", "There is no `===` or `!==`.", "Write `==` or `!=`.");
@@ -312,8 +312,6 @@ static Expr *make_expr(Parser *p, ExprKind kind, Token *t, Expr *left, Expr *rig
         fail(p, "too-deep", "This expression has too many parts.", "Split it with variables.");
     return e;
 }
-
-static bool same(Str a, Str b) { return a.n == b.n && memcmp(a.p, b.p, (size_t)a.n) == 0; }
 
 // `target` is about to be changed, which is an error if it is the counter of a loop around it.
 static void check_counter(Parser *p, Expr *target) {
@@ -811,11 +809,6 @@ static Stmt *parse_switch(Parser *p) {
 
 static bool is_assign(Kind k) {
     return k == P_ASSIGN || (k >= P_PLUSEQ && k <= P_PERCENTEQ);
-}
-
-static bool is_place(Expr *e) {
-    while (e->kind == E_FIELD || e->kind == E_INDEX) e = e->left;
-    return e->kind == E_NAME;
 }
 
 static Stmt *parse_declaration(Parser *p) {

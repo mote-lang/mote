@@ -29,6 +29,9 @@ void free_all(void);
 void report(Pos pos, const char *code, const char *message, const char *fix, Str quoted);
 void report_related(Pos pos, const char *code, const char *message, const char *fix, Str quoted,
                     Pos related);
+// The names of types can come from the source too, so they also have fields of their own.
+void report_types(Pos pos, const char *code, const char *message, const char *fix, Str expected,
+                  Str found);
 int error_count(void);
 void print_errors(const char *file, bool json);
 
@@ -51,7 +54,7 @@ void print_errors(const char *file, bool json);
     X(R_NULL, "null") X(R_STATIC, "static") X(R_PUBLIC, "public") X(R_PRIVATE, "private") \
     X(R_VAR, "var") X(R_LET, "let") X(R_CONST, "const") X(R_FUNCTION, "function") X(R_FN, "fn") \
     X(R_TRY, "try") X(R_CATCH, "catch") X(R_THROW, "throw") X(R_IMPORT, "import") \
-    X(R_MODULE, "module") X(R_SPAWN, "spawn") X(R_JOIN, "join") X(R_UNSAFE, "unsafe") \
+    X(R_MODULE, "module") X(R_SPAWN, "spawn") X(R_UNSAFE, "unsafe") \
     /* symbols, longest first */ \
     X(P_EQ3, "===") X(P_NE3, "!==") \
     X(P_ARROW, "->") X(P_FATARROW, "=>") X(P_EQ, "==") X(P_NE, "!=") X(P_LE, "<=") X(P_GE, ">=") \
@@ -92,6 +95,7 @@ typedef struct Type {
     Pos pos;
     Str name;
     struct Type *args[2];
+    int id; // set by the checker
 } Type;
 
 typedef enum {
@@ -116,6 +120,9 @@ typedef struct Expr {
     struct Expr *left, *right;
     struct Item *items;
     int depth;
+    int type; // set by the checker
+    int to;   // the wider number type that the value is converted to, or 0
+    bool bad; // a call that was already reported
 } Expr;
 
 typedef struct Item { // an argument, a field with its value, or a list item
@@ -207,7 +214,15 @@ typedef struct Decl {
     Type *result;
     Contract *contracts;
     Stmt *body;
+    bool acts;               // prints or reads input, itself or through a call
+    struct Edge *callees;    // functions that it calls
+    struct Decl *visited;    // used while looking for structs that contain themselves
 } Decl;
+
+typedef struct Edge {
+    struct Edge *next;
+    Decl *to;
+} Edge;
 
 typedef struct Call { // every call in the program, so checks need not walk the tree
     struct Call *next;
@@ -225,5 +240,44 @@ Program *parse(Token *tokens, bool ampersand);
 // Compares every call with the function it names: does it exist, are there the right number of
 // arguments, and is `ref` or `mut ref` where it belongs?
 void check_calls(Program *program, bool ampersand);
+
+// ---- Types: a table in which each different type appears once, so equal types have equal ids ----
+typedef enum {
+    TY_NONE, TY_INT, TY_LONG, TY_DOUBLE, TY_BYTE, TY_BOOLEAN, TY_VOID, TY_STRING, // also their ids
+    TY_LIST, TY_MAP, TY_OPTION, TY_RESULT, TY_STRUCT, TY_ENUM,
+} TypeKind;
+
+typedef struct {
+    TypeKind kind;
+    Decl *decl; // of a struct or enum
+    int a, b;   // List<a>, Map<a, b>, Option<a>, Result<a>
+} TypeInfo;
+
+int make_type(TypeKind kind, Decl *decl, int a, int b);
+TypeInfo type_info(int id);
+int type_count(void);
+Str type_name(int id);
+bool is_copied(int id);
+bool is_number(int id);
+// Enums, `Option` and `Result` all look the same through these.
+int case_count(int id); // 0 if it has no cases
+Str case_name(int id, int which);
+int case_size(int id, int which); // how many values the case carries
+int case_value(int id, int which, int n);
+int find_case(int id, Str name); // -1 if there is none
+bool is_boxed(int id);           // an enum that contains itself keeps its values elsewhere
+bool holds_memory(int id);
+
+bool same(Str a, Str b);
+bool is_place(Expr *e);
+Decl *find_decl(Program *program, DeclKind kind, Str name);
+// The digits of a whole number, with its sign, if `e` is one written in the source.
+bool whole_literal(Expr *e, Str *digits);
+
+// Checks types, ownership and contracts, and fills in the types of the tree.
+void check(Program *program, bool needs_main);
+
+// Writes the program as C to standard output. Only for programs without errors.
+void generate(Program *program);
 
 #endif

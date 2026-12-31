@@ -54,10 +54,10 @@ Result<void> main() {
     mut Map<String, int> counts = Map {};
     count(mut ref counts, "pen");
     int pens = orElse(get(ref counts, "pen"), 0);
-    int none = orFail(get(ref counts, "cup"), "no cups")?;
+    print(pens);                            //> 1
     Expr e = Expr.Add(Expr.Number(1), Expr.Number(find(1, 1)));
-    print(value(ref e));
-    int x = parseInt(trim(split("1, 2", ",")[1]))? - 1;
+    print(value(ref e));                    //> 3
+    int x = parseInt(trim(split("1, 2", ",")[1]))? - 2;
     switch (x) {
         case -1 -> { print("minus one"); }
         case 0 -> {
@@ -67,5 +67,8 @@ Result<void> main() {
         }
         default -> { stop("cannot happen"); }
     }
+    print("last");                          //> last
+    int none = orFail(get(ref counts, "cup"), "no cups")?;  //! failed
+    print(none);
     return Ok();
 }

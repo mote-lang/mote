@@ -1,8 +1,6 @@
 // Compares each call with the declaration of the function it names.
 #include "mote.h"
 
-#include <string.h>
-
 typedef enum { ANY = 100 } AnyMark; // the mark depends on a type, which is not known yet
 
 typedef struct {
@@ -51,12 +49,6 @@ static const Builtin builtins[] = {
     {"parseDouble", 1, {R}},
 };
 
-// A place is something with a name: a variable, or a field or item inside one.
-static bool is_place(Expr *e) {
-    while (e->kind == E_FIELD || e->kind == E_INDEX) e = e->left;
-    return e->kind == E_NAME;
-}
-
 static void check_argument(Item *arg, int wanted, Pos declared, bool amp) {
     const char *code = NULL, *message = NULL, *fix = NULL;
     bool place = is_place(arg->value);
@@ -100,6 +92,7 @@ static void check_argument(Item *arg, int wanted, Pos declared, bool amp) {
 }
 
 static void wrong_count(Expr *call, Pos declared) {
+    call->bad = true;
     report_related(call->pos, "wrong-argument-count",
                    "This call does not have the number of arguments that the function takes.", NULL,
                    call->text, declared);
@@ -110,10 +103,8 @@ void check_calls(Program *program, bool amp) {
         Expr *call = c->expr;
         Item *a = call->items;
 
-        Decl *f = program->decls; // a program may replace a built-in function, so look here first
-        while (f && !(f->kind == D_FUNCTION && f->name.n == call->text.n &&
-                      memcmp(f->name.p, call->text.p, (size_t)f->name.n) == 0))
-            f = f->next;
+        // A program may replace a built-in function, so look here first.
+        Decl *f = find_decl(program, D_FUNCTION, call->text);
         if (f) {
             Param *p = f->params;
             for (; p && a; p = p->next, a = a->next)
@@ -126,6 +117,7 @@ void check_calls(Program *program, bool amp) {
         for (size_t i = 0; i < sizeof builtins / sizeof *builtins; i++)
             if (str_is(call->text, builtins[i].name)) b = &builtins[i];
         if (!b) {
+            call->bad = true;
             report(call->pos, "unknown-function", "There is no function with this name.",
                    "Declare it, or use a built-in function.", call->text);
             continue;

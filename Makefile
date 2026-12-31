@@ -9,21 +9,21 @@ SANITIZE = -fsanitize=$(ADDRESS)undefined -fno-sanitize-recover=all -DSEPARATE_B
 
 SOURCES = $(wildcard compiler/*.c)
 
-build/mote-parse: $(SOURCES) compiler/mote.h
+build/mote-seed: $(SOURCES) compiler/mote.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) -o $@ $(SOURCES)
 
 # The same program, which stops at any memory mistake or undefined behaviour. Tests use this one.
-build/mote-parse-checked: $(SOURCES) compiler/mote.h
+build/mote-seed-checked: $(SOURCES) compiler/mote.h
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(SANITIZE) -o $@ $(SOURCES)
 
 .PHONY: test fuzz clean
-test: build/mote-parse-checked
+test: build/mote-seed-checked
 	@$(if $(ADDRESS),true,echo 'note: no address sanitizer here, so memory mistakes may be missed')
 	python3 tests/run.py
 
-fuzz: build/mote-parse-checked
+fuzz: build/mote-seed-checked
 	python3 tests/fuzz.py
 
 clean:

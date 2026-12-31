@@ -144,7 +144,7 @@ returned value inside `ensures`.
 
 - so that the compiler can explain the Mote form: `class` `interface` `new` `this` `null` `static`
   `public` `private` `var` `let` `const` `function` `fn` `try` `catch` `throw`
-- for later features: `import` `module` `spawn` `join` `unsafe`
+- for later features: `import` `module` `spawn` `unsafe`
 
 ## 4. Types
 

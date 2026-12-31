@@ -48,22 +48,35 @@ void free_all(void) {
 typedef struct {
     Pos pos, related;
     const char *code, *message, *fix;
-    Str quoted;
+    Str quoted, expected, found;
 } Error;
 
 static Error errors[MAX_ERRORS];
 static int count;
 
-void report_related(Pos pos, const char *code, const char *message, const char *fix, Str quoted,
-                    Pos related) {
+static Str shorten(Str s) {
+    if (s.n > 60) { // do not cut a character in half
+        s.n = 60;
+        while (s.n > 0 && ((unsigned char)s.p[s.n] & 0xC0) == 0x80) s.n--;
+    }
+    return s;
+}
+
+static void add(Error e) {
     if (count == MAX_ERRORS) return;
     for (int i = 0; i < count; i++) // one error for each place is enough
-        if (errors[i].pos.line == pos.line && errors[i].pos.col == pos.col) return;
-    if (quoted.n > 60) { // do not cut a character in half
-        quoted.n = 60;
-        while (quoted.n > 0 && ((unsigned char)quoted.p[quoted.n] & 0xC0) == 0x80) quoted.n--;
-    }
-    errors[count++] = (Error){pos, related, code, message, fix, quoted};
+        if (errors[i].pos.line == e.pos.line && errors[i].pos.col == e.pos.col) return;
+    errors[count++] = e;
+}
+
+void report_related(Pos pos, const char *code, const char *message, const char *fix, Str quoted,
+                    Pos related) {
+    add((Error){pos, related, code, message, fix, shorten(quoted), {0}, {0}});
+}
+
+void report_types(Pos pos, const char *code, const char *message, const char *fix, Str expected,
+                  Str found) {
+    add((Error){pos, {0, 0}, code, message, fix, {0}, shorten(expected), shorten(found)});
 }
 
 void report(Pos pos, const char *code, const char *message, const char *fix, Str quoted) {
@@ -95,6 +108,13 @@ static void print_field(const char *name, const char *text) {
     print_quoted(text, (int)strlen(text));
 }
 
+static void print_source(const char *name, Str text, bool json) {
+    if (!text.n) return;
+    printf(json ? ", \"%s\": " : "  %s: ", name);
+    print_quoted(text.p, text.n);
+    if (!json) printf("\n");
+}
+
 void print_errors(const char *file, bool json) {
     qsort(errors, (size_t)count, sizeof(Error), by_position);
     if (json) printf("{\"ok\": %s, \"errors\": [", count ? "false" : "true");
@@ -106,10 +126,9 @@ void print_errors(const char *file, bool json) {
             print_field("code", e->code);
             print_field("message", e->message);
             if (e->fix) print_field("fix", e->fix);
-            if (e->quoted.n) {
-                printf(", \"quoted\": ");
-                print_quoted(e->quoted.p, e->quoted.n);
-            }
+            print_source("quoted", e->quoted, true);
+            print_source("expected", e->expected, true);
+            print_source("found", e->found, true);
             if (e->related.line)
                 printf(", \"related\": {\"line\": %d, \"column\": %d}", e->related.line,
                        e->related.col);
@@ -117,11 +136,9 @@ void print_errors(const char *file, bool json) {
         } else {
             printf("%s:%d:%d: error [%s]: %s\n", file, e->pos.line, e->pos.col, e->code,
                    e->message);
-            if (e->quoted.n) {
-                printf("  source says: ");
-                print_quoted(e->quoted.p, e->quoted.n);
-                printf("\n");
-            }
+            print_source("source says", e->quoted, false);
+            print_source("expected", e->expected, false);
+            print_source("found", e->found, false);
             if (e->related.line)
                 printf("  see also: line %d, column %d\n", e->related.line, e->related.col);
             if (e->fix) printf("  fix: %s\n", e->fix);

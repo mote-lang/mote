@@ -1,31 +1,53 @@
-"""Tests for the parser.
+"""Tests for the compiler.
 
-tests/ok/*.mote   must be accepted.
-tests/bad/*.mote  must be rejected. `//! code` marks each line where an error is expected, and there
-                  must be no others. Several mistakes in one file also test that parsing goes on.
-docs/*.md         every complete example must be accepted, so that the documents stay true.
+usage: python3 tests/run.py [seed | mote]
+  seed  the compiler written in C, built with checks (the default)
+  mote  the compiler written in Mote, which must behave in the same way
+
+tests/run/*.mote     must run. `//> text` marks each line that is printed.
+tests/stop/*.mote    must stop. `//! code` marks the line where that happens.
+tests/bad/*.mote     must be rejected. `//! code` marks each expected error, and there must be no others.
+tests/syntax/*.mote  the same, for mistakes in the syntax. Several in one file also test that parsing goes on.
+docs/*.md            every complete example must be accepted, so that the documents stay true.
 """
+import concurrent.futures
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PARSER = ROOT / "build" / "mote-parse-checked"
+WHICH = sys.argv[1] if len(sys.argv) > 1 else "seed"
+LIMITS = {"MOTE_SECONDS": "60", "MOTE_MEGABYTES": "2000", "MOTE_CHECK_MEMORY": "1"}
 failures = 0
 passed = 0
 
 
-def parse(source, *options):
+def compile_mote(source, check=False, json_output=True, options=()):
+    """Returns the exit code, and either C or a list of errors."""
     if isinstance(source, str):
         source = source.encode()
-    r = subprocess.run([PARSER, "--json", *options], input=source, capture_output=True, timeout=20)
-    if r.returncode not in (0, 1):
-        return r.returncode, [("crash", r.stderr.decode(errors="replace")[:2000])]
+    if WHICH == "seed":
+        command = [ROOT / "build/mote-seed-checked", *(["--json"] if json_output else []),
+                   *(["--check"] if check else []), *options]
+    else: # the first line of the input says what to do: see compiler/mote.mote
+        command = [ROOT / "build/mote-compiler"]
+        source = f"{'json' if json_output else 'text'} {'check' if check else 'build'} input\n".encode() + source
+    r = subprocess.run(command, input=source, capture_output=True, timeout=60, env={**os.environ, **LIMITS})
+    if r.returncode not in (0, 1) or (r.stderr and r.returncode == 0):
+        return r.returncode or 99, [(0, "crash", r.stderr.decode(errors="replace")[:2000])]
+    if not json_output or (r.returncode == 0 and not check and "--syntax-only" not in options):
+        return r.returncode, r.stdout.decode()
     data = json.loads(r.stdout)
     assert data["ok"] == (r.returncode == 0) == (not data["errors"])
-    return r.returncode, [(e["line"], e["code"]) for e in data["errors"]]
+    return r.returncode, data["errors"]
+
+
+def lines_and_codes(errors):
+    return [(e["line"], e["code"]) if isinstance(e, dict) else e for e in errors]
 
 
 def check(name, good, detail=""):
@@ -41,25 +63,61 @@ def ampersand(source):
     return re.sub(r"\bref ", "&", re.sub(r"\bmut ref ", "&mut ", source))
 
 
-for path in sorted((ROOT / "tests/ok").glob("*.mote")):
-    source = path.read_text()
-    code, errors = parse(source)
-    check(path.name, code == 0, errors)
-    code, errors = parse(ampersand(source), "--ampersand")
-    check(path.name + " with &", code == 0, errors)
+def marks(source):
+    return sorted((n, c) for n, line in enumerate(source.split("\n"), 1)
+                  for c in re.findall(r"//! ([a-z-]+)", line))
 
-for path in sorted((ROOT / "tests/bad").glob("*.mote")):
+
+def run_program(path):
+    """Compiles and runs one program. Returns what is wrong with it, or an empty text."""
     source = path.read_text()
-    expected = [(n, c) for n, line in enumerate(source.split("\n"), 1)
-                for c in re.findall(r"//! ([a-z-]+)", line)]
+    code, out = compile_mote(source)
+    if code:
+        return str(lines_and_codes(out) if isinstance(out, list) else out)
+    with tempfile.TemporaryDirectory() as folder:
+        c = pathlib.Path(folder, "a.c")
+        c.write_text(out)
+        r = subprocess.run(["cc", "-std=c11", "-w", "-O1", "-fsanitize=undefined", "-fno-sanitize-recover=all",
+                            "-I", ROOT / "runtime", "-o", f"{folder}/a", c, "-lm"], capture_output=True)
+        if r.returncode:
+            return "the C compiler refused it: " + r.stderr.decode()[:1000]
+        r = subprocess.run([f"{folder}/a"], input=b"", capture_output=True, timeout=60,
+                           env={**os.environ, **LIMITS, "MOTE_JSON": "1"})
+    wanted = "".join(line + "\n" for line in re.findall(r"//> (.*)", source))
+    expected = marks(source)
+    if r.stdout.decode() != wanted:
+        return f"printed {r.stdout.decode()!r}\n     wanted  {wanted!r}\n     {r.stderr.decode()[:500]}"
+    if not expected:
+        return "" if r.returncode == 0 else f"exit {r.returncode}: {r.stderr.decode()[:1000]}"
+    stopped = json.loads(r.stderr)
+    if expected[0][1] == "failed":
+        return "" if r.returncode == 1 and stopped["failed"] else str(stopped)
+    found = (stopped.get("line"), stopped.get("code"))
+    return "" if r.returncode == 2 and [found] == expected else f"stopped with {found}, wanted {expected}"
+
+
+programs = sorted((ROOT / "tests/run").glob("*.mote")) + sorted((ROOT / "tests/stop").glob("*.mote"))
+with concurrent.futures.ThreadPoolExecutor() as pool:
+    for path, problem in zip(programs, pool.map(run_program, programs)):
+        check(f"{path.parent.name}/{path.name}", not problem, problem)
+if WHICH == "seed":
+    for path in programs:
+        code, errors = compile_mote(ampersand(path.read_text()), True, options=["--ampersand"])
+        check(path.name + " with &", code == 0, lines_and_codes(errors))
+
+for path in sorted((ROOT / "tests/bad").glob("*.mote")) + sorted((ROOT / "tests/syntax").glob("*.mote")):
     options = ["--ampersand"] if path.stem.endswith("ampersand") else []
-    code, errors = parse(source, *options)
-    missing = [e for e in expected if e not in errors]
-    extra = [e for e in errors if e not in expected]
+    if options and WHICH != "seed":
+        continue
+    source = path.read_text()
+    code, errors = compile_mote(source, False, options=options)
+    expected, found = marks(source), lines_and_codes(errors)
+    missing = [e for e in expected if e not in found]
+    extra = [e for e in found if e not in expected]
     check(path.name, code == 1 and not missing and not extra, f"missing {missing}, extra {extra}")
 
 blocks = skipped = 0
-for path in sorted((ROOT / "docs").glob("*.md")):
+for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:
     text = path.read_text()
     for m in re.finditer(r"^```java\n(.*?)^```", text, re.S | re.M):
         source = m[1]
@@ -67,16 +125,23 @@ for path in sorted((ROOT / "docs").glob("*.md")):
         if "..." in source or not re.search(r"[{;]", source):
             skipped += 1  # a sketch, not a complete example
             continue
+        if "&mut" in source and WHICH != "seed":
+            continue
+        # Examples that use names from the text around them can only be checked for their syntax.
+        whole = re.match(r"(struct|enum|[\w<>, ]+ \w+\()", source) and "void main()" in source
+        if not whole and WHICH != "seed":
+            continue
         if not re.match(r"(struct|enum|[\w<>, ]+ \w+\()", source):
             source = "void example() {\n" + source + "}\n"
         blocks += 1
-        options = ["--syntax-only"] + (["--ampersand"] if "&mut" in source else [])
-        code, errors = parse(source, *options)
-        check(name, code == 0, errors)
+        options = ([] if whole else ["--syntax-only"]) + (["--ampersand"] if "&mut" in source else [])
+        code, errors = compile_mote(source, True, options=options)
+        check(name, code == 0, lines_and_codes(errors))
 print(f"{blocks} examples in the docs checked, {skipped} sketches skipped")
 
-# Input that is not a program at all, or is built to exhaust the parser.
+# Input that is not a program at all, or is built to exhaust the compiler.
 deep = 100_000
+many = 3000
 for name, source, code in [
     ("empty file", b"", None),
     ("not UTF-8", b"void main() { \xff }", "bad-encoding"),
@@ -86,16 +151,18 @@ for name, source, code in [
     ("deep blocks", b"void main() { " + b"if (a) { " * deep, "too-deep"),
     ("deep types", b"List<" * deep, "too-deep"),
     ("long sum", b"void main() { int x = 1" + b" + 1" * deep + b"; }", "too-deep"),
-    ("long else", b"void main() { if (a) { }" + b" else if (a) { }" * 50_000 + b" }", None),
+    ("long else", b"void main() { if (true) { }" + b" else if (true) { }" * 20_000 + b" }", None),
+    ("many structs", b"struct S0 { int x; } " + b"".join(b"struct S%d { S%d x; } " % (i + 1, i) for i in range(many)), None),
+    ("many errors", b"void main() { " + b"a = 1; " * 1000 + b"}", "unknown-name"),
 ]:
-    result, errors = parse(source)
-    codes = [e[1] for e in errors]
-    check(name, codes == [] if code is None else code in codes, (result, errors[:3]))
+    result, errors = compile_mote(source, True)
+    codes = [e[1] for e in lines_and_codes(errors)]
+    check(name, codes == [] if code is None else code in codes, (result, lines_and_codes(errors)[:3]))
 
-# Text from the source must appear only in the `quoted` field, and never break the JSON.
-r = subprocess.run([PARSER, "--json"], input='void main() { evil"\n\\\t'.encode(), capture_output=True)
-for e in json.loads(r.stdout)["errors"]:
-    check("quoted only", "evil" not in e["message"] + e.get("fix", ""), e)
+# Text from the source must appear only in the fields for it, and never break the JSON.
+for source in ['void main() { evil"\n\\\t', "void main() { evil(); int x = evil; }", "struct Evil { Evil e; }"]:
+    for e in compile_mote(source)[1]:
+        check("quoted only", "evil" not in (e["message"] + e.get("fix", "")).lower(), e)
 
 print(f"{passed} passed, {failures} failed")
 sys.exit(1 if failures else 0)

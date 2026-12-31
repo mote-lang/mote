@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PARSER = ROOT / "build" / "mote-parse-checked"
+PARSER = ROOT / "build" / "mote-seed-checked"
 rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
 seed = int(sys.argv[2]) if len(sys.argv) > 2 else random.randrange(10**6)
 rng = random.Random(seed)
