@@ -1,0 +1,157 @@
+"""Makes sure that the compiler can always be rebuilt from its history, one stored version after the other.
+
+A version of the compiler can be lost for ever if its source uses something that no earlier stored compiler
+understands. Git keeps the chain: each version that `make freeze` stored in bootstrap/ has a tag, bootstrap-1,
+bootstrap-2 and so on. The first is the last commit that still has the compiler in C.
+
+usage: python3 tests/chain.py            rebuilds every version with the one before it
+       python3 tests/chain.py --from-c   the same, but starts from C, without believing any stored compiler
+       python3 tests/chain.py commit     checks what is about to be committed (.githooks/pre-commit)
+       python3 tests/chain.py tag        gives the last commit a tag if it stored a compiler (post-commit)
+"""
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TARGET = "mac" if sys.platform == "darwin" else "linux"
+SOURCES = ["compiler/mote.mt", "runtime/runtime.mt"]
+STORED = ["bootstrap/mac", "bootstrap/linux"]
+folder = tempfile.TemporaryDirectory()
+count = 0
+
+
+def git(*args, check=True):
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
+    if check and r.returncode:
+        sys.exit(f"git {' '.join(args)}: {r.stderr.decode()}")
+    return r.stdout if r.returncode == 0 else None
+
+
+def read(version, path):
+    """A file from a commit, or from what is about to be committed if the version is empty."""
+    return git("show", f"{version}:{path}")
+
+
+def compiled(compiler, version, target=TARGET):
+    """Builds the compiler of a version with the given one. Returns the new one, or None and the reason."""
+    global count
+    count += 1
+    program = pathlib.Path(folder.name, f"compiler{count}")
+    program.write_bytes(compiler)
+    program.chmod(0o755)
+    source, runtime = [read(version, path) for path in SOURCES]
+    r = subprocess.run([program], input=f"text {target} {len(runtime)} {SOURCES[0]}\n".encode() + runtime + source,
+                       capture_output=True, env={**os.environ, "MOTE_SECONDS": "60", "MOTE_MEGABYTES": "2000",
+                                                 "MOTE_JSON": "0", "MOTE_CHECK_MEMORY": "0"})
+    if r.returncode:
+        return None, (r.stdout + r.stderr).decode(errors="replace")[:1500]
+    return r.stdout, ""
+
+
+def rebuild(older, version):
+    """Builds a version with an older compiler, and once more with the result, which makes it independent of
+    how the older one writes machine code."""
+    first, problem = compiled(older, version)
+    if first is None:
+        return None, "the older compiler does not understand this source:\n" + problem
+    second, problem = compiled(first, version)
+    if second is None:
+        return None, "the new compiler does not understand its own source:\n" + problem
+    return second, ""
+
+
+def differences(compiler, version):
+    """The stored compilers of a version that are not what its source gives."""
+    wrong = []
+    for path in STORED:
+        made, _ = compiled(compiler, version, path.split("/")[1])
+        if made != read(version, path):
+            wrong.append(path)
+    return wrong
+
+
+def tags():
+    names = git("tag", "--list", "bootstrap-*").decode().split()
+    return sorted((n for n in names if re.fullmatch(r"bootstrap-\d+", n)), key=lambda n: int(n.split("-")[1]))
+
+
+def stored_files(version):
+    return [git("rev-parse", f"{version}:{path}", check=False) for path in STORED]
+
+
+def check_commit():
+    changed = git("diff", "--cached", "--name-only").decode().split()
+    if not set(changed) & set(SOURCES + STORED):
+        return
+    # The compiler of the last commit counts, and not the one that is being committed.
+    new, problem = rebuild(read("HEAD", f"bootstrap/{TARGET}"), "")
+    if new is None:
+        sys.exit(f"""This commit would break the chain of compilers: {problem}
+A new feature takes two commits. First teach the compiler the feature without using it in its own source, run
+`make freeze` and commit that. Only then use it.""")
+    if set(changed) & set(STORED):
+        wrong = differences(new, "")
+        if wrong:
+            sys.exit(f"{' and '.join(wrong)}: not what the source in this commit gives. "
+                     "Run `make freeze`, and commit bootstrap/, compiler/ and runtime/ together.")
+
+
+def add_tag():
+    names = tags()
+    if names and stored_files(names[-1]) != stored_files("HEAD"):
+        name = f"bootstrap-{int(names[-1].split('-')[1]) + 1}"
+        git("tag", "-a", name, "-m", "A stored compiler, needed to build the next one. Do not delete.")
+        print(f"tagged as {name}: push it too, with `git push --follow-tags`")
+
+
+def from_c(version):
+    """The compiler that the C code of a version leads to."""
+    place = pathlib.Path(folder.name, "from-c")
+    place.mkdir()
+    subprocess.run(["tar", "-x", "-C", place], input=git("archive", version), check=True)
+    r = subprocess.run(["make", "trust"], cwd=place, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"{version}: the C code does not lead to a compiler:\n{r.stderr[-1500:]}")
+    return (place / "build/trusted").read_bytes()
+
+
+def check_chain(start_with_c):
+    names = tags()
+    if not names or names != [f"bootstrap-{i + 1}" for i in range(len(names))]:
+        sys.exit(f"tags are missing, the ones here are: {names}. Try `git fetch --tags`.")
+    if start_with_c:
+        compiler = from_c(names[0])
+        if compiler != read(names[0], f"bootstrap/{TARGET}"):
+            sys.exit(f"{names[0]}: the C code gives a different compiler")
+        print(f"{names[0]}: built from C, the same as the stored one")
+    else:
+        compiler = read(names[0], f"bootstrap/{TARGET}")
+    for older, name in zip(names, names[1:]):
+        compiler, problem = rebuild(compiler, name)
+        if compiler is None:
+            sys.exit(f"{name}: {problem}")
+        wrong = differences(compiler, name)
+        if wrong:
+            sys.exit(f"{name}: {' and '.join(wrong)} cannot be rebuilt from {older}")
+        print(f"{name}: built with {older}, the same as the stored ones")
+    if stored_files("HEAD") != stored_files(names[-1]):
+        sys.exit("the last commit has a stored compiler without a tag: run `python3 tests/chain.py tag`")
+    compiler, problem = rebuild(compiler, "HEAD")
+    if compiler is None:
+        sys.exit(f"HEAD: {problem}")
+    print("the last commit can be built from its history")
+
+
+what = sys.argv[1] if len(sys.argv) > 1 else ""
+if what == "commit":
+    check_commit()
+elif what == "tag":
+    add_tag()
+elif what in ("", "--from-c"):
+    check_chain(what == "--from-c")
+else:
+    sys.exit(__doc__)

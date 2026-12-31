@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit whose compiler could not be built with the one before it. `make hooks` turns this on.
+exec python3 tests/chain.py commit

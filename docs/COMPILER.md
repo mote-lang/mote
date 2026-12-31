@@ -30,6 +30,8 @@ linker or system library. It makes files for macOS and Linux, on 64-bit Intel pr
 | `make test` | runs the tests, which include the complete examples in the documents |
 | `make linux` | builds and tests on Linux, in a Docker container |
 | `make fuzz` | feeds the compiler damaged programs, runs the ones that it accepts, and compares them with what the compiler in `bootstrap/` makes |
+| `make chain` | rebuilds every stored compiler with the one before it, from the git history |
+| `make hooks` | lets git check each commit, as section 5 says. Run it once in a new copy of the repository |
 | `make freeze` | tests the current compiler, and stores it in `bootstrap/` |
 
 ## 2. Errors
@@ -102,6 +104,19 @@ have to be believed: from that commit on, each one can be rebuilt with the one b
   compiler in `bootstrap/` does not understand. Then run `make freeze` on the version before it.
 - **Commit `bootstrap/` together with the source that it was made from.** Then anyone can check it: the
   compiler before it builds that source, the result builds it again, and that must give the same bytes.
+
+**Git guards this.** A version is lost for ever if its source uses something that no earlier stored compiler
+understands. `tests/chain.py` prevents that, and `make hooks` turns it on:
+
+- **Before a commit** that changes the compiler, the runtime or `bootstrap/`, the compiler of the commit before
+  it builds the new source. If it cannot, or if `bootstrap/` holds something else, the commit is refused. So a
+  feature cannot be taught and used in one commit.
+- **After a commit** that stores a compiler, it gets a tag: `bootstrap-1`, `bootstrap-2` and so on. A tag keeps
+  its commit when branches are squashed or deleted. **Never delete these tags.**
+- `make chain` rebuilds them all in order. `python3 tests/chain.py --from-c` starts from the C code in
+  `bootstrap-1` instead, and needs a C compiler. Git can skip the hooks, but this still finds the damage.
+
+Tags have to be pushed too. `make hooks` makes `git push` take them along.
 
 ## 6. Where the waiting time goes
 

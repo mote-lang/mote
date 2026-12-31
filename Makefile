@@ -17,7 +17,7 @@ build/mote-compiler: compiler/mote.mt $(RUNTIME) bootstrap/$(TARGET)
 	@mv build/second $@
 	@echo 'the compiler was built, and reproduces itself'
 
-.PHONY: test fuzz linux freeze clean
+.PHONY: test fuzz linux chain hooks freeze clean
 test: build/mote-compiler
 	python3 tests/run.py
 	python3 tests/command.py
@@ -32,9 +32,18 @@ linux:
 		cp -R Makefile README.md bin bootstrap compiler docs runtime tests /w && cd /w && \
 		make test && python3 tests/fuzz.py 1000'
 
+# Rebuilds every stored compiler with the one before it, from the git history. See tests/chain.py.
+chain:
+	python3 tests/chain.py
+
+# Lets git check each commit, so that the chain cannot break.
+hooks:
+	@git config core.hooksPath .githooks
+	@git config push.followTags true
+
 # Stores the current compiler as the one that builds the next. After that, its source may use its newest
 # features. Commit the files in bootstrap/ together with the source that they were made from.
-freeze: test
+freeze: test hooks
 	@$(call compile,build/mote-compiler,mac,build/for-mac)
 	@$(call compile,build/mote-compiler,linux,build/for-linux)
 	cp build/for-mac bootstrap/mac

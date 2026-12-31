@@ -1,0 +1,3 @@
+#!/bin/sh
+# Gives each commit that stores a compiler a tag, so that no step of the chain gets lost.
+exec python3 tests/chain.py tag
