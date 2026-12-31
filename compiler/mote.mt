@@ -2091,6 +2091,7 @@ Map<String, String> builtinMarks() {
     put(mut ref marks, "print", "a");
     put(mut ref marks, "readInput", "");
     put(mut ref marks, "readBytes", "");
+    put(mut ref marks, "writeBytes", "r");
     put(mut ref marks, "add", "mv");
     put(mut ref marks, "insert", "mvv");
     put(mut ref marks, "removeLast", "m");
@@ -2962,6 +2963,11 @@ int checkBuiltin(ref Tree p, mut ref Checker c, int e, int call) {
         }
         return 6;
     }
+    if (f == "writeBytes") {
+        int bytes = makeType(mut ref c.types, "List", -1, 4, 0);
+        lent(ref p, mut ref c, e, 0, bytes, "ref", call);
+        return 6;
+    }
     if (f == "toString") {
         int t = argument(ref p, mut ref c, e, 0, 0);
         if (!isCopied(t)) {
@@ -3031,7 +3037,7 @@ int checkCall(ref Tree p, mut ref Checker c, int e) {
         }
     } else {
         String name = copy(ref p.exprs[e].text);
-        if (name == "print" || name == "readInput" || name == "readBytes") {
+        if (name == "print" || name == "readInput" || name == "readBytes" || name == "writeBytes") {
             if (c.in_contract) {
                 report(mut ref c.errors, p.exprs[e].at, "contract-changes",
                        "A contract cannot print or read input.", "", ref name);
@@ -4427,6 +4433,11 @@ String genBuiltin(ref Tree p, mut ref Gen g, int e) {
             String x = genValue(ref p, mut ref g, args[0]);
             emit(mut ref g, "mote_print_" + plainName(first) + "(" + x + ");");
         }
+        return "";
+    }
+    if (f == "writeBytes") {
+        String bytes = genRef(ref p, mut ref g, args[0]);
+        emit(mut ref g, "mote_write(" + bytes + ");");
         return "";
     }
     if (f == "toString") {

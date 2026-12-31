@@ -13,6 +13,7 @@ void sorting(ref List<int> lent) {
     mut List<int> list = [2, 1];
     sort(ref list);                         //! missing-mark
     sort([2, 1]);                           //! needs-variable
+    writeBytes(ref list);                   //! type-mismatch
     sort(mut ref list, 1);                  //! wrong-argument-count
 }
 void main() { }

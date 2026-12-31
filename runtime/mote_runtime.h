@@ -646,6 +646,9 @@ static void mote_print(const mote_string *s) {
     if (s->len) fwrite(s->p, 1, (size_t)s->len, stdout);
     fputc('\n', stdout);
 }
+static void mote_write(const mote_list *bytes) {
+    if (bytes->len) fwrite(bytes->p, 1, (size_t)bytes->len, stdout);
+}
 static void mote_print_long(int64_t x) { printf("%lld\n", (long long)x); }
 static void mote_print_bool(bool x) { puts(x ? "true" : "false"); }
 static void mote_print_double(double x) {
