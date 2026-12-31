@@ -1,7 +1,12 @@
 # Mote: syntax
 
 Draft, written 2026-12-30. **There is no compiler yet**, so any of this can still change. It covers
-the first version of the language. `DESIGN.md` gives the reasons behind it.
+the first version of the language. `DESIGN.md` gives the reasons, and `ROADMAP.md` lists what is not
+decided.
+
+- **Sections 1 and 2** give a quick view, including the whole language on one page.
+- **Sections 3 to 14** are the rules.
+- **Sections 15 to 17** are for looking things up: built-in functions, habits and the grammar.
 
 ## 1. Four simple ideas
 
@@ -38,6 +43,59 @@ void main() {
 
 This prints `1700` as the total. A program starts at `main`. Functions, structs and enums can be
 declared in any order.
+
+### The language on one page
+
+```java
+// Variables (section 5)
+int count = 3;                                  // cannot change
+mut long sum = 0;                               // can change
+mut List<int> numbers = [1, 2, 3];
+mut Map<String, int> prices = Map {};
+
+// Types of your own (sections 10 and 11)
+struct Point { int x; int y; }
+enum Shape { Dot, Circle(double radius) }
+Point p = Point { x: 1, y: 2 };
+Shape s = Shape.Circle(2.5);
+
+// Functions: take, borrow to read, borrow to change (sections 7 and 8)
+void store(List<int> a) { ... }                 // called as store(numbers)
+long total(ref List<int> a) { ... }             // called as total(ref numbers)
+void fill(mut ref List<int> a) { ... }          // called as fill(mut ref numbers)
+
+// Decisions and loops (section 9)
+if (count > 0) { ... } else { ... }
+while (count < sum) { ... }
+for (int i = 0; i < 10; i++) { ... }            // count
+for (ref Point q : points) { ... }              // go through a list
+
+// Every case of an enum must be listed (section 11)
+switch (ref s) {
+    case Dot -> { ... }
+    case Circle(radius) -> { ... }
+}
+
+// Nothing and failure (section 12)
+Option<int> found = Some(5);                    // or None
+Result<int> parsed = parseInt("5");             // Ok(5), or Fail with a message
+int a = parseInt("5")?;                         // take the value, or return the failure
+int b = orElse(found, 0);                       // take the value, or use 0
+
+// Lists and maps (section 13)
+add(mut ref numbers, 4);
+put(mut ref prices, "pen", 250);
+switch (mut ref prices["pen"]) {
+    case Some(price) -> { price += 10; }        // changes the map
+    case None -> { ... }
+}
+
+// Contracts (section 14)
+int half(int n)
+    requires n >= 0
+    ensures result <= n
+{ ... }
+```
 
 ## 3. Basics
 
@@ -503,7 +561,8 @@ mistaken for the start of the function's body.
 `print` and `toString` write a `double` as the shortest text that reads back as exactly the same number,
 and always with a decimal point: `0.1`, `2.0`. The result is the same on every computer.
 
-Text positions start at 0 and count characters, as `countChars` does. A `slice` outside the text and a
+A `String` has no `length`: use `countBytes` or `countChars`. Text positions start at 0 and count
+characters, as `countChars` does. A `slice` outside the text and a
 `split` with an empty separator are mistakes in the program, so they stop it. `split` keeps empty
 parts: splitting `"a,,b"` at `","` gives three.
 
@@ -611,62 +670,3 @@ In a counting loop, the `name` in `step` must be the counter.
 
 `name` starts with a small letter and `TypeName` with a capital. This is why the parser can always
 tell a type from a variable without knowing what has been declared.
-
-## 18. Not decided yet
-
-### `ref` or `&`
-
-This document writes borrows as `ref` and `mut ref`. The other candidate is `&` and `&mut`, as in Rust.
-Only the spelling differs: every rule in section 8 stays the same. Part B of `STEP0.md` compares them,
-and the language will keep only one.
-
-| | With `ref` (current) | With `&` |
-|---|---|---|
-| Parameter, to read | `ref List<int> a` | `&List<int> a` |
-| Parameter, to change | `mut ref List<int> a` | `&mut List<int> a` |
-| Call | `f(ref a)`, `f(mut ref a)` | `f(&a)`, `f(&mut a)` |
-| Loop | `for (ref Item item : items)` | `for (&Item item : items)` |
-| Loop, to change | `for (mut ref Item item : items)` | `for (&mut Item item : items)` |
-| `switch` | `switch (ref p)` | `switch (&p)` |
-| `switch` on a map value | `switch (mut ref counts[word])` | `switch (&mut counts[word])` |
-| Not a borrow: a variable that can change | `mut int x` | `mut int x` |
-
-The program from section 2, with `&`:
-
-```java
-struct Item {
-    String name;
-    long cents;
-    int count;
-}
-
-long total(&List<Item> items) {
-    mut long sum = 0;
-    for (&Item item : items) {
-        sum += item.cents * item.count;
-    }
-    return sum;
-}
-
-void main() {
-    mut List<Item> items = [];
-    add(&mut items, Item { name: "pen", cents: 250, count: 2 });
-    add(&mut items, Item { name: "book", cents: 1200, count: 1 });
-    print("Total in cents:");
-    print(total(&items));
-}
-```
-
-- **For `&`:** AIs know it well from Rust, it is shorter, and `&mut` cannot be confused with `mut`.
-- **For `ref`:** it is a word, so it is clearer to people who know Java or JavaScript. `&` may also bring
-  back Rust habits that Mote does not have, such as `*x` or returning a borrow.
-
-### Other questions
-
-- **Text.** `String` has no `length`, because languages disagree on what it counts. The two counting
-  functions say it plainly. What people see as one character, such as some emoji, can be several to
-  `countChars`. Changing between capital and small letters, and replacing text, are not covered.
-- **Sorting.** There is no built-in `sort`. One for numbers and `String` would be easy, but sorting
-  structs needs a way to say which comes first, and functions cannot be passed as values.
-- **Changing a value in a contract.** `ensures` needs a way to mention the value from before.
-- **Later features:** modules, permissions, tasks and bitwise operators have no syntax yet.

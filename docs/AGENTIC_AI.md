@@ -33,32 +33,14 @@ write --> check --> run --> verify --> accept
 ## 3. Why Mote might fit
 
 A small prototype language with the same ownership model was built before Mote. It is the best
-evidence available, though it is not proof about Mote.
+evidence available, though it is not proof about Mote. It showed that:
 
-**What the prototype showed is possible:**
+- a whole program can be checked, quickly, before any of it runs
+- memory and thread mistakes can be rejected, and bad arithmetic and indexes can stop the program
+- programs can be useful with very few powers
 
-- **The whole program can be checked before anything runs**, including code that is rarely reached.
-  In a comparison, JavaScript ran without complaint while a misspelled name sat in an unused
-  branch. The prototype refused to build the same program.
-- **Memory and thread mistakes can be rejected**, such as using an array after giving it away, or
-  two tasks sharing one.
-- **Bad arithmetic and bad indexes can stop the program** with a line number, instead of continuing
-  with wrong data.
-- **Programs can be useful with very few powers.** Prototype programs calculate, use memory and
-  threads, read their input and print. They cannot open files or use the network.
-- **Functions can be independent.** There are no global variables, and each function states its
-  types and what it borrows. One can be understood from its body and the signatures it uses.
-- **Checking can be fast.** The prototype's compiler processes 1,392 lines in 26 ms.
-
-**Where the prototype was weak, and Mote must do better:**
-
-- Getting from source to a result took 0.4 to 0.6 seconds, nearly all of it outside the compiler.
-  More than half can be the system's delay when a new program first runs.
-- Only the first error was reported.
-- There were no structs and no real text, which made everyday tasks awkward.
-
-**What not to claim:** on one core, a prime-counting test in the prototype ran 6 times faster than
-Python, but 2.4 times slower than JavaScript. Speed on a single core is not the argument for Mote.
+It was weak where Mote must do better: starting a program was slow, only the first error was reported,
+and there were no structs or real text. Section 2 of `DESIGN.md` has the details and figures.
 
 ## 4. Ideas
 
@@ -183,24 +165,7 @@ and a strict checker for TypeScript or Rust, which AIs already know.
 6. **Files and history remain the permanent record.**
 7. **Prefer small and strict.** A feature that makes code harder to check needs a strong reason.
 
-## 7. Open questions
-
-**Purpose**
-- Is Mote for short programs that are run once, or for lasting projects that agents maintain?
-  Recommended: short programs that nobody reviews, first. Limits and strictness matter most there,
-  and the missing libraries matter least. This is not decided.
-
-**Trust**
-- Who writes the contracts: a person, a second AI, or the same one with a person's approval?
-- Which changes always need a person?
-- Can an agent ever be trusted with more over time, and what would justify it?
-
-**Fit**
-- How well can current AIs write a language with these rules, given only a short description of it?
-- Do its strict rules lead to correct programs in fewer attempts than TypeScript or Python?
-- Is there a kind of task where Mote would clearly be the best choice?
-
-## 8. What would show that the idea works
+## 7. What would show that the idea works
 
 The central claim is: **an agent using Mote reaches a correct, safe program with less effort than
 one using an existing language.** These would test it:
@@ -216,8 +181,9 @@ The first question can be tested before Mote exists. The prototype has nearly th
 rules, so it can stand in for Mote. The test would not be exact, because the prototype lacks
 structs, enums and text, but a poor answer would change everything else in this document. The
 question about contracts can be tested early too, by trying contracts written by AIs on programs known
-to be wrong. Both are part of step 0 in `DESIGN.md`, and `STEP0.md` has the plan.
+to be wrong. Both are part of step 0 in `ROADMAP.md`, and `STEP0.md` has the plan.
 
 ## Related
 
-- `DESIGN.md`: what is decided about Mote, the proposed design, and the order of work.
+- `DESIGN.md`: what is decided about Mote, the proposed design, and the reasons.
+- `ROADMAP.md`: the order of work, and the open questions, including those about purpose and trust.

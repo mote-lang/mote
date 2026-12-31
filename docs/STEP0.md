@@ -1,7 +1,7 @@
 # Step 0: can AIs write a language like this, and does it help?
 
 Draft, written 2026-12-30. **Nothing has been run yet.** This is the test described as step 0 in
-`DESIGN.md`. Its purpose is to find out, before a compiler is built, whether ownership and an
+`ROADMAP.md`. Its purpose is to find out, before a compiler is built, whether ownership and an
 unfamiliar language stop AIs from writing correct programs, and whether Mote's main promise is worth
 that trouble.
 
@@ -23,7 +23,8 @@ Part A asks whether AIs can cope with Mote. Part C asks whether one of its main 
 The prototype is a small language built before Mote. Its compiler is kept outside this repository.
 
 **Languages:** the prototype, Rust, Python and TypeScript. Rust matters most, because AIs know it
-well and it also has ownership.
+well and it also has ownership. Trouble in the prototype but not in Rust points to an unfamiliar
+language, which better descriptions and errors can improve. Trouble in both points to ownership itself.
 
 **Each run:**
 1. The AI gets the task. For the prototype, it also gets a short description of the language with
@@ -131,8 +132,8 @@ is probably the most common mistake, and it still parses. `print` is left out, b
 `ref` depends on the type. Below, a program is **accepted** if it parses and these marks are right.
 
 **Two spellings of a borrow.** Run every task with `ref` / `mut ref` and with `&` / `&mut`, 5 times each,
-which makes 60 runs. Each AI gets a version of `SYNTAX.md` that shows only one spelling, without the
-comparison in its section 18, and a parser that accepts only that one.
+which makes 60 runs. Each AI gets a version of `SYNTAX.md` in one spelling, and a parser that accepts
+only that one.
 
 - **Goal:** at least 90% are accepted within 2 attempts, with the spelling that is chosen. The third attempt
   only shows whether the errors help.

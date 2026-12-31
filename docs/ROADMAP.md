@@ -1,0 +1,178 @@
+# Mote: roadmap
+
+Written 2026-12-30. This document says what happens next, and lists everything that is not decided.
+
+## 1. Where the project is
+
+**Step 0 is being prepared. Nothing has been built or run.** Section 6 of `STEP0.md` lists what it still
+needs.
+
+| Step | Builds | Compiler |
+|---|---|---|
+| 0 | A test of the idea with AIs, before any compiler | none |
+| 1 | A small language, complete enough for real tasks | in C |
+| 2 | A sandbox worth trusting | in C |
+| 3 | Contracts, then the decision whether to continue | in C |
+| 4 | Self-hosting | C builds the first one in Mote |
+| 5 | Modules and permissions, then files and networking | in Mote |
+| 6 | Tasks | in Mote |
+
+## 2. Steps
+
+These are proposals, not commitments. The order follows one principle: **build next whatever
+teaches us most about whether agents benefit**, and not whatever is most useful for
+the compiler itself. Self-hosting is the one exception, and it waits until step 3 has answered that
+question.
+
+### Step 0: Test the idea
+Find out, before building a compiler, whether AIs can cope with ownership and an unfamiliar language,
+and whether contracts catch mistakes that ordinary tests miss. `STEP0.md` has the plan, the tasks and
+the pass marks.
+
+**If ownership is the obstacle, change that decision before building on it.** The main alternative
+is to copy values by default, with the compiler removing copies it can prove unnecessary. That is
+easier to write, but its cost is harder to see.
+
+This change would be possible later too. A program that passes the move checks should give the same
+results if values were copied instead, so "used after move" errors could become copies without
+breaking existing programs. The reverse would break them. Starting strict is therefore the safer
+choice.
+
+### Step 1: A small language, complete enough for real tasks
+Numbers, booleans, text, structs, enums with `switch`, growable lists, maps, functions, ownership,
+run-time checks, `Option` and `Result`. Several errors per run, in both formats. One source file per
+program. No tasks, files or networking yet.
+
+Lists belong here because most everyday programs do not know their sizes in advance. Growing a list
+moves its contents, so it must require a `mut ref` to the whole list.
+
+Run every program in a separate process with a limit on time and memory **from the first day**. An
+agent will write an endless loop early on.
+
+### Step 2: A sandbox worth trusting
+Block files, networking and other processes through the operating system, on Linux first. Its tools
+for this are documented and widely used, while the Mac's command-line sandbox is deprecated. Then
+try deliberately to escape.
+
+### Step 3: Contracts
+Start by checking them at run time. Proving them in advance is a much larger project.
+
+**Repeat step 0 with Mote here.** Step 0 tested contracts only for whole programs, and not whether they
+help an agent correct itself. Contracts and better errors are main claims, so this is the point to
+decide whether Mote deserves the remaining steps.
+
+**This decision cannot judge permissions**, the third main claim, because they come in step 5. If
+contracts did badly in step 0 or do badly here, permissions become Mote's main case. Then build a small
+version of step 5 before step 4 and judge that first, even though the C compiler has to grow for it.
+
+### Step 4: Self-hosting
+Rewrite the compiler in Mote. By now the language has the structs, text, lists and maps that a
+compiler needs. The compiler is a single source file at this point, because modules come later.
+
+It comes here so that the C compiler can stay a simple start: it never needs modules, permissions or
+tasks. Those are written once, in Mote. The cost is that agents wait longer for files and networking.
+
+The first version in Mote does the same as the C compiler and no more, so that the two can be compared
+on every test. Better errors, speed and further features are then added in Mote only. The C compiler
+is frozen and kept as the seed: the starting point from which every later version can be rebuilt.
+
+### Step 5: Modules and permissions, then the first powers
+Permissions belong to modules, so programs of several files come first. Design permissions before
+adding files or networking, so that neither ever exists without them.
+
+### Step 6: Tasks
+Decide how many may run at once, and whether they share a pool of threads.
+
+## 3. Open questions
+
+### Before step 0
+- The tasks, pass marks, AI models and budget. See section 6 of `STEP0.md`.
+
+### Before step 1
+- **Is a borrow written `ref` or `&`?** Section 4 shows both. Part B of step 0 decides.
+- **What does generated code target?** Recommended: generate C, as `COMPILER.md` assumes. It gives
+  several processors and good speed for little work.
+- **What is text?** Recommended: `String` as in Java by name, but always valid UTF-8, with raw data
+  as `List<byte>`. It is owned like a list, not shared as in Java.
+
+### Before step 3
+- **Changing a value in a contract.** `ensures` needs a way to mention the value from before.
+
+### Later
+- **Text.** `String` has no `length`, because languages disagree on what it counts. The two counting
+  functions say it plainly. What people see as one character, such as some emoji, can be several to
+  `countChars`. Changing between capital and small letters, and replacing text, are not covered.
+- **Sorting.** There is no built-in `sort`. One for numbers and `String` would be easy, but sorting
+  structs needs a way to say which comes first, and functions cannot be passed as values.
+- **Syntax for later features.** Modules, permissions, tasks and bitwise operators have none yet.
+- Can programs define their own types and functions that take a type, such as `Tree<T>`? Not at
+  first.
+- Do functions as values (closures) belong in the language? They are natural in JavaScript, but they
+  can hold on to borrowed data. Not at first.
+- What exactly does a permission cover, and where is it written?
+
+### Purpose and trust
+These come from `AGENTIC_AI.md`.
+
+**Purpose**
+- Is Mote for short programs that are run once, or for lasting projects that agents maintain?
+  Recommended: short programs that nobody reviews, first. Limits and strictness matter most there,
+  and the missing libraries matter least. This is not decided.
+
+**Trust**
+- Who writes the contracts: a person, a second AI, or the same one with a person's approval?
+- Which changes always need a person?
+- Can an agent ever be trusted with more over time, and what would justify it?
+
+**Fit**
+- How well can current AIs write a language with these rules, given only a short description of it?
+- Do its strict rules lead to correct programs in fewer attempts than TypeScript or Python?
+- Is there a kind of task where Mote would clearly be the best choice?
+
+## 4. `ref` or `&`
+
+The documents write borrows as `ref` and `mut ref`. The other candidate is `&` and `&mut`, as in Rust.
+Only the spelling differs: every rule in section 8 of `SYNTAX.md` stays the same. Part B of `STEP0.md`
+compares them, and the language will keep only one. **Recommended:** `ref`, unless AIs do clearly
+better with `&`.
+
+| | With `ref` (current) | With `&` |
+|---|---|---|
+| Parameter, to read | `ref List<int> a` | `&List<int> a` |
+| Parameter, to change | `mut ref List<int> a` | `&mut List<int> a` |
+| Call | `f(ref a)`, `f(mut ref a)` | `f(&a)`, `f(&mut a)` |
+| Loop | `for (ref Item item : items)` | `for (&Item item : items)` |
+| Loop, to change | `for (mut ref Item item : items)` | `for (&mut Item item : items)` |
+| `switch` | `switch (ref p)` | `switch (&p)` |
+| `switch` on a map value | `switch (mut ref counts[word])` | `switch (&mut counts[word])` |
+| Not a borrow: a variable that can change | `mut int x` | `mut int x` |
+
+The program from section 2 of `SYNTAX.md`, with `&`:
+
+```java
+struct Item {
+    String name;
+    long cents;
+    int count;
+}
+
+long total(&List<Item> items) {
+    mut long sum = 0;
+    for (&Item item : items) {
+        sum += item.cents * item.count;
+    }
+    return sum;
+}
+
+void main() {
+    mut List<Item> items = [];
+    add(&mut items, Item { name: "pen", cents: 250, count: 2 });
+    add(&mut items, Item { name: "book", cents: 1200, count: 1 });
+    print("Total in cents:");
+    print(total(&items));
+}
+```
+
+- **For `&`:** AIs know it well from Rust, it is shorter, and `&mut` cannot be confused with `mut`.
+- **For `ref`:** it is a word, so it is clearer to people who know Java or JavaScript. `&` may also bring
+  back Rust habits that Mote does not have, such as `*x` or returning a borrow.
