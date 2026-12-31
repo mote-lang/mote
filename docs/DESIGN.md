@@ -17,9 +17,9 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
    collector. Number types come from Java.
 4. **Compiled to native machine code.**
 5. **A self-hosted compiler.** Mote's compiler is written in Mote.
-6. **The first compiler is written in C, and kept simple.** The compiler written in Mote has replaced
-   it, so it does not need to be good at everything. C is small, available everywhere, and needed to
-   build a runtime.
+6. **No C in the end.** The compiler and the runtime are written in Mote, and the compiler makes executable
+   files itself. The first compiler, in C, is only kept until machine code works on Linux too, as a second
+   way to check the results. Then it is deleted.
 7. **No object-oriented programming.** Programs are made of functions and plain data: no classes,
    inheritance, interfaces or `this`.
 8. **Simple ideas first.** There is one way to write each thing. Calls are always `add(mut ref
@@ -29,7 +29,7 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
 ### What the purpose rules out
 
 - **No raw memory access or `unsafe` in ordinary programs.** Mote is not for hardware or operating
-  systems. If the runtime ever needs such a feature, only the runtime may use it.
+  systems. Only the runtime has such operations.
 - **No calls to C from ordinary programs.** They would bypass every check and every permission.
 - **No hidden powers.** Reaching a file or the network must be visible in the program's
   declarations. Declaring is only asking: see "Permissions" in section 3.

@@ -30,10 +30,10 @@ long total(ref List<Item> items) {      // borrows the list, to read it
 
 ## Try it
 
-It needs a C compiler and `make`, and Python for the tests. It has been tried only on a Mac.
+It needs `make`, and Python for the tests. It has been tried only on a 64-bit Intel Mac.
 
 ```sh
-make                              # builds the compiler, starting from the one in C
+make                              # builds the compiler with an older copy of itself
 bin/mote run tests/run/items.mt   # compiles and runs a program, with limits on time and memory
 bin/mote check --json file.mt     # only looks for mistakes
 make test

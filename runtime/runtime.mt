@@ -1104,15 +1104,22 @@ String $fromDouble(double value) {
     if (exponent == 0) { size = 1; }
     mut List<int> digits = [];
     mut int shift = 0;
+    mut boolean up = false;
     while (true) {
-        digits = $rounded(ref exact, size);
+        digits = $rounded(ref exact, size, up);
         shift = 0;
         if (digits.length > size) {         // 9.99 became 10.0
             removeLast(mut ref digits);
             shift = 1;
         }
         if (size == 17 || $toNearest(ref digits, point + shift - size) == x) { break; }
-        size += 1;
+        // Above a power of two the numbers lie further apart, so there the next text up may be good too.
+        if (bits % 4503599627370496 == 0 && !up) {
+            up = true;
+        } else {
+            up = false;
+            size += 1;
+        }
     }
     point += shift;
     while (digits.length > 1 && digits[digits.length - 1] == 0) { removeLast(mut ref digits); }
@@ -1141,15 +1148,15 @@ void $addLarge(mut ref List<int> big, long more) {
     }
 }
 
-// The first `size` digits, rounded. It returns one more if every digit was a 9.
-List<int> $rounded(ref List<int> exact, int size) {
+// The first `size` digits, rounded, or always up. It returns one more if every digit was a 9.
+List<int> $rounded(ref List<int> exact, int size, boolean always) {
     mut List<int> digits = [];
     for (int i = 0; i < size; i++) {
         if (i < exact.length) { add(mut ref digits, exact[i]); } else { add(mut ref digits, 0); }
     }
     if (exact.length <= size) { return digits; }
-    mut boolean up = exact[size] > 5;
-    if (exact[size] == 5) {
+    mut boolean up = always || exact[size] > 5;
+    if (exact[size] == 5 && !always) {
         up = digits[size - 1] % 2 == 1;
         for (int i = size + 1; i < exact.length; i++) { up = up || exact[i] > 0; }
     }

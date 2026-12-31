@@ -1,6 +1,6 @@
 #!/bin/sh
-# The `mote` command. It connects the Mote compiler, the C compiler and the program, and always runs
-# with a limit on time and memory. It writes no temporary files.
+# The `mote` command. It gives a program to the Mote compiler, which makes the executable file itself, and
+# always runs with a limit on time and memory.
 
 usage='usage: mote check [--json] file.mt       only look for mistakes
        mote run   [--json] file.mt       compile and run; the program reads standard input
@@ -43,12 +43,19 @@ done
 [ "$action" != build ] || [ -n "$output" ] || fail 'say where to put the program, with -o'
 [ -x "$compiler" ] || fail 'the compiler has not been built: run make'
 
-mode=build
-[ "$action" = check ] && mode=check
+runtime=$root/runtime/runtime.mt
+case $(uname -s) in
+Darwin) target=mac ;;
+*) target=linux ;;
+esac
+mode=check
+[ "$action" = c ] && mode=build
 name=$(printf %s "$file" | tr '\n' ' ')
+limited() {
+    MOTE_JSON=0 MOTE_CHECK_MEMORY=0 MOTE_SECONDS=30 MOTE_MEGABYTES=2000 "$compiler"
+}
 compile() {
-    { printf '%s %s %s\n' "$format" "$mode" "$name" && cat "$file"; } |
-        MOTE_JSON=0 MOTE_CHECK_MEMORY=0 MOTE_SECONDS=30 MOTE_MEGABYTES=2000 "$compiler"
+    { printf '%s %s %s\n' "$format" "$mode" "$name" && cat "$file"; } | limited
 }
 result=$(compile 2>/dev/null)
 code=$?
@@ -65,13 +72,11 @@ if [ "$action" = check ] || [ "$action" = c ]; then
     exit 0
 fi
 
-# Writes the program to $1.
+# Writes the program to $1, in one step, in case something else uses that file now.
 translate() {
-    problem=$(printf '%s\n' "$result" |
-        ${CC:-cc} -std=gnu11 -w -O1 -I "$root/runtime" -o "$1" -x c - -lm 2>&1) || {
-        printf '%s\n' "$problem" | head -20 >&2
-        fail 'the C compiler failed, which is not a mistake in the program'
-    }
+    { printf 'text %s %s input\n' $target $(wc -c <"$runtime") && cat "$runtime" "$file"; } | limited >"$1.$$" ||
+        fail 'the compiler stopped, so this program cannot be compiled'
+    chmod +x "$1.$$" && mv "$1.$$" "$1" || exit 4
 }
 if [ "$action" = build ]; then
     translate "$output"
@@ -80,14 +85,11 @@ fi
 
 # A program that was run before is kept, because macOS is slow to start a new one.
 if command -v shasum >/dev/null; then hash='shasum -a 256'; else hash=sha256sum; fi
-key=$({ printf '%s\n' "${CC:-cc}" "$result" && cat "$root/runtime/mote_runtime.h"; } | $hash | cut -c1-64)
+key=$(cat "$compiler" "$runtime" "$file" | $hash | cut -c1-64)
 [ ${#key} -eq 64 ] || fail 'the program could not be given a name: is sha256sum installed?'
 mkdir -p "$root/build/cache" || exit 4
 program=$root/build/cache/$key
-if [ ! -x "$program" ]; then
-    translate "$program.$$"
-    mv "$program.$$" "$program" || exit 4 # in one step, in case another run needs it too
-fi
+[ -x "$program" ] || translate "$program"
 
 MOTE_JSON=0
 [ "$format" = json ] && MOTE_JSON=1

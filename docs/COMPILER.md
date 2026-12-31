@@ -6,31 +6,37 @@ compiler. `SYNTAX.md` describes the language it accepts, and `ROADMAP.md` the st
 ## 1. How it works
 
 ```
-source -> lexer -> parser -> tree -> checker -> typed tree -> C -> C compiler -> native code
-                                        |
-                                        +--> errors, for people and for machines
+runtime, program -> lexer -> parser -> tree -> checker -> typed tree -> operations -> executable file
+                                                 |            |
+                                                 |            +--> C, only to check the other way
+                                                 +--> errors, for people and for machines
 ```
 
-A separate intermediate form can wait until Mote stops generating C.
+The compiler writes the machine code and the executable file itself. It needs no C compiler, assembler,
+linker or system library. Only 64-bit Intel is supported. **It has been tested only on a Mac.** It can write
+files for Linux too, but none has been run yet.
 
 **What exists:**
 
 | Path | Holds |
 |---|---|
-| `compiler/mote.mt` | the compiler. It reads standard input and writes C or errors, as its first lines explain |
+| `compiler/mote.mt` | the compiler. It reads standard input and writes an executable file, C or errors, as its first lines explain |
+| `runtime/runtime.mt` | the runtime in Mote: memory, text, lists, maps, numbers, input, output and limits. The compiler reads it before every program |
+| `bootstrap/mac` | a compiled copy of the compiler, which builds the next one |
 | `compiler/stages/` | earlier versions of it, one for each step from the seed. Never changed |
 | `seed/` | the first compiler, in C. Frozen: only repairs |
-| `runtime/mote_runtime.h` | what every compiled program includes: text, lists, maps, checked arithmetic and limits |
-| `bin/mote` | the command that connects the compiler, the C compiler and the program |
+| `runtime/mote_runtime.h` | the same runtime in C, for the C output |
+| `bin/mote` | the command that connects the compiler and the program |
 | `tests/` | see the top of `run.py` |
 
 | Command | Does |
 |---|---|
-| `make` | builds every stage from the seed, then the compiler twice, and checks that it reproduces itself |
+| `make` | builds the compiler with the copy in `bootstrap/`, then twice with itself, and checks that it reproduces itself |
+| `make trust` | builds it from the C seed instead, through every stage, and checks that the result is the same, byte for byte |
 | `make test` | runs the tests, which include the complete examples in the documents |
-| `make fuzz` | feeds the compiler damaged programs, and runs the ones that it accepts |
+| `make fuzz` | feeds the compiler damaged programs. The ones that it accepts must do exactly the same through C and as machine code |
 | `make test-seed`, `make compare` | test the seed, and check that stage 1 answers exactly as it does |
-| `make freeze` | makes the current compiler the next stage |
+| `make freeze` | makes the current compiler the next stage, and the copy in `bootstrap/` |
 
 ## 2. Errors
 
@@ -98,6 +104,17 @@ error tests in step 3 judge this compiler, so error wording that they depend on 
 - **The compiler should need no permissions of its own.** It can read source from standard
   input and write to standard output. Multi-file programs will need another answer.
 
+### Machine code
+
+- **Only the runtime can touch raw memory.** Its operations have names that start with `$`, which the lexer
+  accepts only in the runtime. An ordinary program cannot write such a name, and that is the only barrier.
+- **Wrong machine code just runs.** No C compiler looks at it. So the C output stays for now as a second,
+  separate translation to compare with.
+- **It is not optimised much.** Up to five much-used values of a function are kept in registers. A test with
+  calls, lists and maps took about twice as long as through `cc -O2`.
+- **The files are static**, at fixed addresses, and call the system directly. Apple does not promise that
+  such calls stay the same between versions of macOS. Linux does.
+
 ## 5. Rules for self-hosting
 
 `make` and `make freeze` automate these:
@@ -121,7 +138,8 @@ error tests in step 3 judge this compiler, so error wording that they depend on 
 |---|---|
 | 1 | nothing: it gives exactly the same output as the seed |
 | 2 | `sort`, and similar names in errors |
-| current | uses `sort` |
+| 3 | `writeBytes` |
+| 4 | machine code and executable files |
 
 ## 6. Where the waiting time goes
 
@@ -137,6 +155,8 @@ Measured on 2026-12-30 with small programs, on a 64-bit Intel Mac:
 | For comparison: compiling a small C file | 63 ms |
 | For comparison: compiling 900 lines of C, unoptimised / optimised | 130 / 277 ms |
 
-Most of the wait is the first run of a new file, probably because macOS checks it. Generating C
-instead of assembly would add little for small programs. The larger gain is to avoid creating a new
+Now that there is no assembler, linker or C compiler, `bin/mote run` took 630 ms for a new small program
+and 60 ms for one that was run before (one measurement each, 2026-12-31).
+
+Most of the wait is the first run of a new file, probably because macOS checks it. The larger gain is to avoid creating a new
 executable each time, or to run on a system without this delay. Linux has not been measured.
