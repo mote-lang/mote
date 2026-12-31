@@ -30,7 +30,7 @@ long total(ref List<Item> items) {      // borrows the list, to read it
 
 ## Try it
 
-It needs `make`, and Python for the tests. It has been tried only on a 64-bit Intel Mac.
+It needs `make`, and Python for the tests. It runs on macOS and Linux, on 64-bit Intel processors.
 
 ```sh
 make                              # builds the compiler with an older copy of itself

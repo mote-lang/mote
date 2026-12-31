@@ -194,5 +194,5 @@ Step 3 tests that with Mote.
 - Write the two versions of `SYNTAX.md` for part B
 - Write the program that performs the runs
 
-The parser for part B is written: `build/mote-seed --check --syntax-only`, with `--ampersand` for the
-other spelling.
+The parser for part B was written, in the C compiler that is now deleted. Commit `7ce64eb` still has it:
+`build/mote-seed --check --syntax-only`, with `--ampersand` for the other spelling.

@@ -5,7 +5,6 @@
 usage='usage: mote check [--json] file.mt       only look for mistakes
        mote run   [--json] file.mt       compile and run; the program reads standard input
        mote build [--json] file.mt -o program
-       mote c     [--json] file.mt       write the generated C
 
 --json gives mistakes, and the reason why a program stopped, as JSON.
 MOTE_SECONDS (10) and MOTE_MEGABYTES (512) limit a program that is run.
@@ -23,7 +22,7 @@ compiler=$root/build/mote-compiler
 action=${1:-}
 [ $# -gt 0 ] && shift
 case $action in
-check | run | build | c) ;;
+check | run | build) ;;
 *) echo "$usage" >&2; exit 4 ;;
 esac
 format=text
@@ -48,14 +47,12 @@ case $(uname -s) in
 Darwin) target=mac ;;
 *) target=linux ;;
 esac
-mode=check
-[ "$action" = c ] && mode=build
 name=$(printf %s "$file" | tr '\n' ' ')
 limited() {
     MOTE_JSON=0 MOTE_CHECK_MEMORY=0 MOTE_SECONDS=30 MOTE_MEGABYTES=2000 "$compiler"
 }
 compile() {
-    { printf '%s %s %s\n' "$format" "$mode" "$name" && cat "$file"; } | limited
+    { printf '%s %s %s\n' "$format" check "$name" && cat "$file"; } | limited
 }
 result=$(compile 2>/dev/null)
 code=$?
@@ -67,7 +64,7 @@ elif [ $code -ne 0 ]; then
     compile >/dev/null # again, to show why
     fail 'the compiler stopped, so this program cannot be compiled'
 fi
-if [ "$action" = check ] || [ "$action" = c ]; then
+if [ "$action" = check ]; then
     [ -z "$result" ] || printf '%s\n' "$result"
     exit 0
 fi

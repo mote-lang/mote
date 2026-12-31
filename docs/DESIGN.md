@@ -17,9 +17,8 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
    collector. Number types come from Java.
 4. **Compiled to native machine code.**
 5. **A self-hosted compiler.** Mote's compiler is written in Mote.
-6. **No C in the end.** The compiler and the runtime are written in Mote, and the compiler makes executable
-   files itself. The first compiler, in C, is only kept until machine code works on Linux too, as a second
-   way to check the results. Then it is deleted.
+6. **No C.** The compiler and the runtime are written in Mote, and the compiler makes executable files itself.
+   The first compiler was written in C, and was deleted once this worked on macOS and Linux.
 7. **No object-oriented programming.** Programs are made of functions and plain data: no classes,
    inheritance, interfaces or `this`.
 8. **Simple ideas first.** There is one way to write each thing. Calls are always `add(mut ref

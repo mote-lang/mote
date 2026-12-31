@@ -1,4 +1,4 @@
-"""Makes damaged copies of the test programs, for fuzz.py and compare.py."""
+"""Makes damaged copies of the test programs, for fuzz.py."""
 import pathlib
 import re
 

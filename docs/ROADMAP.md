@@ -11,10 +11,9 @@ checked at run time. Steps 0 and 2 were passed over, so two things are missing:
 - **There is no sandbox.** Programs have limits on time and memory. The language gives them no way to
   use files or the network, but nothing stops them if the compiler has a mistake.
 
-The compiler makes executable files itself, for 64-bit Intel Macs. Left to do before the C can be deleted:
-run and test it on Linux.
+The compiler makes executable files itself, for macOS and Linux on 64-bit Intel. The C that it started from is gone.
 
-**Next, recommended:** finish that, then test with AIs, which is now easier because Mote runs. Then step 2, on Linux.
+**Next, recommended:** test with AIs, which is now easier because Mote runs. Then step 2, on Linux.
 
 | Step | Builds | State |
 |---|---|---|
@@ -83,10 +82,10 @@ tasks. Those are written once, in Mote. The cost is that agents wait longer for 
 
 The first version in Mote does the same as the C compiler and no more, so that the two can be compared
 on every test. Better errors, speed and further features are then added in Mote only. The C compiler
-is frozen and kept as the seed: the starting point from which every later version can be rebuilt.
+was to be kept as the starting point from which every later version can be rebuilt.
 
-**Later decision:** the C goes away. The compiler now writes machine code, and has its runtime in Mote. The C
-is deleted once this works on Linux.
+**Later decision:** no C at all. The compiler now writes machine code and has its runtime in Mote, so the C was
+deleted. `COMPILER.md` section 3 says where to find it.
 
 ### Step 5: Modules and permissions, then the first powers
 Permissions belong to modules, so programs of several files come first. Design permissions before

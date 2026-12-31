@@ -7,36 +7,30 @@ compiler. `SYNTAX.md` describes the language it accepts, and `ROADMAP.md` the st
 
 ```
 runtime, program -> lexer -> parser -> tree -> checker -> typed tree -> operations -> executable file
-                                                 |            |
-                                                 |            +--> C, only to check the other way
+                                                 |
                                                  +--> errors, for people and for machines
 ```
 
 The compiler writes the machine code and the executable file itself. It needs no C compiler, assembler,
-linker or system library. Only 64-bit Intel is supported. **It has been tested only on a Mac.** It can write
-files for Linux too, but none has been run yet.
+linker or system library. It makes files for macOS and Linux, on 64-bit Intel processors only.
 
 **What exists:**
 
 | Path | Holds |
 |---|---|
-| `compiler/mote.mt` | the compiler. It reads standard input and writes an executable file, C or errors, as its first lines explain |
+| `compiler/mote.mt` | the compiler. It reads standard input and writes an executable file or errors, as its first lines explain |
 | `runtime/runtime.mt` | the runtime in Mote: memory, text, lists, maps, numbers, input, output and limits. The compiler reads it before every program |
-| `bootstrap/mac` | a compiled copy of the compiler, which builds the next one |
-| `compiler/stages/` | earlier versions of it, one for each step from the seed. Never changed |
-| `seed/` | the first compiler, in C. Frozen: only repairs |
-| `runtime/mote_runtime.h` | the same runtime in C, for the C output |
+| `bootstrap/mac`, `bootstrap/linux` | the compiler, compiled. It builds the next one |
 | `bin/mote` | the command that connects the compiler and the program |
 | `tests/` | see the top of `run.py` |
 
 | Command | Does |
 |---|---|
 | `make` | builds the compiler with the copy in `bootstrap/`, then twice with itself, and checks that it reproduces itself |
-| `make trust` | builds it from the C seed instead, through every stage, and checks that the result is the same, byte for byte |
 | `make test` | runs the tests, which include the complete examples in the documents |
-| `make fuzz` | feeds the compiler damaged programs. The ones that it accepts must do exactly the same through C and as machine code |
-| `make test-seed`, `make compare` | test the seed, and check that stage 1 answers exactly as it does |
-| `make freeze` | makes the current compiler the next stage, and the copy in `bootstrap/` |
+| `make linux` | builds and tests on Linux, in a Docker container |
+| `make fuzz` | feeds the compiler damaged programs, runs the ones that it accepts, and compares them with what the compiler in `bootstrap/` makes |
+| `make freeze` | tests the current compiler, and stores it in `bootstrap/` |
 
 ## 2. Errors
 
@@ -60,36 +54,15 @@ time should use the same format.
 The compiler reports at most 50 errors, and one for each place. Looking for similar names has a fixed
 budget: without one, a hostile program of 1 MB kept the compiler busy for 30 seconds.
 
-## 3. The first compiler, in C
+## 3. Where the compiler came from
 
-It exists, in `seed/`. This section records what was asked of it. Its job was to run the early steps and
-then to compile the first compiler written in Mote, which replaced it. **It can therefore be simple, but it cannot be unsafe**, because until step 4 it is the
-only compiler, and it runs code that nobody has reviewed.
+The first compiler was written in C. It compiled the first one written in Mote, and four more steps led to one
+that makes executable files itself. On 2026-12-31 the C was deleted: that compiler, its runtime, the C output
+and the steps in between.
 
-| Can be simpler | Cannot be left out |
-|---|---|
-| No optimising: the C compiler does that | Every ownership, type and run-time check |
-| Slow but obvious methods, such as searching a list | Correct results, or a clear stop |
-| Plain wording in errors, and few suggested fixes | Several errors per run, with codes and positions, as text and JSON |
-| Rare features refused with a "not supported yet" error | Everything the compiler written in Mote uses |
-| No modules, permissions or tasks: they come after it is replaced | Contracts checked at run time, which step 3 needs |
-
-A feature that is refused is fine. One that is accepted but not checked is not. The contract and
-error tests in step 3 judge this compiler, so error wording that they depend on must be good by then.
-
-- **C does not protect the compiler from its own mistakes**, and the compiler reads code that nobody
-  has reviewed. Build and test it with the address and undefined-behaviour sanitizers, and feed it
-  random and broken input regularly.
-- **Keep memory simple.** Allocate from one region and free it all when the compiler exits.
-- **Use plain, standard C with no dependencies**, so that it builds anywhere and is easier to
-  rewrite in Mote later.
-- **Generated C must not rely on undefined behaviour.** Signed overflow, for example, is undefined
-  in C, so every check must happen before the operation or use the compiler's checked arithmetic.
-- **Generated C must fix the order of evaluation.** C may evaluate the arguments of a call in any
-  order, which would break the rule that checker and generator agree on order. Store each part in a
-  temporary variable first.
-- **An error from the C compiler is a bug in Mote**, never the agent's mistake. Report it as an
-  internal error, so that the agent does not try to fix its own code.
+**Commit `7ce64eb` is the last one that has them.** There, `make trust` builds the compiler from the C on a Mac
+or on Linux, and arrives at exactly the bytes of the stored one. So the binary files in `bootstrap/` do not
+have to be believed: from that commit on, each one can be rebuilt with the one before it.
 
 ## 4. Notes on checking and generating code
 
@@ -108,8 +81,9 @@ error tests in step 3 judge this compiler, so error wording that they depend on 
 
 - **Only the runtime can touch raw memory.** Its operations have names that start with `$`, which the lexer
   accepts only in the runtime. An ordinary program cannot write such a name, and that is the only barrier.
-- **Wrong machine code just runs.** No C compiler looks at it. So the C output stays for now as a second,
-  separate translation to compare with.
+- **Wrong machine code just runs**, and no other compiler looks at it. While there was a C output, about 1,300
+  accepted programs did exactly the same both ways. Now `make fuzz` can only compare with the compiler in
+  `bootstrap/`. That finds new mistakes, but not ones that both have.
 - **It is not optimised much.** Up to five much-used values of a function are kept in registers. A test with
   calls, lists and maps took about twice as long as through `cc -O2`.
 - **The files are static**, at fixed addresses, and call the system directly. Apple does not promise that
@@ -124,22 +98,10 @@ error tests in step 3 judge this compiler, so error wording that they depend on 
 - **A generation must reproduce itself.** The new compiler builds itself twice, and the two outputs
   must be identical. This does not catch a bug that reproduces faithfully, so the tests must pass
   too.
-- **Freeze a version before using its new feature**, or the chain back to the first compiler breaks.
-  `make` fails if `compiler/mote.mt` uses something that the last stage does not understand. Then run
-  `make freeze` on the version before it.
-- **A stage is never changed, and the runtime only grows**, because old stages still use it. The one
-  exception is a mistake in stage 1 and the seed: repair both, so that `make compare` still passes.
-- **The seed must be provable.** Rebuilding every generation from the start must give the same
-  compiler that is distributed.
-
-**The stages so far**
-
-| Stage | Adds |
-|---|---|
-| 1 | nothing: it gives exactly the same output as the seed |
-| 2 | `sort`, and similar names in errors |
-| 3 | `writeBytes` |
-| 4 | machine code and executable files |
+- **Freeze a version before using its new feature.** `make` fails if `compiler/mote.mt` uses something that the
+  compiler in `bootstrap/` does not understand. Then run `make freeze` on the version before it.
+- **Commit `bootstrap/` together with the source that it was made from.** Then anyone can check it: the
+  compiler before it, given that source, must make the same bytes.
 
 ## 6. Where the waiting time goes
 
