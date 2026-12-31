@@ -17,7 +17,7 @@ A separate intermediate form can wait until Mote stops generating C.
 
 | Path | Holds |
 |---|---|
-| `compiler/mote.mote` | the compiler. It reads standard input and writes C or errors, as its first lines explain |
+| `compiler/mote.mt` | the compiler. It reads standard input and writes C or errors, as its first lines explain |
 | `compiler/stages/` | earlier versions of it, one for each step from the seed. Never changed |
 | `seed/` | the first compiler, in C. Frozen: only repairs |
 | `runtime/mote_runtime.h` | what every compiled program includes: text, lists, maps, checked arithmetic and limits |
@@ -108,7 +108,7 @@ error tests in step 3 judge this compiler, so error wording that they depend on 
   must be identical. This does not catch a bug that reproduces faithfully, so the tests must pass
   too.
 - **Freeze a version before using its new feature**, or the chain back to the first compiler breaks.
-  `make` fails if `compiler/mote.mote` uses something that the last stage does not understand. Then run
+  `make` fails if `compiler/mote.mt` uses something that the last stage does not understand. Then run
   `make freeze` on the version before it.
 - **A stage is never changed, and the runtime only grows**, because old stages still use it. The one
   exception is a mistake in stage 1 and the seed: repair both, so that `make compare` still passes.

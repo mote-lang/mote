@@ -33,13 +33,13 @@ def write(name, text):
     return name
 
 
-good = write("a good one.mote", 'Result<void> main() { print("got " + readInput()?); return Ok(); }')
-bad = write("bad.mote", "void main() { print(x); }")
-fails = write("fails.mote", 'Result<void> main() { print("a"); return Fail("no luck"); }')
-stops = write("stops.mote", "void main() { List<int> a = []; print(a[0]); }")
-endless = write("endless.mote", "void main() { while (true) { } }")
-greedy = write("greedy.mote", "void main() { mut List<long> a = []; while (true) { add(mut ref a, 1); } }")
-large = write("large.mote", " " * 1_100_000)
+good = write("a good one.mt", 'Result<void> main() { print("got " + readInput()?); return Ok(); }')
+bad = write("bad.mt", "void main() { print(x); }")
+fails = write("fails.mt", 'Result<void> main() { print("a"); return Fail("no luck"); }')
+stops = write("stops.mt", "void main() { List<int> a = []; print(a[0]); }")
+endless = write("endless.mt", "void main() { while (true) { } }")
+greedy = write("greedy.mt", "void main() { mut List<long> a = []; while (true) { add(mut ref a, 1); } }")
+large = write("large.mt", " " * 1_100_000)
 
 for _ in range(2):  # the second time, the program is already there
     r = mote("run", good, given="it")
@@ -49,9 +49,9 @@ check("check", r == (0, "", ""), r)
 r = mote("check", "--json", good)
 check("check --json", r[0] == 0 and json.loads(r[1]) == {"ok": True, "errors": []}, r)
 r = mote("check", bad)
-check("mistakes", r[0] == 3 and r[1].startswith("bad.mote:1:21: error [unknown-name]") and r[2] == "", r)
+check("mistakes", r[0] == 3 and r[1].startswith("bad.mt:1:21: error [unknown-name]") and r[2] == "", r)
 r = mote("check", "--json", bad)
-check("mistakes --json", r[0] == 3 and json.loads(r[1])["errors"][0]["file"] == "bad.mote" and r[2] == "", r)
+check("mistakes --json", r[0] == 3 and json.loads(r[1])["errors"][0]["file"] == "bad.mt" and r[2] == "", r)
 r = mote("run", bad)
 check("run with mistakes", r[0] == 3 and r[1] == "" and "unknown-name" in r[2], r)
 r = mote("run", fails)
@@ -76,7 +76,7 @@ r = mote("run", bad, CC="false")
 check("mistakes come first", r[0] == 3, r)
 r = mote("build", good, "-o", "other", CC="false")
 check("no C compiler", r[0] == 4 and "C compiler failed" in r[2], r)
-for args in [], ["run"], ["fly", good], ["run", "none.mote"], ["build", good], ["run", good, bad], ["run", "-x", good]:
+for args in [], ["run"], ["fly", good], ["run", "none.mt"], ["build", good], ["run", good, bad], ["run", "-x", good]:
     r = mote(*args)
     check(f"usage {args}", r[0] == 4 and r[1] == "" and r[2], r)
 

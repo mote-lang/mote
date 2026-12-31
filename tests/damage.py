@@ -3,9 +3,9 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sources = [p.read_text() for p in sorted((ROOT / "tests").glob("*/*.mote"))]
+sources = [p.read_text() for p in sorted((ROOT / "tests").glob("*/*.mt"))]
 sources = [re.sub("1_000_000; i|100_000; i", "1_000; i", s) for s in sources]
-good = [i for i, p in enumerate(sorted((ROOT / "tests").glob("*/*.mote"))) if p.parent.name in ("run", "stop")]
+good = [i for i, p in enumerate(sorted((ROOT / "tests").glob("*/*.mt"))) if p.parent.name in ("run", "stop")]
 tokens = [re.findall(r"\w+|\"[^\"\n]*\"|\s+|.", s) for s in sources]
 words = sorted({t for ts in tokens for t in ts})
 

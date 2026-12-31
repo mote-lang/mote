@@ -4,10 +4,10 @@ usage: python3 tests/run.py [seed | mote]
   seed  the compiler written in C, built with checks (the default)
   mote  the compiler written in Mote, which must behave in the same way
 
-tests/run/*.mote     must run. `//> text` marks each line that is printed.
-tests/stop/*.mote    must stop. `//! code` marks the line where that happens.
-tests/bad/*.mote     must be rejected. `//! code` marks each expected error, and there must be no others.
-tests/syntax/*.mote  the same, for mistakes in the syntax. Several in one file also test that parsing goes on.
+tests/run/*.mt       must run. `//> text` marks each line that is printed.
+tests/stop/*.mt      must stop. `//! code` marks the line where that happens.
+tests/bad/*.mt       must be rejected. `//! code` marks each expected error, and there must be no others.
+tests/syntax/*.mt    the same, for mistakes in the syntax. Several in one file also test that parsing goes on.
 A file that starts with `// Since stage N` uses something that the compiler in C does not have, and
 `//~ name` marks the similar name that an error suggests.
 
@@ -36,7 +36,7 @@ def compile_mote(source, check=False, json_output=True, options=()):
     if WHICH == "seed":
         command = [ROOT / "build/mote-seed-checked", *(["--json"] if json_output else []),
                    *(["--check"] if check else []), *options]
-    else: # the first line of the input says what to do: see compiler/mote.mote
+    else: # the first line of the input says what to do: see compiler/mote.mt
         command = [ROOT / "build/mote-compiler"]
         source = f"{'json' if json_output else 'text'} {'check' if check else 'build'} input\n".encode() + source
     r = subprocess.run(command, input=source, capture_output=True, timeout=60, env={**os.environ, **LIMITS})
@@ -103,7 +103,7 @@ def run_program(path):
     return "" if r.returncode == 2 and [found] == expected else f"stopped with {found}, wanted {expected}"
 
 
-programs = sorted((ROOT / "tests/run").glob("*.mote")) + sorted((ROOT / "tests/stop").glob("*.mote"))
+programs = sorted((ROOT / "tests/run").glob("*.mt")) + sorted((ROOT / "tests/stop").glob("*.mt"))
 programs = [p for p in programs if not is_newer(p)]
 with concurrent.futures.ThreadPoolExecutor() as pool:
     for path, problem in zip(programs, pool.map(run_program, programs)):
@@ -113,7 +113,7 @@ if WHICH == "seed":
         code, errors = compile_mote(ampersand(path.read_text()), True, options=["--ampersand"])
         check(path.name + " with &", code == 0, lines_and_codes(errors))
 
-for path in sorted((ROOT / "tests/bad").glob("*.mote")) + sorted((ROOT / "tests/syntax").glob("*.mote")):
+for path in sorted((ROOT / "tests/bad").glob("*.mt")) + sorted((ROOT / "tests/syntax").glob("*.mt")):
     options = ["--ampersand"] if path.stem.endswith("ampersand") else []
     if is_newer(path) or (options and WHICH != "seed"):
         continue

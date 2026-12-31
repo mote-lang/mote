@@ -8,9 +8,9 @@ ADDRESS := $(shell mkdir -p build && echo 'int main(void) { return 0; }' > build
 SANITIZE = -fsanitize=$(ADDRESS)undefined -fno-sanitize-recover=all -DSEPARATE_BLOCKS
 
 # The compiler is built in steps. The seed, in C, compiles stage 1. Each stage compiles the next, and the
-# last one compiles compiler/mote.mote. See "Rules for self-hosting" in docs/COMPILER.md.
+# last one compiles compiler/mote.mt. See "Rules for self-hosting" in docs/COMPILER.md.
 SOURCES = $(wildcard seed/*.c)
-STAGES = $(shell ls compiler/stages | sed 's/[.]mote//' | sort -n)
+STAGES = $(shell ls compiler/stages | sed 's/[.]mt//' | sort -n)
 LAST = $(lastword $(STAGES))
 RUNTIME = runtime/mote_runtime.h
 NATIVE = $(CC) -std=gnu11 -w -O2 -Iruntime
@@ -19,7 +19,7 @@ LIMITS = MOTE_SECONDS=60 MOTE_MEGABYTES=2000
 # $(call compile,compiler,source,result) writes result.c, which holds the errors if there are any.
 compile = (echo "text build $(2)" && cat $(2)) | $(LIMITS) $(1) > $(3).c || { cat $(3).c >&2; exit 1; }
 
-build/mote-compiler: compiler/mote.mote build/stage$(LAST) $(RUNTIME)
+build/mote-compiler: compiler/mote.mt build/stage$(LAST) $(RUNTIME)
 	@$(call compile,build/stage$(LAST),$<,build/first)
 	@$(NATIVE) -o build/first build/first.c -lm
 	@$(call compile,build/first,$<,build/second)
@@ -29,12 +29,12 @@ build/mote-compiler: compiler/mote.mote build/stage$(LAST) $(RUNTIME)
 	@mv build/second $@
 	@echo 'the compiler was built, and reproduces itself'
 
-build/stage1: compiler/stages/1.mote build/mote-seed $(RUNTIME)
+build/stage1: compiler/stages/1.mt build/mote-seed $(RUNTIME)
 	build/mote-seed $< > build/stage1.c
 	$(NATIVE) -o $@ build/stage1.c -lm
 
 define stage
-build/stage$(1): compiler/stages/$(1).mote build/stage$(shell expr $(1) - 1) $(RUNTIME)
+build/stage$(1): compiler/stages/$(1).mt build/stage$(shell expr $(1) - 1) $(RUNTIME)
 	@$$(call compile,build/stage$(shell expr $(1) - 1),$$<,$$@)
 	$(NATIVE) -o $$@ $$@.c -lm
 endef
@@ -66,7 +66,7 @@ compare: build/mote-seed-checked build/stage1
 
 # Makes the current compiler the next stage. After that, its source may use its newest features.
 freeze: test
-	cp compiler/mote.mote compiler/stages/$(shell expr $(LAST) + 1).mote
+	cp compiler/mote.mt compiler/stages/$(shell expr $(LAST) + 1).mt
 
 clean:
 	rm -rf build

@@ -2,10 +2,10 @@
 # The `mote` command. It connects the Mote compiler, the C compiler and the program, and always runs
 # with a limit on time and memory. It writes no temporary files.
 
-usage='usage: mote check [--json] file.mote       only look for mistakes
-       mote run   [--json] file.mote       compile and run; the program reads standard input
-       mote build [--json] file.mote -o program
-       mote c     [--json] file.mote       write the generated C
+usage='usage: mote check [--json] file.mt       only look for mistakes
+       mote run   [--json] file.mt       compile and run; the program reads standard input
+       mote build [--json] file.mt -o program
+       mote c     [--json] file.mt       write the generated C
 
 --json gives mistakes, and the reason why a program stopped, as JSON.
 MOTE_SECONDS (10) and MOTE_MEGABYTES (512) limit a program that is run.

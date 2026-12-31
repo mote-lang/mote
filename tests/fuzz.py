@@ -49,7 +49,7 @@ counts = {"rejected": 0, "accepted": 0}
 with concurrent.futures.ThreadPoolExecutor() as pool:
     for number, (kind, data, problem) in enumerate(pool.map(attempt, range(rounds))):
         if kind == "bad":
-            out = ROOT / "build" / "fuzz-failure.mote"
+            out = ROOT / "build" / "fuzz-failure.mt"
             out.write_bytes(data)
             print(problem)
             pool.shutdown(cancel_futures=True)

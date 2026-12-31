@@ -5026,7 +5026,7 @@ Result<Job> readJob() {
     }
     List<String> words = split(fromBytes(ref line)?, " ");
     if (words.length < 3 || (words[0] != "json" && words[0] != "text") || (words[1] != "build" && words[1] != "check")) {
-        stop("The first line of the input must be like `json build name.mote`. See the start of compiler/mote.mote.");
+        stop("The first line of the input must be like `json build name.mt`. See the start of compiler/mote.mt.");
     }
     int rest = countChars(ref words[0]) + countChars(ref words[1]) + 2;
     String all = fromBytes(ref line)?;

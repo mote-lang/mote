@@ -2,7 +2,7 @@
 
 usage: python3 tests/compare.py [rounds] [seed]
 
-It compares the compiler in C with the first one in Mote, compiler/stages/1.mote. They must agree on
+It compares the compiler in C with the first one in Mote, compiler/stages/1.mt. They must agree on
 every byte: the C they write, and the errors that they report, as JSON and as text. Both are frozen,
 so this matters after a change to the runtime, or a repair to both. Later stages may differ.
 """
@@ -42,7 +42,7 @@ def compare(job):
 
 
 def jobs():
-    for path in sorted((ROOT / "tests").glob("*/*.mote")) + [ROOT / "compiler/stages/1.mote"]:
+    for path in sorted((ROOT / "tests").glob("*/*.mt")) + [ROOT / "compiler/stages/1.mt"]:
         yield str(path.relative_to(ROOT)), path.read_bytes()
     for number in range(rounds):
         yield f"round {number}", damage(random.Random(seed * 1_000_003 + number))
@@ -53,9 +53,9 @@ with concurrent.futures.ThreadPoolExecutor() as pool:
     for name, data, problem, c, m in pool.map(compare, jobs()):
         if problem:
             folder = ROOT / "build"
-            (folder / "different.mote").write_bytes(data)
+            (folder / "different.mt").write_bytes(data)
             (folder / "different.c.txt").write_bytes(c[1])
-            (folder / "different.mote.txt").write_bytes(m[1])
+            (folder / "different.mt.txt").write_bytes(m[1])
             pool.shutdown(cancel_futures=True)
             sys.exit(f"{name}: {problem}\nsaved to build/different.*")
         count += 1
