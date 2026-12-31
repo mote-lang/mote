@@ -1,13 +1,17 @@
 # Step 0: can AIs write a language like this, and does it help?
 
-Draft, written 2026-12-30. **Nothing has been run yet.** This is the test described as step 0 in
+Draft, written 2026-12-30. **Nothing has been run yet**, and the compiler was built without waiting for
+it. The test is still worth doing. Mote can now run its own programs, so parts A and B could use Mote
+itself instead of the prototype and a parser: revise this plan before running it.
+
+This is the test described as step 0 in
 `ROADMAP.md`. Its purpose is to find out, before a compiler is built, whether ownership and an
 unfamiliar language stop AIs from writing correct programs, and whether Mote's main promise is worth
 that trouble.
 
 ## 1. Three parts
 
-Mote cannot run yet, so no single test answers everything.
+This was planned when Mote could not run, so no single test answers everything.
 
 | Part | Uses | Shows | Cannot show |
 |---|---|---|---|
@@ -190,4 +194,5 @@ Step 3 tests that with Mote.
 - Write the two versions of `SYNTAX.md` for part B
 - Write the program that performs the runs
 
-The parser for part B, with its check of calls, is written: see `COMPILER.md`
+The parser for part B is written: `build/mote-seed --check --syntax-only`, with `--ampersand` for the
+other spelling.

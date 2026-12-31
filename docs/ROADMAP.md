@@ -1,28 +1,34 @@
 # Mote: roadmap
 
-Written 2026-12-30. This document says what happens next, and lists everything that is not decided.
+Written 2026-12-30, updated 2026-12-31. This document says what happens next, and lists everything that is not decided.
 
 ## 1. Where the project is
 
-**Step 0 is being prepared.** The parser for its part B exists, and nothing has been run. Section 6 of `STEP0.md` lists what it still
-needs.
+**The compiler is written in Mote and compiles itself.** Steps 1 and 4 are done, and contracts are
+checked at run time. Steps 0 and 2 were passed over, so two things are missing:
 
-| Step | Builds | Compiler |
+- **Nothing has been tested with AIs.** Whether Mote helps them is as open as before.
+- **There is no sandbox.** Programs have limits on time and memory. The language gives them no way to
+  use files or the network, but nothing stops them if the compiler has a mistake.
+
+**Next, recommended:** test with AIs, which is now easier because Mote runs. Then step 2, on Linux.
+
+| Step | Builds | State |
 |---|---|---|
-| 0 | A test of the idea with AIs, before any compiler | none |
-| 1 | A small language, complete enough for real tasks | in C |
-| 2 | A sandbox worth trusting | in C |
-| 3 | Contracts, then the decision whether to continue | in C |
-| 4 | Self-hosting | C builds the first one in Mote |
-| 5 | Modules and permissions, then files and networking | in Mote |
-| 6 | Tasks | in Mote |
+| 0 | A test of the idea with AIs | planned, not run |
+| 1 | A small language, complete enough for real tasks | done |
+| 2 | A sandbox worth trusting | only the limits on time and memory |
+| 3 | Contracts, then the decision whether to continue | contracts work, the test with AIs is open |
+| 4 | Self-hosting | done |
+| 5 | Modules and permissions, then files and networking | not started |
+| 6 | Tasks | not started |
 
 ## 2. Steps
 
 These are proposals, not commitments. The order follows one principle: **build next whatever
 teaches us most about whether agents benefit**, and not whatever is most useful for
-the compiler itself. Self-hosting is the one exception, and it waits until step 3 has answered that
-question.
+the compiler itself. Self-hosting was the one exception. It was meant to wait until step 3 had answered
+that question, but was built first.
 
 ### Step 0: Test the idea
 Find out, before building a compiler, whether AIs can cope with ownership and an unfamiliar language,
@@ -88,12 +94,9 @@ Decide how many may run at once, and whether they share a pool of threads.
 ### Before step 0
 - The tasks, pass marks, AI models and budget. See section 6 of `STEP0.md`.
 
-### Before step 1
-- **Is a borrow written `ref` or `&`?** Section 4 shows both. Part B of step 0 decides.
-- **What does generated code target?** Recommended: generate C, as `COMPILER.md` assumes. It gives
-  several processors and good speed for little work.
-- **What is text?** Recommended: `String` as in Java by name, but always valid UTF-8, with raw data
-  as `List<byte>`. It is owned like a list, not shared as in Java.
+### Built one way, but not final
+- **Is a borrow written `ref` or `&`?** The compiler uses `ref`. Section 4 shows both, and part B of
+  step 0 decides. The longer programs exist in one spelling, the more a change costs.
 
 ### Before step 3
 - **Changing a value in a contract.** `ensures` needs a way to mention the value from before.
@@ -102,8 +105,9 @@ Decide how many may run at once, and whether they share a pool of threads.
 - **Text.** `String` has no `length`, because languages disagree on what it counts. The two counting
   functions say it plainly. What people see as one character, such as some emoji, can be several to
   `countChars`. Changing between capital and small letters, and replacing text, are not covered.
-- **Sorting.** There is no built-in `sort`. One for numbers and `String` would be easy, but sorting
-  structs needs a way to say which comes first, and functions cannot be passed as values.
+- **Sorting structs** needs a way to say which comes first, and functions cannot be passed as values.
+- **Named constants.** There are none, because there are no globals. The compiler writes the numbers of
+  its types as plain `7`, which is hard to read. A constant could be allowed without allowing globals.
 - **Syntax for later features.** Modules, permissions, tasks and bitwise operators have none yet.
 - Can programs define their own types and functions that take a type, such as `Tree<T>`? Not at
   first.

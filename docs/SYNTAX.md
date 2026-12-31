@@ -1,8 +1,7 @@
 # Mote: syntax
 
-Draft, written 2026-12-30. **There is a parser but no compiler yet**, so any of this can still
-change. It covers
-the first version of the language. `DESIGN.md` gives the reasons, and `ROADMAP.md` lists what is not
+Written 2026-12-30, updated 2026-12-31. The compiler accepts everything described here, but any of it
+can still change. It covers the first version of the language. `DESIGN.md` gives the reasons, and `ROADMAP.md` lists what is not
 decided.
 
 - **Sections 1 and 2** give a quick view, including the whole language on one page.
@@ -198,7 +197,10 @@ the header of a counting loop (section 9).
   because nothing can be lost. Every other conversion is a call: `toInt(x)`, `toLong(x)`,
   `toDouble(x)`, `toByte(x)`.
 - `toInt` and similar drop a fraction, and stop the program if the result does not fit.
-- Overflow and whole-number division by zero stop the program.
+- **Arithmetic on two `int` values gives an `int`**, even in `long x = a * b;`. If that can overflow,
+  convert first: `toLong(a) * b`. Arithmetic on `byte` values gives an `int` too.
+- Overflow and whole-number division by zero stop the program. Arithmetic on `double` never does: it
+  can give `Infinity` or `NaN`.
 - `text += x` adds to the end of a `String` without copying what is already there, so building long
   text in a loop is not slow.
 
@@ -260,7 +262,8 @@ The rules:
 2. While something is borrowed to be changed, nothing else may use it. In a call, this starts once
    all the arguments have been worked out. Until then the others may still read it, so
    `add(mut ref a, a.length)` works. They may not change it or move it, and `f(mut ref a, ref a)` is
-   an error, because both borrows would last for the whole call.
+   an error, because both borrows would last for the whole call. So is `f(mut ref a, g(mut ref a))`:
+   put the result of `g` in a variable first.
 3. A borrow ends with its call, loop or `switch`. It cannot be returned or stored.
 4. A field or list item cannot be moved out by naming it. Use `ref`, or `copy(ref ...)`. To take an
    item out of a list, use `removeAt` or `removeLast`.
@@ -392,7 +395,8 @@ void main() {
 
 - **An enum `switch` must list every case.** It has no `default`, so that adding a case later shows
   every place that needs attention.
-- A `switch` on a number or `String` must end with `default -> { ... }`.
+- A `switch` on a whole number or `String` must end with `default -> { ... }`. A `double` cannot be used,
+  because rounding makes equal-looking values differ.
 - `switch (ref p)` lends the data to the case, to read. `switch (mut ref p)` lends it to be changed,
   so `case Transfer(bank, cents) -> { cents += 5; }` changes `p`. `switch (p)` gives it away.
 - A case may carry its own enum, as in `Add(Expr left, Expr right)`.
@@ -457,7 +461,8 @@ print(numbers.length);
 
 Indexes are `int`, start at 0 and are always checked. If the items are not numbers or booleans, use
 `ref items[i]` to lend one or `copy(ref items[i])` to copy it. Items cannot be moved by assignment, so
-sorting a list of structs uses `swap(mut ref items, i, j)`, which copies nothing.
+sorting a list of structs uses `swap(mut ref items, i, j)`, which copies nothing. For a list of numbers
+or `String`, there is `sort(mut ref list)`.
 
 A map finds a value by its key. A `switch` can borrow what it finds:
 
@@ -496,7 +501,7 @@ void main() {
 
 ## 14. Contracts
 
-These arrive in step 3, but the words `requires` and `ensures` are reserved from the start.
+A contract is checked while the program runs, and stops it when it does not hold.
 
 ```java
 int divideUp(int a, int b)
@@ -539,6 +544,7 @@ mistaken for the start of the function's body.
 | `removeLast(mut ref list)` | takes out the last item and returns it as `Option<T>` |
 | `removeAt(mut ref list, i)` | takes out the item at `i` and returns it. The later items move down |
 | `swap(mut ref list, i, j)` | exchanges two items without copying them |
+| `sort(mut ref list)` | puts numbers or `String` items in order, from small to large |
 | `put(mut ref map, key, value)` | stores a value under a key |
 | `get(ref map, key)` | returns `Option<V>` with a copy of the value |
 | `has(ref map, key)` | says whether the key exists |
@@ -562,6 +568,8 @@ mistaken for the start of the function's body.
 | `toInt` `toLong` `toDouble` `toByte` | convert numbers |
 | `toString(x)` | turns a number or boolean into text |
 | `parseInt` `parseLong` `parseDouble` | turn text into a `Result` |
+
+`sort` compares text as `<` does, by the numbers of its characters, so `"Zoo"` comes before `"apple"`.
 
 `get`, `has` and `remove` only look at the key, so a `String` variable is passed as `ref name`. `orElse`,
 `orStop` and `orFail` take the `Option`, so a variable holding one cannot be used afterwards.

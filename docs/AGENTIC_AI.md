@@ -1,8 +1,8 @@
 # Mote for agentic AI: ideas and concerns
 
 Written 2026-12-30. Serving AI agents is Mote's main purpose. This document collects the ideas and
-worries behind that choice. It does not plan an implementation. **Mote has not been built**, so
-every feature described here is an idea.
+worries behind that choice. It does not plan an implementation. Mote has a compiler now, but
+**permissions, tasks and the sandbox are still ideas**, and nothing here has been tested with AIs.
 
 ## 1. The idea in one paragraph
 

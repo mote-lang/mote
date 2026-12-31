@@ -1,6 +1,6 @@
 # Mote: the compiler
 
-Written 2026-12-30. **Only the lexer and parser exist**, in `compiler/`. This document is for whoever writes the
+Written 2026-12-30, updated 2026-12-31. The compiler is written in Mote and compiles itself. This document is for whoever writes the
 compiler. `SYNTAX.md` describes the language it accepts, and `ROADMAP.md` the steps mentioned here.
 
 ## 1. How it works
@@ -13,9 +13,24 @@ source -> lexer -> parser -> tree -> checker -> typed tree -> C -> C compiler ->
 
 A separate intermediate form can wait until Mote stops generating C.
 
-**What exists.** `make` builds `build/mote-parse`, which reads a program and reports mistakes in its syntax
-and in the `ref` marks of its calls. It does not check types or ownership. `make test` runs the tests,
-which include every complete example in the documents, and `make fuzz` feeds it damaged programs.
+**What exists:**
+
+| Path | Holds |
+|---|---|
+| `compiler/mote.mote` | the compiler. It reads standard input and writes C or errors, as its first lines explain |
+| `compiler/stages/` | earlier versions of it, one for each step from the seed. Never changed |
+| `seed/` | the first compiler, in C. Frozen: only repairs |
+| `runtime/mote_runtime.h` | what every compiled program includes: text, lists, maps, checked arithmetic and limits |
+| `bin/mote` | the command that connects the compiler, the C compiler and the program |
+| `tests/` | see the top of `run.py` |
+
+| Command | Does |
+|---|---|
+| `make` | builds every stage from the seed, then the compiler twice, and checks that it reproduces itself |
+| `make test` | runs the tests, which include the complete examples in the documents |
+| `make fuzz` | feeds the compiler damaged programs, and runs the ones that it accepts |
+| `make test-seed`, `make compare` | test the seed, and check that stage 1 answers exactly as it does |
+| `make freeze` | makes the current compiler the next stage |
 
 ## 2. Errors
 
@@ -27,6 +42,8 @@ Each one should have:
 - what is wrong, in one sentence
 - the related place, such as where a value was moved
 - a suggested fix, only when the compiler is sure of it
+- for an unknown name, the most similar one that exists. It has its own field, `similar`, because a name
+  is text from the source
 
 Text copied from the source or a library must be in its own field, marked as quoted. Otherwise a
 hostile comment or name could pass as a message from the compiler.
@@ -34,10 +51,13 @@ hostile comment or name could pass as a message from the compiler.
 They should be available both as text and in a machine-readable format such as JSON. Failures at run
 time should use the same format.
 
+The compiler reports at most 50 errors, and one for each place. Looking for similar names has a fixed
+budget: without one, a hostile program of 1 MB kept the compiler busy for 30 seconds.
+
 ## 3. The first compiler, in C
 
-Its job is to run the early steps and then to compile the first compiler written in Mote, which
-replaces it. **It can therefore be simple, but it cannot be unsafe**, because until step 4 it is the
+It exists, in `seed/`. This section records what was asked of it. Its job was to run the early steps and
+then to compile the first compiler written in Mote, which replaced it. **It can therefore be simple, but it cannot be unsafe**, because until step 4 it is the
 only compiler, and it runs code that nobody has reviewed.
 
 | Can be simpler | Cannot be left out |
@@ -80,7 +100,7 @@ error tests in step 3 judge this compiler, so error wording that they depend on 
 
 ## 5. Rules for self-hosting
 
-These apply once step 4 begins:
+`make` and `make freeze` automate these:
 
 - **A feature takes two steps.** First teach the compiler the feature without using it. Only the
   next generation may use it in the compiler's source.
@@ -88,12 +108,20 @@ These apply once step 4 begins:
   must be identical. This does not catch a bug that reproduces faithfully, so the tests must pass
   too.
 - **Freeze a version before using its new feature**, or the chain back to the first compiler breaks.
-  Automate this, because it is easy to forget by hand.
+  `make` fails if `compiler/mote.mote` uses something that the last stage does not understand. Then run
+  `make freeze` on the version before it.
+- **A stage is never changed, and the runtime only grows**, because old stages still use it. The one
+  exception is a mistake in stage 1 and the seed: repair both, so that `make compare` still passes.
 - **The seed must be provable.** Rebuilding every generation from the start must give the same
   compiler that is distributed.
 
-Tests should exist from step 1, both for programs that must work and for ones that must be
-rejected.
+**The stages so far**
+
+| Stage | Adds |
+|---|---|
+| 1 | nothing: it gives exactly the same output as the seed |
+| 2 | `sort`, and similar names in errors |
+| current | uses `sort` |
 
 ## 6. Where the waiting time goes
 

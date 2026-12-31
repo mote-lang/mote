@@ -1,9 +1,10 @@
 # Mote: design and direction
 
-Written 2026-12-30. **Nothing described here has been built.** This document records what has been
+Written 2026-12-30, updated 2026-12-31. The language of `SYNTAX.md` works, and its compiler is written
+in Mote. Modules, permissions, tasks and the sandbox do not exist yet. This document records what has been
 decided about the language, what is proposed, and why.
 
-Mote is a planned language for code written by AI agents: strict enough to catch many mistakes
+Mote is a language for code written by AI agents: strict enough to catch many mistakes
 before running, and limited enough that unreviewed code can do little harm. `AGENTIC_AI.md` explains
 that purpose and its risks, `SYNTAX.md` describes how programs are written, `COMPILER.md` how the
 compiler should work, and `ROADMAP.md` the order of work and what is still open.
@@ -15,8 +16,8 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
 3. **Ideas from Rust and Java.** Ownership and borrowing come from Rust, so there is no garbage
    collector. Number types come from Java.
 4. **Compiled to native machine code.**
-5. **A self-hosted compiler.** Mote's compiler will eventually be written in Mote.
-6. **The first compiler is written in C, and kept simple.** The compiler written in Mote will replace
+5. **A self-hosted compiler.** Mote's compiler is written in Mote.
+6. **The first compiler is written in C, and kept simple.** The compiler written in Mote has replaced
    it, so it does not need to be good at everything. C is small, available everywhere, and needed to
    build a runtime.
 7. **No object-oriented programming.** Programs are made of functions and plain data: no classes,
