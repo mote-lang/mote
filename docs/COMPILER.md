@@ -1,6 +1,6 @@
 # Mote: the compiler
 
-Written 2026-12-30. **Nothing described here has been built.** This document is for whoever writes the
+Written 2026-12-30. **Only the lexer and parser exist**, in `compiler/`. This document is for whoever writes the
 compiler. `SYNTAX.md` describes the language it accepts, and `ROADMAP.md` the steps mentioned here.
 
 ## 1. How it works
@@ -12,6 +12,10 @@ source -> lexer -> parser -> tree -> checker -> typed tree -> C -> C compiler ->
 ```
 
 A separate intermediate form can wait until Mote stops generating C.
+
+**What exists.** `make` builds `build/mote-parse`, which reads a program and reports mistakes in its syntax
+and in the `ref` marks of its calls. It does not check types or ownership. `make test` runs the tests,
+which include every complete example in the documents, and `make fuzz` feeds it damaged programs.
 
 ## 2. Errors
 

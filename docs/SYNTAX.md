@@ -1,6 +1,7 @@
 # Mote: syntax
 
-Draft, written 2026-12-30. **There is no compiler yet**, so any of this can still change. It covers
+Draft, written 2026-12-30. **There is a parser but no compiler yet**, so any of this can still
+change. It covers
 the first version of the language. `DESIGN.md` gives the reasons, and `ROADMAP.md` lists what is not
 decided.
 
@@ -101,6 +102,11 @@ int half(int n)
 
 - Every statement ends with `;`. Blocks always have braces, even for one line.
 - Comments start with `//`. There are no block comments.
+- Text is written in double quotes, on one line. Inside it, `\n` is a new line, `\t` a tab, `\r` a
+  carriage return, `\"` a quote and `\\` a backslash. There are no others.
+- Numbers are written in full: `1_000_000` or `2.5`. There are no exponents, suffixes, hexadecimal
+  numbers or extra zeros at the start.
+- There is no `,` after the last item of a list, a call or a struct. Only an `enum` allows one.
 - Names use letters, digits and `_`, and do not start with a digit. Types you declare start with a
   capital letter, while functions and variables start with a small one. The compiler enforces this.
 - A variable cannot be declared again while an earlier one with the same name is still in use. It may
@@ -261,7 +267,8 @@ The rules:
 5. Numbers and booleans are read without `ref`, since they are copied: `square(count)`. To let a
    function change one, use `mut ref`.
 6. **A value that has no name yet needs no `ref`.** Text in quotes and the result of a call belong to
-   nobody else, so `print("hello")` works. A variable needs it: `print(ref name)`.
+   nobody else, so `print("hello")` works, and writing `ref` there is an error. A variable needs it:
+   `print(ref name)`.
 
 ## 9. Decisions and loops
 

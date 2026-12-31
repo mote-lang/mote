@@ -4,7 +4,7 @@ Written 2026-12-30. This document says what happens next, and lists everything t
 
 ## 1. Where the project is
 
-**Step 0 is being prepared. Nothing has been built or run.** Section 6 of `STEP0.md` lists what it still
+**Step 0 is being prepared.** The parser for its part B exists, and nothing has been run. Section 6 of `STEP0.md` lists what it still
 needs.
 
 | Step | Builds | Compiler |

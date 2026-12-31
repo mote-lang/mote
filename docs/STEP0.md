@@ -129,7 +129,8 @@ Give the AI `SYNTAX.md` and six tasks that need the rest of the language:
 A parser checks each program and returns its errors, for up to 3 attempts. It also compares each call
 with the function's declaration, to see that `ref` and `mut ref` are where they belong. Forgetting one
 is probably the most common mistake, and it still parses. `print` is left out, because whether it needs
-`ref` depends on the type. Below, a program is **accepted** if it parses and these marks are right.
+`ref` depends on the type. Calling a
+function that does not exist is reported too. Below, a program is **accepted** if none of this is wrong.
 
 **Two spellings of a borrow.** Run every task with `ref` / `mut ref` and with `&` / `&mut`, 5 times each,
 which makes 60 runs. Each AI gets a version of `SYNTAX.md` in one spelling, and a parser that accepts
@@ -187,4 +188,6 @@ Step 3 tests that with Mote.
 - Write the description of the prototype, the examples and the hidden tests
 - Write the random inputs for part C, and the program that tries contracts and tests on programs
 - Write the two versions of `SYNTAX.md` for part B
-- Write the parser with its check of calls, and the program that performs the runs
+- Write the program that performs the runs
+
+The parser for part B, with its check of calls, is written: see `COMPILER.md`
