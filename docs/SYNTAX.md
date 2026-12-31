@@ -114,11 +114,11 @@ int half(int n)
 
 ### Keywords
 
-These 24 words belong to the language and cannot be used as names:
+These 26 words belong to the language and cannot be used as names:
 
 | Group | Keywords |
 |---|---|
-| Declaring | `struct` `enum` `void` |
+| Declaring | `struct` `enum` `void` `import` `public` |
 | Types | `int` `long` `double` `byte` `boolean` |
 | Changing and lending | `mut` `ref` |
 | Decisions | `if` `else` `switch` `case` `default` |
@@ -133,7 +133,7 @@ These 24 words belong to the language and cannot be used as names:
 - cases: `Some` `None` `Ok` `Fail`
 
 The functions in section 15 are different: a program may declare its own `add` or `find`, which then
-replaces the built-in one throughout that program. New built-in functions can therefore be added
+replaces the built-in one throughout that file. New built-in functions can therefore be added
 later without breaking programs that already use the name.
 
 Two names have a special meaning in one place: `main` is where a program starts, and `result` is the
@@ -142,8 +142,8 @@ returned value inside `ensures`.
 **Reserved words** do nothing, but cannot be used as names either:
 
 - so that the compiler can explain the Mote form: `class` `interface` `new` `this` `null` `static`
-  `public` `private` `var` `let` `const` `function` `fn` `try` `catch` `throw`
-- for later features: `import` `module` `spawn` `unsafe`
+  `private` `var` `let` `const` `function` `fn` `try` `catch` `throw`
+- for later features: `module` `spawn` `unsafe`
 
 ## 4. Types
 
@@ -215,7 +215,7 @@ int square(int x) {
 - Every path must return a value, unless the function is `void`. A path that ends with `stop(...)`, or
   with a `while (true)` that has no `break`, needs no `return`.
 - Parameters cannot change unless marked `mut`.
-- Two functions cannot share a name.
+- Two functions in one file cannot share a name.
 - `main` is either `void main()` or `Result<void> main()`. The second can use `?` and ends with
   `return Ok();`. If it returns `Fail`, the message goes to the error output and the program exits
   with code 1. A program stopped by a mistake, such as a bad index, exits with code 2.
@@ -630,7 +630,8 @@ form in its error.
 | `"n = " + 5` | `"n = " + toString(5)` |
 | `===` | `==` |
 | `break;` at the end of a `case` | nothing: only one case runs |
-| `class`, `static`, `public`, `this` | plain functions and structs |
+| `class`, `static`, `private`, `this` | plain functions and structs. Only `public` exists: see section 18 |
+| `import { total } from "./prices"`, `import java.util.List;` | `import shop/prices;`, and then `prices.total(...)` |
 | `&x`, `&mut x` | `ref x`, `mut ref x` |
 | `fn`, `function` | `int name(...) { ... }` |
 
@@ -639,7 +640,7 @@ form in its error.
 `{ x }` means any number of times, `[ x ]` means optional, and quoted text is literal.
 
 ```
-program     = { struct | enum | function } ;
+program     = { "import" name { "/" name } ";" } { [ "public" ] ( struct | enum | function ) } ;
 struct      = "struct" TypeName "{" { type name ";" } "}" ;
 enum        = "enum" TypeName "{" case { "," case } [ "," ] "}" ;
 case        = TypeName [ "(" type name { "," type name } ")" ] ;
@@ -647,7 +648,7 @@ function    = ( type | "void" ) name "(" [ param { "," param } ] ")" { contract 
 param       = [ "mut" ] [ "ref" ] type name ;
 contract    = "requires" expr | "ensures" [ "case" pattern "->" ] expr ;
 
-type        = "int" | "long" | "double" | "byte" | "boolean" | "String" | TypeName
+type        = "int" | "long" | "double" | "byte" | "boolean" | "String" | [ module ] TypeName
             | ( "List" | "Option" ) "<" type ">"
             | "Map" "<" type "," type ">"
             | "Result" "<" ( type | "void" ) ">" ;
@@ -675,15 +676,59 @@ product     = unary { ( "*" | "/" | "%" ) unary } ;
 unary       = ( "-" | "!" ) unary | postfix ;
 postfix     = primary { "." name | "[" expr "]" | "?" } ;
 primary     = literal | name | call | make | list | "(" expr ")" ;
-call        = name "(" [ argument { "," argument } ] ")" ;
+call        = [ module ] name "(" [ argument { "," argument } ] ")" ;
 argument    = [ [ "mut" ] "ref" ] expr ;
-make        = TypeName "{" [ name ":" expr { "," name ":" expr } ] "}"
-            | [ TypeName "." ] TypeName [ "(" [ expr { "," expr } ] ")" ] ;
+make        = [ module ] TypeName "{" [ name ":" expr { "," name ":" expr } ] "}"
+            | [ [ module ] TypeName "." ] TypeName [ "(" [ expr { "," expr } ] ")" ] ;
 list        = "[" [ expr { "," expr } ] "]" ;
 literal     = number | text | "true" | "false" ;
+module      = name "." ;
 ```
 
 In a counting loop, the `name` in `step` must be the counter.
 
 `name` starts with a small letter and `TypeName` with a capital. This is why the parser can always
 tell a type from a variable without knowing what has been declared.
+
+## 18. Programs of several files
+
+Each file is a module. `import` names another file by its path, without `.mt`, and its last part becomes the name of
+the module. This is the file `shop/prices.mt`:
+
+```java
+public struct Item { String name; int cents; }
+
+public long total(ref List<Item> items) {
+    mut long sum = 0;
+    for (ref Item item : items) { sum += rounded(item.cents); }
+    return sum;
+}
+
+int rounded(int cents) { return (cents + 2) / 5 * 5; }      // only this file can use it
+```
+
+And this is the program, `main.mt`:
+
+```java
+import shop/prices;
+
+void main() {
+    List<prices.Item> items = [prices.Item { name: "pen", cents: 250 }];
+    print(prices.total(ref items));
+}
+```
+
+`mote run main.mt` finds the other files itself.
+
+- **Paths start at the folder of the program that is run**, in every file. Folders and files have only small letters,
+  digits and `_` in their names. A path cannot lead out of that folder.
+- **What another file declares is always written with the module's name**: `prices.total(...)`, `prices.Item`,
+  `prices.Color.Red`. After `case`, the name of the case is enough, as always.
+- **Only what is marked `public` can be used by other files.** That is a whole function, struct or enum. All fields and
+  cases of a public type can be used. A public declaration cannot mention a type that is not public.
+- Imports come first in a file. Every file imports what it uses itself.
+- Two files cannot import each other, directly or through others. Move what both need to a third file.
+- Variables cannot have the name of a module that the file imports. Two imports in one file cannot end in the same name.
+- Importing runs nothing. A `main` in an imported file is not used.
+- A program can have up to 200 files besides the first, each up to 1 MB.
+- `std` as the first part of a path is kept for a library that will come with Mote.

@@ -5,8 +5,8 @@
 A programming language for code written by AI agents: strict enough to catch many mistakes
 before running, and limited enough that unreviewed code can do little harm.
 
-**Status: early, but it works.** The compiler is written in Mote and compiles itself. Programs are one
-file, and can only print and read their input. Whether Mote really helps AIs
+**Status: early, but it works.** The compiler is written in Mote and compiles itself. Programs can
+have several files, but can only print and read their input. Whether Mote really helps AIs
 [has not been tested yet](docs/STEP0.md).
 
 ```java

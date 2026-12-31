@@ -1,4 +1,4 @@
-import java.util.List;                          //! not-supported
+import java.util.List;                          //! bad-import
 
 int counter = 0;                                //! global-variable
 

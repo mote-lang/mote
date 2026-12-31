@@ -67,8 +67,46 @@ name=$(printf %s "$file" | tr '\n' ' ')
 limited() {
     MOTE_JSON=0 MOTE_CHECK_MEMORY=0 MOTE_SECONDS=30 MOTE_MEGABYTES=2000 "$compiler"
 }
+
+# Finds the files that the program imports. The compiler cannot open files, so it says which ones it still needs,
+# until there are none. A path has only small letters, digits, `_` and `/`, so it stays inside the program's folder.
+folder=$(dirname "$file")
+modules= # the paths of those that exist, from the first import to the last
+lines=   # what the compiler has to know about all of them
+known=   # the same, but only that they were found
+newline='
+'
+# Writes the text of the modules given as arguments.
+sources() {
+    for m in "$@"; do
+        shift
+        set -- "$@" "$folder/$m.mt"
+    done
+    [ $# -eq 0 ] || cat "$@"
+}
+if grep -q import "$file"; then
+    new=                # each round looks only into the files that the one before it found
+    asked=              # what the compiler has to know about those
+    program=$file
+    while missing=$({ printf '%s%stext imports input\n' "$known" "$asked" && sources $new && cat "$program"; } |
+        limited 2>/dev/null) && [ -n "$missing" ]; do
+        for m in $new; do known="${known}module - $m$newline"; done
+        new= asked= program=/dev/null
+        for m in $missing; do
+            if [ -f "$folder/$m.mt" ] && [ -r "$folder/$m.mt" ]; then
+                asked="${asked}module $(($(wc -c <"$folder/$m.mt"))) $m$newline"
+                new="$new $m"
+            else
+                known="${known}module - $m$newline"
+                lines="${lines}module - $m$newline"
+            fi
+        done
+        lines="$lines$asked"
+        modules="$modules $new"
+    done
+fi
 compile() {
-    { printf '%s %s %s\n' "$format" check "$name" && cat "$file"; } | limited
+    { printf '%s%s %s %s\n' "$lines" "$format" check "$name" && sources $modules && cat "$file"; } | limited
 }
 result=$(compile 2>/dev/null)
 code=$?
@@ -87,7 +125,8 @@ fi
 
 # Writes the program to $1, in one step, in case something else uses that file now.
 translate() {
-    { printf 'text %s %s input\n' $target $(wc -c <"$runtime") && cat "$runtime" "$file"; } | limited >"$1.$$" ||
+    { printf '%stext %s %s input\n' "$lines" $target $(wc -c <"$runtime") && cat "$runtime" && sources $modules && cat "$file"; } |
+        limited >"$1.$$" ||
         fail 'the compiler stopped, so this program cannot be compiled'
     chmod +x "$1.$$" && mv "$1.$$" "$1" || exit 4
 }
@@ -98,7 +137,7 @@ fi
 
 # A program that was run before is kept, because macOS is slow to start a new one.
 if command -v shasum >/dev/null; then hash='shasum -a 256'; else hash=sha256sum; fi
-key=$(cat "$compiler" "$runtime" "$file" | $hash | cut -c1-64)
+key=$({ printf %s "$lines" && cat "$compiler" "$runtime" && sources $modules && cat "$file"; } | $hash | cut -c1-64)
 [ ${#key} -eq 64 ] || fail 'the program could not be given a name: is sha256sum installed?'
 mkdir -p "$cache" || exit 4
 program=$cache/$key

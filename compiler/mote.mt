@@ -13,6 +13,13 @@
 //
 //     json check input
 //
+// A program that imports other files needs them too. Each has a line before all this, with its size in bytes and
+// its path, or `-` instead of the size if there is no such file. Their text follows the runtime, in the same order.
+// The compiler cannot open files, so `imports` asks it which ones are missing: it prints one path on each line.
+//
+//     module 1200 shop/prices
+//     json mac 41234 main.mt
+//
 // It ends with code 0 if the program was accepted, 1 if there were errors, and 2 if something else
 // went wrong. It can only use what the compiler in bootstrap/ understands: see docs/COMPILER.md.
 //
@@ -23,7 +30,7 @@
 // last four fields, so that a hostile name or comment cannot pass as a message.
 
 struct Error {
-    long at;                // the line and column in one number: see `place`
+    long at;                // the file, line and column in one number: see `place`
     long related;           // 0 if there is none
     String code;
     String message;
@@ -39,9 +46,16 @@ struct Errors {
     int budget;             // what `suggest` may still do, so that a hostile program cannot keep it busy
 }
 
-long place(int line, int column) { return toLong(line) * 10_000_000 + column; }
-int lineOf(long at) { return toInt(at / 10_000_000); }
+// Files are numbered: 0 is the program, and the runtime too, and the modules follow.
+long place(int file, int line, int column) {
+    return toLong(file) * 100_000_000_000_000 + toLong(line) * 10_000_000 + column;
+}
+int fileOf(long at) { return toInt(at / 100_000_000_000_000); }
+int lineOf(long at) { return toInt(at / 10_000_000 % 10_000_000); }
 int columnOf(long at) { return toInt(at % 10_000_000); }
+
+// The file and line in one number that fits in an `int`, for the runtime. See `$stopWith` there.
+int codeLine(long at) { return fileOf(at) * 2_000_000 + lineOf(at); }
 
 String shorten(ref String text) {
     if (countBytes(ref text) <= 60) {
@@ -191,7 +205,7 @@ List<Error> inOrder(ref List<Error> list) {
     return sorted;
 }
 
-void printErrors(mut ref Errors errors, ref String file, boolean json) {
+void printErrors(mut ref Errors errors, ref List<String> files, boolean json) {
     errors.list = inOrder(ref errors.list);
     mut String out = "";
     if (json) {
@@ -200,7 +214,9 @@ void printErrors(mut ref Errors errors, ref String file, boolean json) {
     for (int i = 0; i < errors.list.length; i++) {
         String line = toString(lineOf(errors.list[i].at));
         String column = toString(columnOf(errors.list[i].at));
+        String file = copy(ref files[fileOf(errors.list[i].at)]);
         long related = errors.list[i].related;
+        String other = copy(ref files[fileOf(related)]);
         if (json) {
             if (i > 0) { out += ","; }
             out += "\n  {\"line\": " + line + ", \"column\": " + column;
@@ -212,7 +228,7 @@ void printErrors(mut ref Errors errors, ref String file, boolean json) {
             out += jsonSource("similar", ref errors.list[i].similar);
             if (related > 0) {
                 out += ", \"related\": {\"line\": " + toString(lineOf(related));
-                out += ", \"column\": " + toString(columnOf(related)) + "}";
+                out += ", \"column\": " + toString(columnOf(related)) + jsonField("file", ref other) + "}";
             }
             out += "}";
         } else {
@@ -224,7 +240,9 @@ void printErrors(mut ref Errors errors, ref String file, boolean json) {
             out += textSource("similar name", ref errors.list[i].similar);
             if (related > 0) {
                 out += "  see also: line " + toString(lineOf(related)) + ", column ";
-                out += toString(columnOf(related)) + "\n";
+                out += toString(columnOf(related));
+                if (other != file) { out += " of " + other; }
+                out += "\n";
             }
             if (errors.list[i].fix != "") { out += "  fix: " + errors.list[i].fix + "\n"; }
         }
@@ -247,6 +265,7 @@ struct Token {
 }
 
 struct Lexer {
+    int file;
     List<String> chars;
     int i;
     int line;
@@ -263,12 +282,12 @@ Map<String, String> languageWords() {
         put(mut ref words, w, "plain type");
     }
     String keywords = "struct enum void mut ref if else switch case default for while break continue return "
-        + "true false requires ensures";
+        + "true false requires ensures import public";
     for (String w : split(ref keywords, " ")) {
         put(mut ref words, w, "keyword");
     }
-    String reserved = "class interface new this null static public private var let const function fn try "
-        + "catch throw import module spawn unsafe";
+    String reserved = "class interface new this null static private var let const function fn try "
+        + "catch throw module spawn unsafe";
     for (String w : split(ref reserved, " ")) {
         put(mut ref words, w, "reserved");
     }
@@ -325,7 +344,7 @@ void skipSpaceAndComments(mut ref Lexer l) {
         } else if (c == "/" && ahead(ref l, 1) == "/") {
             while (!ended(ref l) && ahead(ref l, 0) != "\n") { advance(mut ref l, 1); }
         } else if (c == "/" && ahead(ref l, 1) == "*") {
-            report(mut ref l.errors, place(l.line, l.column), "habit-block-comment",
+            report(mut ref l.errors, place(l.file, l.line, l.column), "habit-block-comment",
                    "There are no block comments.", "Start each line of the comment with `//`.", "/*");
             advance(mut ref l, 2);
             while (!ended(ref l) && !(ahead(ref l, 0) == "*" && ahead(ref l, 1) == "/")) {
@@ -339,7 +358,7 @@ void skipSpaceAndComments(mut ref Lexer l) {
 }
 
 void lexText(mut ref Lexer l) {
-    long start = place(l.line, l.column);
+    long start = place(l.file, l.line, l.column);
     int begin = l.i;
     String mark = ahead(ref l, 0);
     advance(mut ref l, 1);
@@ -348,7 +367,7 @@ void lexText(mut ref Lexer l) {
             String next = ahead(ref l, 1);
             boolean known = next == "n" || next == "t" || next == "r" || next == "\"" || next == "\\";
             if (!known && mark == "\"") {
-                report(mut ref l.errors, place(l.line, l.column), "bad-escape", "This escape is not known.",
+                report(mut ref l.errors, place(l.file, l.line, l.column), "bad-escape", "This escape is not known.",
                        "Use one of \\n \\t \\r \\\" \\\\.", "\\");
             }
             advance(mut ref l, 1);
@@ -381,7 +400,7 @@ boolean lexDigits(mut ref Lexer l) {
 String withoutMarks(ref String digits) { return join(split(ref digits, "_"), ""); }
 
 String lexNumber(mut ref Lexer l) {
-    long start = place(l.line, l.column);
+    long start = place(l.file, l.line, l.column);
     int begin = l.i;
     mut String kind = "whole number";
     mut boolean good = lexDigits(mut ref l);
@@ -430,7 +449,7 @@ String lexSymbol(ref Lexer l) {
 void lex(mut ref Lexer l) {
     while (true) {
         skipSpaceAndComments(mut ref l);
-        long at = place(l.line, l.column);
+        long at = place(l.file, l.line, l.column);
         int begin = l.i;
         String c = ahead(ref l, 0);
         mut String kind = "";
@@ -473,6 +492,7 @@ void lex(mut ref Lexer l) {
 // keep what they find out in lists of their own. -1 means that there is none.
 
 struct TypeNode {
+    String prefix;              // as written before the `.`, or empty
     String name;
     long at;
     int first;                  // the types inside `<` and `>`
@@ -484,6 +504,7 @@ struct Expr {
     String op;                  // of a unary or binary expression, or the kind of token of a literal
     long at;
     String text;                // a name, or a literal as in the source
+    String prefix;              // of a call, struct or case: as written before the `.`, or empty
     String owner;               // the enum of a case, if it was written
     int left;
     int right;
@@ -544,6 +565,7 @@ struct EnumCase { long at; String name; List<Param> values; }
 
 struct Decl {
     String kind;                // struct, enum, function
+    boolean public_;            // other files can use it
     long at;
     String name;
     List<Param> params;         // or fields
@@ -553,7 +575,11 @@ struct Decl {
     List<Stmt> body;
 }
 
+struct Import { long at; String path; String name; }        // `shop/prices` is used as `prices`
+
 struct Tree {
+    List<String> paths;         // of each file, such as `shop/prices`. The first is empty: the program itself
+    List<Import> imports;
     List<Decl> decls;
     List<Expr> exprs;
     List<TypeNode> types;
@@ -568,6 +594,7 @@ struct Tree {
 struct Parser {
     List<Token> tokens;
     int i;
+    Map<String, boolean> imports;       // the names of the modules that this file can use
     Map<String, String> words;
     Tree tree;
     Errors errors;
@@ -637,9 +664,16 @@ Result<void> failIfHabit(mut ref Parser p) {
         fail(mut ref p, "habit-class", "There are no classes, interfaces or `this`.",
              "Use a `struct` for the data and plain functions for the rest.")?;
     }
-    if (k == "static" || k == "public" || k == "private") {
-        fail(mut ref p, "habit-modifier", "Functions and data have no `static`, `public` or `private`.",
-             "Remove the word.")?;
+    if (k == "static" || k == "private") {
+        fail(mut ref p, "habit-modifier", "There is no `static` or `private`.",
+             "Remove the word. Only what is marked `public` can be used by other files.")?;
+    }
+    if (k == "public") {
+        fail(mut ref p, "habit-modifier", "Only a whole function, struct or enum can be `public`.",
+             "Remove the word here.")?;
+    }
+    if (k == "import") {
+        fail(mut ref p, "late-import", "Imports come first in a file.", "Move it to the top.")?;
     }
     if (k == "new") {
         fail(mut ref p, "habit-new", "There is no `new`.",
@@ -843,6 +877,7 @@ Result<int> parseType(mut ref Parser p, boolean void_allowed) {
     long at = here(ref p);
     mut String name = copy(ref p.tokens[token].text);
     String kind = peek(ref p, 0);
+    if (kind == "name" && peek(ref p, 1) == ".") { return parseModuleType(mut ref p); }
     boolean generic_array = name == "Array" && peek(ref p, 1) != "<";
     if (isPlainType(ref p, ref kind)) {
         take(mut ref p);
@@ -895,8 +930,36 @@ Result<int> parseType(mut ref Parser p, boolean void_allowed) {
 }
 
 int addType(mut ref Parser p, String name, long at, int first, int second) {
-    add(mut ref p.tree.types, TypeNode { name: name, at: at, first: first, second: second });
+    add(mut ref p.tree.types, TypeNode { prefix: "", name: name, at: at, first: first, second: second });
     return p.tree.types.length - 1;
+}
+
+// Passes the name of a module and the `.` after it.
+String parseModule(mut ref Parser p) {
+    int prefix = take(mut ref p);
+    String name = copy(ref p.tokens[prefix].text);
+    if (!has(ref p.imports, ref name)) {
+        complainAt(mut ref p, prefix, "unknown-module", "No module with this name is imported here.",
+                   "Import it at the top of the file: `import shop/prices;` makes `prices` known.");
+    }
+    take(mut ref p);
+    return name;
+}
+
+Result<int> parseModuleType(mut ref Parser p) {
+    String prefix = parseModule(mut ref p);
+    int token = expect(mut ref p, "type name", "The name of a type was expected here.", "")?;
+    if (next(ref p, "<")) {
+        fail(mut ref p, "bad-type-arguments", "This type does not take other types.",
+             "Only `List`, `Map`, `Option` and `Result` do.")?;
+    }
+    if (next(ref p, "[")) {
+        fail(mut ref p, "habit-array", "There are no arrays.", "Write `List<prices.Item>`.")?;
+    }
+    p.nest -= 1;
+    int type = addType(mut ref p, copy(ref p.tokens[token].text), p.tokens[token].at, -1, -1);
+    p.tree.types[type].prefix = prefix;
+    return Ok(type);
 }
 
 // Does a declaration such as `int x` or `List<int> x` start here?
@@ -905,6 +968,10 @@ boolean atDeclaration(ref Parser p) {
     String after = peek(ref p, 1);
     if (isPlainType(ref p, ref kind)) { return after != "("; }
     if (kind == "type name") { return after == "name" || after == "<" || after == "type name"; }
+    if (kind == "name" && after == "." && peek(ref p, 2) == "type name") {
+        String third = peek(ref p, 3);
+        return third == "name" || third == "type name" || third == "[";
+    }
     return kind == "name" && (after == "name" || after == "type name" || (after == "[" && isWrongType(ref p, p.i)));
 }
 
@@ -919,7 +986,7 @@ Result<int> makeExpr(mut ref Parser p, String kind, int token, int left, int rig
     }
     add(mut ref p.tree.exprs, Expr {
         kind: kind, op: copy(ref p.tokens[token].kind), at: p.tokens[token].at,
-        text: copy(ref p.tokens[token].text), owner: "", left: left, right: right, items: [], depth: depth
+        text: copy(ref p.tokens[token].text), prefix: "", owner: "", left: left, right: right, items: [], depth: depth
     });
     return Ok(p.tree.exprs.length - 1);
 }
@@ -1024,9 +1091,30 @@ Result<int> parseTypeNameExpr(mut ref Parser p) {
     return Ok(e);
 }
 
+// `prices.total(...)`, `prices.Item { ... }` or `prices.Color.Red`.
+Result<int> parseModuleExpr(mut ref Parser p) {
+    String prefix = parseModule(mut ref p);
+    mut int e = -1;
+    if (next(ref p, "type name")) {
+        e = parseTypeNameExpr(mut ref p)?;
+    } else {
+        int name = expectName(mut ref p, "A function or a type of the module was expected here.")?;
+        if (!next(ref p, "(")) {
+            fail(mut ref p, "unexpected", "A module has only functions and types, so a `(` was expected here.",
+                 "Write `prices.total(...)`.")?;
+        }
+        e = parseCall(mut ref p, name)?;
+    }
+    p.tree.exprs[e].prefix = prefix;
+    return Ok(e);
+}
+
 Result<int> parsePrimary(mut ref Parser p) {
     int t = p.i;
     String k = peek(ref p, 0);
+    if (k == "name" && peek(ref p, 1) == "." && (has(ref p.imports, ref p.tokens[t].text) || peek(ref p, 2) == "type name")) {
+        return parseModuleExpr(mut ref p);
+    }
     if (k == "name") {
         take(mut ref p);
         if (next(ref p, "(")) { return parseCall(mut ref p, t); }
@@ -1095,7 +1183,7 @@ Result<int> parsePostfix(mut ref Parser p) {
             int name = expectName(mut ref p, "The name of a field was expected here.")?;
             if (next(ref p, "(")) {
                 complainAt(mut ref p, name, "habit-method", "There are no methods. A dot only reads a field.",
-                           "Call a function: `add(mut ref items, x)`, not `items.add(x)`.");
+                           "Call `add(mut ref items, x)`, not `items.add(x)`. A function of another file needs an `import`.");
                 take(mut ref p);
                 // Not added to the list of calls, because it is already wrong.
                 e = makeExpr(mut ref p, "call", name, e, -1)?;
@@ -1286,7 +1374,7 @@ Result<Stmt> parseFor(mut ref Parser p) {
         }
     }
     if (s.type < 0) {
-        if (next(ref p, "name") && peek(ref p, 1) != "name") {
+        if (next(ref p, "name") && peek(ref p, 1) != "name" && peek(ref p, 1) != ".") {
             fail(mut ref p, "bad-for", "The variable of a loop is declared with its type.", ref forms)?;
         }
         s.type = parseType(mut ref p, false)?;
@@ -1778,7 +1866,7 @@ Result<void> parseFunction(mut ref Parser p, mut ref Decl d) {
 
 Result<Decl> parseDecl(mut ref Parser p) {
     mut Decl d = Decl {
-        kind: "function", at: here(ref p), name: "", params: [], cases: [], result: -1, contracts: [], body: []
+        kind: "function", public_: accept(mut ref p, "public"), at: here(ref p), name: "", params: [], cases: [], result: -1, contracts: [], body: []
     };
     if (next(ref p, "struct") || next(ref p, "enum")) {
         d.kind = peek(ref p, 0);
@@ -1806,7 +1894,66 @@ Result<Decl> parseDecl(mut ref Parser p) {
     return Ok(d);
 }
 
+// Only simple names, so that an import can never lead out of the program's folder, and means the same on systems
+// where capital letters do not matter.
+boolean isModuleName(ref String name) {
+    for (String c : chars(ref name)) {
+        if (!isSmall(ref c) && !isDigit(ref c) && c != "_") { return false; }
+    }
+    return true;
+}
+
+Result<void> parseImport(mut ref Parser p) {
+    int first = take(mut ref p);
+    mut String path = "";
+    mut String last = "";
+    mut boolean good = true;                // only then does anything outside the compiler get to see the path
+    while (true) {
+        if (!next(ref p, "name")) {
+            fail(mut ref p, "bad-import", "A file is imported by its path.",
+                 "Write `import shop/prices;` for the file shop/prices.mt.")?;
+        }
+        int token = take(mut ref p);
+        last = copy(ref p.tokens[token].text);
+        if (!isModuleName(ref last)) {
+            good = false;
+            complainAt(mut ref p, token, "bad-import", "A path has only small letters, digits and `_`.",
+                       "Rename the file or the folder.");
+        }
+        path += last;
+        if (path == "std") {
+            good = false;
+            complainAt(mut ref p, token, "not-supported", "`std` is kept for a library that comes with Mote.",
+                       "Rename the file or the folder.");
+        }
+        if (!accept(mut ref p, "/")) { break; }
+        path += "/";
+    }
+    if (next(ref p, ".") || next(ref p, "type name") || next(ref p, "text")) {
+        fail(mut ref p, "bad-import", "A file is imported by its path.",
+             "Write `import shop/prices;` for the file shop/prices.mt.")?;
+    }
+    if (has(ref p.imports, ref last)) {
+        complainAt(mut ref p, p.i - 1, "repeated-name", "A module with this name is already imported.",
+                   "Rename one of the files.");
+    } else {
+        if (good) {
+            add(mut ref p.tree.imports, Import { at: p.tokens[first].at, path: path, name: copy(ref last) });
+        }
+        put(mut ref p.imports, last, true);
+    }
+    return expectSemi(mut ref p);
+}
+
 void parse(mut ref Parser p) {
+    p.imports = Map {};
+    while (next(ref p, "import")) {
+        int from = p.i;
+        switch (parseImport(mut ref p)) {
+            case Ok -> { }
+            case Fail(reported) -> { skipFrom(mut ref p, from, false); }
+        }
+    }
     while (!next(ref p, "end")) {
         int from = p.i;
         p.nest = 0;
@@ -1863,7 +2010,11 @@ boolean isCopied(int id) { return id >= 1 && id <= 5; }
 boolean isNumber(int id) { return id >= 1 && id <= 4; }
 
 String typeName(ref Tree p, ref Types t, int id) {
-    if (t.rows[id].decl >= 0) { return copy(ref p.decls[t.rows[id].decl].name); }
+    if (t.rows[id].decl >= 0) {
+        int file = fileOf(p.decls[t.rows[id].decl].at);
+        if (file > 0) { return p.paths[file] + "." + p.decls[t.rows[id].decl].name; }
+        return copy(ref p.decls[t.rows[id].decl].name);
+    }
     if (id <= 7) { return copy(ref t.rows[id].kind); }
     mut String name = t.rows[id].kind + "<" + typeName(ref p, ref t, t.rows[id].a);
     if (t.rows[id].b > 0) { name += ", " + typeName(ref p, ref t, t.rows[id].b); }
@@ -2051,7 +2202,8 @@ struct Checker {
     List<int> expr_type;        // the type of each expression
     List<int> expr_to;          // the wider number type that it is converted to, or 0
     Map<int, boolean> bad;      // calls that were already reported
-    Map<String, int> functions;
+    Map<String, int> imports;   // the file that a module name means: see `importKey`. -1 if it was not found
+    Map<String, int> functions; // these three have the names of all files: see `declKey`
     Map<String, int> structs;
     Map<String, int> enums;
     List<Var> vars;
@@ -2065,20 +2217,71 @@ struct Checker {
     List<boolean> acts;         // whether each function prints or reads input
     List<List<int>> callees;
     int trusted;                // expressions before this one belong to the runtime
+    int trusted_decls;          // and declarations before this one
+}
+
+String declKey(int file, ref String name) {
+    if (file == 0) { return copy(ref name); }
+    return toString(file) + "." + name;
+}
+
+String importKey(long at, ref String name) { return toString(fileOf(at)) + " " + name; }
+
+// The number of the file with this path, or -1.
+int findPath(ref List<String> paths, ref String path) {
+    for (int i = 1; i < paths.length; i++) {
+        if (paths[i] == path) { return i; }
+    }
+    return -1;
+}
+
+// The file that a name written at `at` belongs to, or -1 if its module is not known.
+int fileMeant(ref Checker c, long at, ref String prefix) {
+    if (prefix == "") { return fileOf(at); }
+    return orElse(get(ref c.imports, importKey(at, ref prefix)), -1);
+}
+
+// Finds a name written at `at` in one of the tables of the checker. The result is -1 if it is not there.
+int lookUp(ref Checker c, ref Map<String, int> table, long at, ref String prefix, ref String name) {
+    return orElse(get(ref table, declKey(fileMeant(ref c, at, ref prefix), ref name)), -1);
+}
+
+// The names of this kind that could be written at `at`, after `module`.
+List<String> visible(ref Tree p, ref Checker c, ref String kind, long at, ref String prefix) {
+    mut List<String> names = [];
+    int file = fileMeant(ref c, at, ref prefix);
+    for (ref Decl d : p.decls) {
+        if (d.kind == kind && fileOf(d.at) == file && (prefix == "" || d.public_)) {
+            add(mut ref names, copy(ref d.name));
+        }
+    }
+    return names;
+}
+
+// Reports the use of something that another file keeps for itself.
+void checkPublic(ref Tree p, mut ref Errors errors, long at, ref String prefix, int decl) {
+    if (prefix != "" && !p.decls[decl].public_) {
+        reportRelated(mut ref errors, at, "private-name", "Only its own file can use this.",
+                      "Write `public` before its declaration, if other files should use it.",
+                      ref p.decls[decl].name, p.decls[decl].at);
+    }
 }
 
 Checker makeChecker(ref Tree p) {
     mut Checker c = Checker {
         types: makeTypes(p.types.length), errors: Errors { list: [], budget: 5_000_000 }, expr_type: [], expr_to: [], bad: Map {},
-        functions: Map {}, structs: Map {}, enums: Map {}, vars: [], loans: [], calls: 0, reached: true,
-        in_contract: false, loops: [], current: -1, todos: [], acts: [], callees: [], trusted: 0
+        imports: Map {}, functions: Map {}, structs: Map {}, enums: Map {}, vars: [], loans: [], calls: 0, reached: true,
+        in_contract: false, loops: [], current: -1, todos: [], acts: [], callees: [], trusted: 0, trusted_decls: 0
     };
     for (int i = 0; i < p.exprs.length; i++) {
         add(mut ref c.expr_type, 0);
         add(mut ref c.expr_to, 0);
     }
+    for (ref Import i : p.imports) {
+        put(mut ref c.imports, importKey(i.at, ref i.name), findPath(ref p.paths, ref i.path));
+    }
     for (int i = 0; i < p.decls.length; i++) {
-        String name = copy(ref p.decls[i].name);
+        String name = declKey(fileOf(p.decls[i].at), ref p.decls[i].name);
         add(mut ref c.acts, false);
         add(mut ref c.callees, []);
         if (p.decls[i].kind == "function") {
@@ -2230,7 +2433,7 @@ int rawType(ref String letter) {
 // function, but only for itself and not for the runtime.
 int calledFunction(ref Tree p, ref Checker c, int e) {
     if (e < c.trusted && slice(ref p.exprs[e].text, 0, 1) != "$") { return -1; }
-    return orElse(get(ref c.functions, ref p.exprs[e].text), -1);
+    return lookUp(ref c, ref c.functions, p.exprs[e].at, ref p.exprs[e].prefix, ref p.exprs[e].text);
 }
 
 Option<String> marksOf(ref Map<String, String> builtins, ref String name) {
@@ -2251,12 +2454,22 @@ void checkCalls(ref Tree p, mut ref Checker c, mut ref Errors errors) {
         mut List<long> declared = [];
         mut long at = 0;
         int f = calledFunction(ref p, ref c, e);
+        String prefix = copy(ref p.exprs[e].prefix);
         if (f >= 0) {
             at = p.decls[f].at;
+            checkPublic(ref p, mut ref errors, p.exprs[e].at, ref prefix, f);
             for (ref Param param : p.decls[f].params) {
                 add(mut ref marks, letterOf(ref param.mark));
                 add(mut ref declared, param.at);
             }
+        } else if (prefix != "") {
+            put(mut ref c.bad, e, true);
+            if (fileMeant(ref c, p.exprs[e].at, ref prefix) < 0) { continue; }      // this was reported already
+            report(mut ref errors, p.exprs[e].at, "unknown-function", "This module has no function with this name.",
+                   "Check the spelling.", ref p.exprs[e].text);
+            suggest(mut ref errors, p.exprs[e].at, ref p.exprs[e].text,
+                    visible(ref p, ref c, "function", p.exprs[e].at, ref prefix));
+            continue;
         } else {
             switch (marksOf(ref builtins, ref p.exprs[e].text)) {
                 case Some(letters) -> { marks = chars(ref letters); }
@@ -2264,7 +2477,7 @@ void checkCalls(ref Tree p, mut ref Checker c, mut ref Errors errors) {
                     put(mut ref c.bad, e, true);
                     report(mut ref errors, p.exprs[e].at, "unknown-function", "There is no function with this name.",
                            "Declare it, or use a built-in function.", ref p.exprs[e].text);
-                    mut List<String> names = keys(ref c.functions);
+                    mut List<String> names = visible(ref p, ref c, "function", p.exprs[e].at, "");
                     for (String name : keys(ref builtins)) { add(mut ref names, name); }
                     suggest(mut ref errors, p.exprs[e].at, ref p.exprs[e].text, ref names);
                     continue;
@@ -2296,6 +2509,10 @@ int findVar(ref Checker c, ref String name) {
 
 void declare(mut ref Checker c, ref String name, long at, int type, boolean can_change, boolean borrowed) {
     int old = findVar(ref c, ref name);
+    if (c.current >= c.trusted_decls && has(ref c.imports, importKey(at, ref name))) {
+        report(mut ref c.errors, at, "repeated-name", "This is the name of an imported module.",
+               "Choose another name.", ref name);
+    }
     if (old >= 0) {
         reportRelated(mut ref c.errors, at, "repeated-name", "A variable with this name is still in use.",
                       "Choose another name.", ref name, c.vars[old].at);
@@ -2453,8 +2670,11 @@ int resolve(ref Tree p, mut ref Checker c, int node) {
 
 int resolveNew(ref Tree p, mut ref Checker c, int node) {
     String name = copy(ref p.types[node].name);
+    String prefix = copy(ref p.types[node].prefix);
     long at = p.types[node].at;
-    switch (ref name) {
+    mut String plain = "";
+    if (prefix == "") { plain = copy(ref name); }
+    switch (ref plain) {
         case "int" -> { return 1; }
         case "long" -> { return 2; }
         case "double" -> { return 3; }
@@ -2481,15 +2701,23 @@ int resolveNew(ref Tree p, mut ref Checker c, int node) {
         }
         return makeType(mut ref c.types, name, -1, a, b);
     }
-    int d = orElse(get(ref c.structs, ref name), -1);
-    if (d >= 0) { return makeType(mut ref c.types, "struct", d, 0, 0); }
-    int d2 = orElse(get(ref c.enums, ref name), -1);
-    if (d2 >= 0) { return makeType(mut ref c.types, "enum", d2, 0, 0); }
+    if (fileMeant(ref c, at, ref prefix) < 0) { return 0; }
+    int d = lookUp(ref c, ref c.structs, at, ref prefix, ref name);
+    if (d >= 0) {
+        checkPublic(ref p, mut ref c.errors, at, ref prefix, d);
+        return makeType(mut ref c.types, "struct", d, 0, 0);
+    }
+    int d2 = lookUp(ref c, ref c.enums, at, ref prefix, ref name);
+    if (d2 >= 0) {
+        checkPublic(ref p, mut ref c.errors, at, ref prefix, d2);
+        return makeType(mut ref c.types, "enum", d2, 0, 0);
+    }
     report(mut ref c.errors, at, "unknown-type", "There is no type with this name.",
            "Declare it, or check the spelling.", ref name);
-    mut List<String> names = ["int", "long", "double", "byte", "boolean", "String", "List", "Map", "Option", "Result"];
-    for (String other : keys(ref c.structs)) { add(mut ref names, other); }
-    for (String other : keys(ref c.enums)) { add(mut ref names, other); }
+    mut List<String> names = [];
+    if (prefix == "") { names = split("int long double byte boolean String List Map Option Result", " "); }
+    for (String other : visible(ref p, ref c, "struct", at, ref prefix)) { add(mut ref names, other); }
+    for (String other : visible(ref p, ref c, "enum", at, ref prefix)) { add(mut ref names, other); }
     suggest(mut ref c.errors, at, ref name, ref names);
     return 0;
 }
@@ -2749,7 +2977,8 @@ void checkItems(ref Tree p, mut ref Checker c, int e) {
 
 int checkStruct(ref Tree p, mut ref Checker c, int e, int want) {
     long at = p.exprs[e].at;
-    if (p.exprs[e].text == "Map") {
+    String prefix = copy(ref p.exprs[e].prefix);
+    if (p.exprs[e].text == "Map" && prefix == "") {
         if (p.exprs[e].items.length > 0) {
             report(mut ref c.errors, at, "bad-map", "A map starts empty.", "Write `Map {}`, and then use `put`.", "");
         }
@@ -2762,14 +2991,16 @@ int checkStruct(ref Tree p, mut ref Checker c, int e, int want) {
         }
         return 0;
     }
-    int d = orElse(get(ref c.structs, ref p.exprs[e].text), -1);
+    int d = lookUp(ref c, ref c.structs, at, ref prefix, ref p.exprs[e].text);
     if (d < 0) {
         report(mut ref c.errors, at, "unknown-type", "There is no struct with this name.",
                "Declare it, or check the spelling.", ref p.exprs[e].text);
-        suggest(mut ref c.errors, at, ref p.exprs[e].text, keys(ref c.structs));
+        List<String> names = visible(ref p, ref c, "struct", at, ref prefix);
+        suggest(mut ref c.errors, at, ref p.exprs[e].text, ref names);
         checkItems(ref p, mut ref c, e);
         return 0;
     }
+    checkPublic(ref p, mut ref c.errors, at, ref prefix, d);
     for (ref Item i : p.exprs[e].items) {
         mut int type = -1;
         for (ref Param f : p.decls[d].params) {
@@ -2801,9 +3032,10 @@ int checkCase(ref Tree p, mut ref Checker c, int e, int want) {
     long at = p.exprs[e].at;
     String name = copy(ref p.exprs[e].text);
     String owner = copy(ref p.exprs[e].owner);
+    String prefix = copy(ref p.exprs[e].prefix);
     int count = p.exprs[e].items.length;
     mut int type = 0;
-    if (owner == "" && isBuiltinCase(ref name)) {
+    if (owner == "" && prefix == "" && isBuiltinCase(ref name)) {
         mut String kind = "Option";
         if (name == "Ok" || name == "Fail") { kind = "Result"; }
         if (c.types.rows[want].kind == kind) {
@@ -2823,12 +3055,13 @@ int checkCase(ref Tree p, mut ref Checker c, int e, int want) {
             return 0;
         }
     } else {
-        int d = orElse(get(ref c.enums, ref owner), -1);
+        int d = lookUp(ref c, ref c.enums, at, ref prefix, ref owner);
         if (d < 0) {
             if (owner != "") {
                 report(mut ref c.errors, at, "unknown-type", "There is no enum with this name.",
                        "Check the spelling.", ref owner);
-                suggest(mut ref c.errors, at, ref owner, keys(ref c.enums));
+                List<String> names = visible(ref p, ref c, "enum", at, ref prefix);
+                suggest(mut ref c.errors, at, ref owner, ref names);
             } else {
                 report(mut ref c.errors, at, "bad-case", "A case is written with the name of its enum.",
                        "Write `Payment.Card(...)`.", ref name);
@@ -2836,6 +3069,7 @@ int checkCase(ref Tree p, mut ref Checker c, int e, int want) {
             checkItems(ref p, mut ref c, e);
             return 0;
         }
+        checkPublic(ref p, mut ref c.errors, at, ref prefix, d);
         type = makeType(mut ref c.types, "enum", d, 0, 0);
     }
     int which = findCase(ref p, ref c.types, type, ref name);
@@ -3594,7 +3828,7 @@ void checkExprStatement(ref Tree p, mut ref Checker c, int e) {
                "This `Result` is ignored, so a failure would be lost.",
                "Add `?`, or handle it with a `switch`.", "");
     }
-    if (p.exprs[e].kind == "call" && p.exprs[e].text == "stop" && !has(ref c.functions, "stop")) {
+    if (p.exprs[e].kind == "call" && p.exprs[e].text == "stop" && calledFunction(ref p, ref c, e) < 0) {
         c.reached = false;
     }
 }
@@ -3730,29 +3964,50 @@ boolean containsStruct(ref Tree p, ref Types t, int from, int wanted, mut ref Ma
     return false;
 }
 
+// Something public cannot mention a type that other files cannot name.
+void checkPublicType(ref Tree p, mut ref Checker c, int node, int type) {
+    if (type <= 7) { return; }
+    int decl = c.types.rows[type].decl;
+    if (decl >= 0 && !p.decls[decl].public_) {
+        reportRelated(mut ref c.errors, p.types[node].at, "private-type",
+                      "Other files can use this declaration, but not this type.",
+                      "Write `public` before the type too.", ref p.decls[decl].name, p.decls[decl].at);
+    }
+    if (p.types[node].first >= 0) { checkPublicType(ref p, mut ref c, p.types[node].first, c.types.rows[type].a); }
+    if (p.types[node].second >= 0) { checkPublicType(ref p, mut ref c, p.types[node].second, c.types.rows[type].b); }
+}
+
 void checkDeclarations(ref Tree p, mut ref Checker c) {
     mut Map<String, long> functions = Map {};
     mut Map<String, long> types = Map {};
     for (ref Decl d : p.decls) {
         mut long old = 0;
+        String key = declKey(fileOf(d.at), ref d.name);
         if (d.kind == "function") {
-            old = orElse(get(ref functions, ref d.name), 0);
-            if (old == 0) { put(mut ref functions, copy(ref d.name), d.at); }
+            old = orElse(get(ref functions, ref key), 0);
+            if (old == 0) { put(mut ref functions, key, d.at); }
         } else {
-            old = orElse(get(ref types, ref d.name), 0);
-            if (old == 0) { put(mut ref types, copy(ref d.name), d.at); }
+            old = orElse(get(ref types, ref key), 0);
+            if (old == 0) { put(mut ref types, key, d.at); }
         }
         if (old > 0) {
             reportRelated(mut ref c.errors, d.at, "repeated-name", "This name is already declared.",
                           "Choose another name.", ref d.name, old);
         }
-        for (ref Param param : d.params) { resolve(ref p, mut ref c, param.type); }
-        resolve(ref p, mut ref c, d.result);
+        for (ref Param param : d.params) {
+            int type = resolve(ref p, mut ref c, param.type);
+            if (d.public_) { checkPublicType(ref p, mut ref c, param.type, type); }
+        }
+        int result = resolve(ref p, mut ref c, d.result);
+        if (d.public_) { checkPublicType(ref p, mut ref c, d.result, result); }
         if (d.kind == "struct") {
             checkRepeated(mut ref c.errors, ref d.params, "This struct already has a field with this name.");
         }
         for (int i = 0; i < d.cases.length; i++) {
-            for (ref Param v : d.cases[i].values) { resolve(ref p, mut ref c, v.type); }
+            for (ref Param v : d.cases[i].values) {
+                int type = resolve(ref p, mut ref c, v.type);
+                if (d.public_) { checkPublicType(ref p, mut ref c, v.type, type); }
+            }
             checkRepeated(mut ref c.errors, ref d.cases[i].values, "This case already has a value with this name.");
             for (int j = 0; j < i; j++) {
                 if (d.cases[i].name == d.cases[j].name) {
@@ -3786,7 +4041,7 @@ void check(ref Tree p, mut ref Checker c, boolean needs_main) {
         if (p.decls[i].kind == "function") { checkFunction(ref p, mut ref c, i); }
     }
     if (needs_main && !has(ref c.functions, "main")) {
-        report(mut ref c.errors, place(1, 1), "no-main", "A program starts at `main`, but there is none.",
+        report(mut ref c.errors, place(0, 1, 1), "no-main", "A program starts at `main`, but there is none.",
                "Add `void main() { ... }`.", "");
     }
     // A function acts if anything that it calls does.
@@ -4294,7 +4549,7 @@ int takeCase(ref Tree p, mut ref Native n, int type, int which, ref Spot from) {
 int nativeType(ref Native n, int e) { return n.c.expr_type[e]; }
 
 void atLine(ref Tree p, mut ref Native n, int e) {
-    if (!n.quiet) { n.line = lineOf(p.exprs[e].at); }
+    if (!n.quiet) { n.line = codeLine(p.exprs[e].at); }
 }
 
 int nativeVar(ref Native n, ref String name) {
@@ -5248,7 +5503,7 @@ void nativeCount(ref Tree p, mut ref Native n, ref Stmt s) {
     label(mut ref n, again);
     mut int step = constant(mut ref n, 1);
     if (s.step >= 0) { step = nativeDirect(ref p, mut ref n, s.step); }
-    if (!n.quiet) { n.line = lineOf(s.at); }
+    if (!n.quiet) { n.line = codeLine(s.at); }
     arithmetic(mut ref n, ref s.op, counter, counter, step, type);
     nativeRelease(ref p, mut ref n, owned);
     label(mut ref n, test);
@@ -5344,7 +5599,7 @@ void nativeAssign(ref Tree p, mut ref Native n, ref Stmt s) {
         return;
     }
     int value = nativeDirect(ref p, mut ref n, s.value);
-    if (!n.quiet) { n.line = lineOf(s.at); }
+    if (!n.quiet) { n.line = codeLine(s.at); }
     if (!to.pointer && n.cells[to.cell].width > 0) {
         arithmetic(mut ref n, ref s.op, to.cell, to.cell, value, type);
         return;
@@ -5434,7 +5689,7 @@ void nativeContract(ref Tree p, mut ref Native n, ref Contract k) {
         nativeBindings(ref p, mut ref n, ref k.names, result, which, ref spot, true);
     }
     nativeJump(ref p, mut ref n, k.value, true, done);
-    int line = constant(mut ref n, lineOf(k.at));
+    int line = constant(mut ref n, codeLine(k.at));
     if (k.ensures_) {
         callRuntime(ref p, mut ref n, "$brokenEnsures", [line], 6);
     } else {
@@ -5454,7 +5709,7 @@ int parameter(mut ref Native n, int k, int width) {
 void nativeFunction(ref Tree p, mut ref Native n, int f) {
     n.current = f;
     n.quiet = slice(ref p.decls[f].name, 0, 1) == "$";
-    if (!n.quiet) { n.line = lineOf(p.decls[f].at); }
+    if (!n.quiet) { n.line = codeLine(p.decls[f].at); }
     int type = n.c.types.written[p.decls[f].result];
     mut int first = 0;
     if (isCopied(type)) {
@@ -5609,6 +5864,10 @@ void nativeCopyType(ref Tree p, mut ref Native n, int type) {
 void nativeStart(ref Tree p, mut ref Native n) {
     int main = orStop(get(ref n.c.functions, "main"), "the checker found `main`");
     int type = n.c.types.written[p.decls[main].result];
+    if (p.paths.length > 1) {               // for the messages of the runtime: one name on each line
+        int files = textAddress(mut ref n, "\"" + join(ref p.paths, "\\n") + "\"");
+        callRuntime(ref p, mut ref n, "$setFiles", [files], 6);
+    }
     int unit = unitFor(mut ref n, "function", main, 0);
     int result = callUnit(ref p, mut ref n, unit, [], type);
     if (type != 6) {
@@ -6434,7 +6693,7 @@ List<byte> generateNative(ref Tree p, Checker c, boolean linux) {
         nativeUnit(ref p, mut ref n, unit);
         while (o.units.length <= unit) { add(mut ref o.units, -1); }
         mut int line = 0;
-        if (n.units[unit].kind == "function" && !n.quiet) { line = lineOf(p.decls[n.units[unit].id].at); }
+        if (n.units[unit].kind == "function" && !n.quiet) { line = codeLine(p.decls[n.units[unit].id].at); }
         assemble(ref n, mut ref o, unit, line, ref stop_units);
     }
     for (int k = 0; k < o.unit_fixes.length; k++) {
@@ -6516,48 +6775,88 @@ List<byte> linuxFile(ref List<byte> code, ref List<byte> data) {
 
 // ---- Main ----
 
-struct Job { String mode; String action; String file; List<byte> runtime; List<byte> source; }
+struct Module { String path; List<byte> source; }
 
-// Splits the input into its first line, the runtime if there is one, and the program.
+struct Job {
+    String mode;
+    String action;
+    String file;
+    List<byte> runtime;
+    List<Module> modules;
+    List<String> absent;            // modules that were asked for, but have no file
+    List<byte> source;
+}
+
+void badJob() { stop("The first line of the input is wrong. See the start of compiler/mote.mt."); }
+
+boolean startsWith(ref String text, ref String start) {
+    int size = countChars(ref start);
+    return countChars(ref text) >= size && slice(ref text, 0, size) == start;
+}
+
+// The text from `at` to the end of the line. Moves on to the next line.
+Result<String> readLine(ref List<byte> input, mut ref List<int> at) {
+    mut List<byte> line = [];
+    while (at[0] < input.length && input[at[0]] != 10) {
+        add(mut ref line, input[at[0]]);
+        at[0] += 1;
+    }
+    at[0] += 1;
+    return fromBytes(ref line);
+}
+
+List<byte> readPart(ref List<byte> input, mut ref List<int> at, int size) {
+    mut List<byte> part = [];
+    while (at[0] < input.length && part.length < size) {
+        add(mut ref part, input[at[0]]);
+        at[0] += 1;
+    }
+    if (part.length > 1048576) { stop("the file is over 1 MB"); }
+    return part;
+}
+
+// Splits the input into its first lines, the runtime if there is one, the modules and the program.
 Result<Job> readJob() {
     List<byte> input = readBytes()?;
-    mut List<byte> line = [];
-    mut int at = 0;
-    while (at < input.length && input[at] != 10) {
-        add(mut ref line, input[at]);
-        at += 1;
+    mut List<int> at = [0];                 // one number, in a list so that a function can change it
+    mut String first = readLine(ref input, mut ref at)?;
+    mut List<Module> modules = [];
+    mut List<int> sizes = [];
+    mut List<String> absent = [];
+    while (startsWith(ref first, "module ")) {
+        List<String> words = split(ref first, " ");
+        if (words.length != 3) { badJob(); }
+        if (modules.length + absent.length == 200) { stop("a program can import at most 200 files"); }
+        if (words[1] == "-") {
+            add(mut ref absent, copy(ref words[2]));
+        } else {
+            add(mut ref sizes, parseInt(ref words[1])?);
+            add(mut ref modules, Module { path: copy(ref words[2]), source: [] });
+        }
+        first = readLine(ref input, mut ref at)?;
     }
-    at += 1;
-    String first = fromBytes(ref line)?;
     List<String> words = split(ref first, " ");
+    if (words.length < 3 || (words[0] != "json" && words[0] != "text")) { badJob(); }
     mut int before = 2;                     // how many words come before the name of the file
-    mut int runtime_size = 0;
-    if (words.length > 3 && (words[1] == "mac" || words[1] == "linux")) {
+    mut List<byte> runtime = [];
+    if (words[1] == "mac" || words[1] == "linux") {
         before = 3;
-        runtime_size = parseInt(ref words[2])?;
-    } else if (words.length < 3 || (words[1] != "syntax" && words[1] != "check")) {
-        stop("The first line of the input is wrong. See the start of compiler/mote.mt.");
-    }
-    if (words[0] != "json" && words[0] != "text") {
-        stop("The first line of the input is wrong. See the start of compiler/mote.mt.");
+        if (words.length < 4) { badJob(); }
+        runtime = readPart(ref input, mut ref at, parseInt(ref words[2])?);
+    } else if (words[1] != "syntax" && words[1] != "check" && words[1] != "imports") {
+        badJob();
     }
     mut int rest = before;
     for (int i = 0; i < before; i++) { rest += countChars(ref words[i]); }
-    mut List<byte> runtime = [];
-    mut List<byte> source = [];
-    while (at < input.length) {
-        if (runtime.length < runtime_size) { add(mut ref runtime, input[at]); } else { add(mut ref source, input[at]); }
-        at += 1;
-    }
-    if (source.length > 1048576) { stop("the file is over 1 MB"); }
+    for (int i = 0; i < modules.length; i++) { modules[i].source = readPart(ref input, mut ref at, sizes[i]); }
     return Ok(Job {
         mode: copy(ref words[0]), action: copy(ref words[1]), file: slice(ref first, rest, countChars(ref first)),
-        runtime: runtime, source: source
+        runtime: runtime, modules: modules, absent: absent, source: readPart(ref input, mut ref at, 2147483647)
     });
 }
 
 // Where the first character is that is not valid UTF-8, or 0 if there is none.
-long badPlace(ref List<byte> source) {
+long badPlace(int file, ref List<byte> source) {
     mut int line = 1;
     mut int column = 1;
     mut int i = 0;
@@ -6568,12 +6867,12 @@ long badPlace(ref List<byte> source) {
         if (b >= 194 && b < 224) { size = 2; }
         if (b >= 224 && b < 240) { size = 3; }
         if (b >= 240 && b < 245) { size = 4; }
-        if (size == 0 || i + size > source.length) { return place(line, column); }
+        if (size == 0 || i + size > source.length) { return place(file, line, column); }
         mut List<byte> one = [];
         for (int k = i; k < i + size; k++) { add(mut ref one, source[k]); }
         switch (fromBytes(ref one)) {
             case Ok(text) -> { }
-            case Fail(message) -> { return place(line, column); }
+            case Fail(message) -> { return place(file, line, column); }
         }
         if (b == 10) {
             line += 1;
@@ -6586,17 +6885,27 @@ long badPlace(ref List<byte> source) {
     return 0;
 }
 
+// How messages name each file. A path in an import starts at the folder of the program.
+List<String> fileNames(ref Job job) {
+    mut List<String> parts = split(ref job.file, "/");
+    parts[parts.length - 1] = "";
+    String folder = join(ref parts, "/");
+    mut List<String> files = [copy(ref job.file)];
+    for (ref Module m : job.modules) { add(mut ref files, folder + m.path + ".mt"); }
+    return files;
+}
+
 Result<void> finish(mut ref Errors errors, ref Job job) {
-    printErrors(mut ref errors, ref job.file, job.mode == "json");
+    printErrors(mut ref errors, fileNames(ref job), job.mode == "json");
     if (errors.list.length > 0) { return Fail("there are errors"); }
     return Ok();
 }
 
 // Adds the declarations of one file to the tree. The names of `$` operations are read only if `trusted`.
-Result<void> parseSource(mut ref Parser p, ref List<byte> source, boolean trusted) {
+Result<void> parseSource(mut ref Parser p, int file, ref List<byte> source, boolean trusted) {
     mut Lexer l = Lexer {
-        chars: chars(fromBytes(ref source)?), i: 0, line: 1, column: 1, words: copy(ref p.words), tokens: [],
-        errors: copy(ref p.errors), trusted: trusted
+        file: file, chars: chars(fromBytes(ref source)?), i: 0, line: 1, column: 1, words: copy(ref p.words),
+        tokens: [], errors: copy(ref p.errors), trusted: trusted
     };
     lex(mut ref l);
     p.tokens = copy(ref l.tokens);
@@ -6606,31 +6915,92 @@ Result<void> parseSource(mut ref Parser p, ref List<byte> source, boolean truste
     return Ok();
 }
 
+// Prints the path of each import that was not given, once.
+void printMissing(ref Tree p, ref Job job) {
+    mut Map<String, boolean> known = Map {};
+    for (ref String path : p.paths) { put(mut ref known, copy(ref path), true); }
+    for (ref String path : job.absent) { put(mut ref known, copy(ref path), true); }
+    for (ref Import i : p.imports) {
+        if (!has(ref known, ref i.path)) {
+            print(ref i.path);
+            put(mut ref known, copy(ref i.path), true);
+        }
+    }
+}
+
+// Does the file `from` import `wanted`, directly or through others?
+boolean reaches(ref Tree p, int from, int wanted, mut ref Map<int, boolean> seen) {
+    if (from == wanted) { return true; }
+    if (from < 0 || has(ref seen, from)) { return false; }
+    put(mut ref seen, from, true);
+    for (ref Import i : p.imports) {
+        if (fileOf(i.at) == from && reaches(ref p, findPath(ref p.paths, ref i.path), wanted, mut ref seen)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Returns whether every import has a file.
+boolean checkImports(ref Tree p, mut ref Errors errors) {
+    mut boolean complete = true;
+    for (ref Import i : p.imports) {
+        int file = findPath(ref p.paths, ref i.path);
+        if (file < 0) {
+            complete = false;
+            report(mut ref errors, i.at, "unknown-module", "There is no file for this import.",
+                   "Paths start at the folder of the program: `import shop/prices;` is the file shop/prices.mt.",
+                   ref i.path);
+        } else {
+            mut Map<int, boolean> seen = Map {};
+            if (reaches(ref p, file, fileOf(i.at), mut ref seen)) {
+                report(mut ref errors, i.at, "import-cycle", "This file and the imported one need each other.",
+                       "Move what both need to a third file.", ref i.path);
+            }
+        }
+    }
+    return complete;
+}
+
 Result<void> main() {
     Job job = readJob()?;
-    long bad = badPlace(ref job.source);
+    mut long bad = badPlace(0, ref job.source);
+    for (int i = 0; i < job.modules.length && bad == 0; i++) { bad = badPlace(i + 1, ref job.modules[i].source); }
     if (bad > 0) {
+        if (job.action == "imports") { return Ok(); }
         mut Errors errors = Errors { list: [], budget: 5_000_000 };
         report(mut ref errors, bad, "bad-encoding", "The file is not valid UTF-8 text.", "", "");
         return finish(mut ref errors, ref job);
     }
     boolean native = job.action == "mac" || job.action == "linux";
     mut Parser p = Parser {
-        tokens: [], i: 0, words: languageWords(), tree: Tree { decls: [], exprs: [], types: [], calls: [] },
+        tokens: [], i: 0, imports: Map {}, words: languageWords(),
+        tree: Tree { paths: [""], imports: [], decls: [], exprs: [], types: [], calls: [] },
         errors: Errors { list: [], budget: 5_000_000 }, nest: 0, loops: 0, in_switch: false, no_struct: false,
         counters: []
     };
-    if (native) { parseSource(mut ref p, ref job.runtime, true)?; }
+    if (native) { parseSource(mut ref p, 0, ref job.runtime, true)?; }
     int trusted = p.tree.exprs.length;
-    parseSource(mut ref p, ref job.source, false)?;
+    int trusted_decls = p.tree.decls.length;
+    parseSource(mut ref p, 0, ref job.source, false)?;
+    for (int i = 0; i < job.modules.length; i++) {
+        add(mut ref p.tree.paths, copy(ref job.modules[i].path));
+        parseSource(mut ref p, i + 1, ref job.modules[i].source, false)?;
+    }
+    if (job.action == "imports") {
+        printMissing(ref p.tree, ref job);
+        return Ok();
+    }
     if (job.action == "syntax") { return finish(mut ref p.errors, ref job); }
     boolean parsed = p.errors.list.length == 0;
+    boolean complete = checkImports(ref p.tree, mut ref p.errors);
     mut Checker c = makeChecker(ref p.tree);
     c.trusted = trusted;
+    c.trusted_decls = trusted_decls;
     checkCalls(ref p.tree, mut ref c, mut ref p.errors);
     c.errors = copy(ref p.errors);
     // After a syntax error, too much may be missing to say anything useful about types.
-    if (parsed) { check(ref p.tree, mut ref c, native); }
+    if (parsed && complete) { check(ref p.tree, mut ref c, native); }
     if (c.errors.list.length > 0 || !native) { return finish(mut ref c.errors, ref job); }
     writeBytes(generateNative(ref p.tree, c, job.action == "linux"));
     return Ok();

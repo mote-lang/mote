@@ -76,8 +76,8 @@ have to be believed: from that commit on, each one can be rebuilt with the one b
   the borrowed value but not change or move it, so an address taken early stays valid.
 - **Freeing deeply nested data must not exhaust the stack.** A long chain of enum values is enough to
   do it if each one frees the next by recursion.
-- **The compiler should need no permissions of its own.** It can read source from standard
-  input and write to standard output. Multi-file programs will need another answer.
+- **The compiler needs no permissions of its own.** It reads source from standard input and writes to standard
+  output. For a program of several files, it prints the paths that it still needs, and `bin/mote` sends those files.
 
 ### Machine code
 

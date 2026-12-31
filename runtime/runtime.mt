@@ -15,7 +15,7 @@
 //   0 end of the stack    1 JSON messages       2 memory used         3 memory limit
 //   4 output length       5 output buffer       6 queue               7 queue length
 //   8 queue capacity      9 freeing now        10 next free byte     11 end of the free bytes
-//  12 check memory       13 end of the input
+//  12 check memory       13 end of the input    14 names of the files
 //  16 to 95 lists of free blocks                128 to 143 the 128 ASCII characters
 
 // ---- Memory ----
@@ -252,7 +252,20 @@ String $quoted(ref String text) {
 }
 
 // `quoted` is the address of a text from the program, or 0. It is kept apart from the runtime's message.
-void $stopWith(int line, ref String code, ref String message, long quoted) {
+// The compiler calls this first if the program has more than one file. The names are separated by new lines.
+void $setFiles(ref String names) { $store8($global(14), $address(ref names)); }
+
+// The name of the file in which something happened, or an empty text for the program itself.
+String $fileName(int number) {
+    if (number == 0 || $load8($global(14)) == 0) { return ""; }
+    long names = $load8($global(14));
+    String all = $text($load8(names), $load4(names + 8));
+    return $split(ref all, "\n", 0)[number] + ".mt";
+}
+
+// `place` is a line, plus 2,000,000 times the number of the file.
+void $stopWith(int place, ref String code, ref String message, long quoted) {
+    int line = place % 2_000_000;
     $flush();
     $store8($global(3), 9223372036854775807);           // the message needs a little memory
     mut String said = "";
@@ -260,14 +273,18 @@ void $stopWith(int line, ref String code, ref String message, long quoted) {
         String text = $text($load8(quoted), $load4(quoted + 8));
         said = $quoted(ref text);
     }
+    String file = $fileName(place / 2_000_000);
     mut String out = "stopped";
     if ($load8($global(1)) != 0) {
-        out = "{\"stopped\": true, \"line\": " + $fromLong(line) + ", \"code\": \"" + code + "\", \"message\": \""
+        out = "{\"stopped\": true, \"line\": " + $fromLong(line);
+        if (file != "") { out += ", \"file\": \"" + file + "\""; }
+        out += ", \"code\": \"" + code + "\", \"message\": \""
             + message + "\"";
         if (quoted != 0) { out += ", \"quoted\": " + said; }
         out += "}\n";
     } else {
         if (line > 0) { out += " at line " + $fromLong(line); }
+        if (file != "") { out += " of " + file; }
         out += " [" + code + "]: " + message + "\n";
         if (quoted != 0) { out += "  program says: " + said + "\n"; }
     }

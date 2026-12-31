@@ -6,6 +6,7 @@ tests/run/*.mt       must run. `//> text` marks each line that is printed.
 tests/stop/*.mt      must stop. `//! code` marks the line where that happens.
 tests/bad/*.mt       must be rejected. `//! code` marks each expected error, and there must be no others.
 tests/syntax/*.mt    the same, for mistakes in the syntax. Several in one file also test that parsing goes on.
+tests/modules/*/     programs of several files, from main.mt. The marks are the same, in every file.
 `//~ name` marks the similar name that an error suggests.
 
 docs/*.md            every complete example must be accepted, so that the documents stay true.
@@ -29,14 +30,17 @@ TARGET = "mac" if sys.platform == "darwin" else "linux"
 RUNTIME = (ROOT / "runtime/runtime.mt").read_bytes()
 
 
-def compile_mote(source, action=TARGET):
-    """Returns the exit code, and either an executable file or a list of errors."""
+def compile_mote(source, action=TARGET, modules=()):
+    """`modules` has the path and the text of each file that the program can import, or None if there is no file.
+    Returns the exit code, and either an executable file or a list of errors."""
     if isinstance(source, str):
         source = source.encode()
     if action == TARGET:  # the first line of the input says what to do: see compiler/mote.mt
-        source = f"json {TARGET} {len(RUNTIME)} input\n".encode() + RUNTIME + source
+        lines, before = f"json {TARGET} {len(RUNTIME)} input\n", RUNTIME
     else:
-        source = f"json {action} input\n".encode() + source
+        lines, before = f"json {action} input\n", b""
+    given = "".join(f"module {'-' if text is None else len(text)} {path}\n" for path, text in modules)
+    source = (given + lines).encode() + before + b"".join(text or b"" for _, text in modules) + source
     r = subprocess.run([ROOT / "build/mote-compiler"], input=source, capture_output=True, timeout=60,
                        env={**os.environ, **LIMITS})
     if r.returncode not in (0, 1) or (r.stderr and r.returncode == 0):
@@ -66,16 +70,26 @@ def marks(source):
                   for c in re.findall(r"//! ([a-z-]+)", line))
 
 
+def modules_of(path):
+    """The files that a program in tests/modules can import."""
+    if path.name != "main.mt":
+        return []
+    return [(str(p.relative_to(path.parent))[:-3], p.read_bytes()) for p in sorted(path.parent.rglob("*.mt")) if p != path]
+
+
 def run_program(path):
     """Compiles and runs one program. Returns what is wrong with it, or an empty text."""
     source = path.read_text()
-    code, out = compile_mote(source)
+    modules = modules_of(path)
+    code, out = compile_mote(source, modules=modules)
     if code:
         return str(lines_and_codes(out) if isinstance(out, list) else out)
     with tempfile.TemporaryDirectory() as folder:
         r = run_program_file(f"{folder}/a", out, {**os.environ, **LIMITS, "MOTE_JSON": "1"}, 60)
     wanted = "".join(line + "\n" for line in re.findall(r"//> (.*)", source))
-    expected = marks(source)
+    expected = [("", *mark) for mark in marks(source)]
+    for name, text in modules:
+        expected += [(name + ".mt", *mark) for mark in marks(text.decode())]
     if r.stdout.decode() != wanted:
         return f"printed {r.stdout.decode()!r}\n     wanted  {wanted!r}\n     {r.stderr.decode()[:500]}"
     if not expected:
@@ -84,13 +98,14 @@ def run_program(path):
         stopped = json.loads(r.stderr)
     except ValueError:
         return f"exit {r.returncode}: {r.stderr[:500]}"
-    if expected[0][1] == "failed":
+    if expected[0][2] == "failed":
         return "" if r.returncode == 1 and stopped["failed"] else str(stopped)
-    found = (stopped.get("line"), stopped.get("code"))
+    found = (stopped.get("file", ""), stopped.get("line"), stopped.get("code"))
     return "" if r.returncode == 2 and [found] == expected else f"stopped with {found}, wanted {expected}"
 
 
 programs = sorted((ROOT / "tests/run").glob("*.mt")) + sorted((ROOT / "tests/stop").glob("*.mt"))
+programs += [ROOT / "tests/modules" / name / "main.mt" for name in ("shop", "stop")]
 with concurrent.futures.ThreadPoolExecutor() as pool:
     for path, problem in zip(programs, pool.map(run_program, programs)):
         check(f"{path.parent.name}/{path.name}", not problem, problem)
@@ -107,6 +122,16 @@ for path in sorted((ROOT / "tests/bad").glob("*.mt")) + sorted((ROOT / "tests/sy
         found = [(e["line"], e["similar"]) for e in errors if "similar" in e]
         check(path.name + " similar names", found == expected, f"found {found}")
 
+for name in "bad", "imports":
+    path = ROOT / "tests/modules" / name / "main.mt"
+    modules = modules_of(path)
+    code, errors = compile_mote(path.read_text(), modules=modules)
+    expected = [(file, *mark) for file, text in [("input", path.read_bytes())] + [(m + ".mt", t) for m, t in modules]
+                for mark in marks(text.decode())]
+    found = [(e["file"], e["line"], e["code"]) if isinstance(e, dict) else e for e in errors]
+    check(f"modules/{name}", code == 1 and set(found) == set(expected),
+          f"missing {[e for e in expected if e not in found]}, extra {[e for e in found if e not in expected]}")
+
 blocks = skipped = 0
 for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:
     text = path.read_text()
@@ -119,8 +144,9 @@ for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:
         if "&mut" in source:  # shows the other way to write borrows that was considered
             source = re.sub(r"(?<!&)&(?=\w)", "ref ", source.replace("&mut ", "mut ref "))
         # Examples that use names from the text around them can only be checked for their syntax.
-        whole = re.match(r"(struct|enum|[\w<>, ]+ \w+\()", source) and "void main()" in source
-        if not re.match(r"(struct|enum|[\w<>, ]+ \w+\()", source):
+        declares = re.match(r"(import|public|struct|enum|[\w<>, ]+ \w+\()", source)
+        whole = declares and "void main()" in source and "import " not in source
+        if not declares:
             source = "void example() {\n" + source + "}\n"
         blocks += 1
         code, errors = compile_mote(source, "check" if whole else "syntax")
