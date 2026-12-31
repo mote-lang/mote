@@ -101,7 +101,7 @@ have to be believed: from that commit on, each one can be rebuilt with the one b
 - **Freeze a version before using its new feature.** `make` fails if `compiler/mote.mt` uses something that the
   compiler in `bootstrap/` does not understand. Then run `make freeze` on the version before it.
 - **Commit `bootstrap/` together with the source that it was made from.** Then anyone can check it: the
-  compiler before it, given that source, must make the same bytes.
+  compiler before it builds that source, the result builds it again, and that must give the same bytes.
 
 ## 6. Where the waiting time goes
 
