@@ -26,6 +26,7 @@ long total(ref List<Item> items) {      // borrows the list, to read it
 | Why the language is the way it is | [Design](docs/DESIGN.md) |
 | What happens next, and what is undecided | [Roadmap](docs/ROADMAP.md) |
 | How the idea will be tested with AIs | [Step 0](docs/STEP0.md) |
+| How to download or build the compiler | [Building](docs/BUILDING.md) |
 | How the compiler should work, and what exists | [Compiler](docs/COMPILER.md) |
 
 ## Install
@@ -43,9 +44,12 @@ downloaded, because these are not signed by Apple. `curl` or `gh release downloa
 
 ## Build it from source
 
-This needs `make`, and Python for the tests.
+This needs `git` and `make`, and Python for the tests. No C compiler is used.
+[Getting and building the compiler](docs/BUILDING.md) explains more: updating, older versions, and changing it.
 
 ```sh
+git clone https://github.com/mote-lang/mote.git
+cd mote
 make                              # builds the compiler with an older copy of itself
 bin/mote run tests/run/items.mt   # compiles and runs a program, with limits on time and memory
 bin/mote check --json file.mt     # only looks for mistakes

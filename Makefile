@@ -1,6 +1,8 @@
 # The compiler is written in Mote and makes executable files itself. So a stored copy of it, in bootstrap/,
 # builds the new one, which then compiles itself twice.
 TARGET = $(if $(filter Darwin,$(shell uname -s)),mac,linux)
+# Another compiler can take the place of the stored one: make -B OLDER=path/to/mote-compiler
+OLDER = bootstrap/$(TARGET)
 RUNTIME = runtime/runtime.mt
 LIMITS = MOTE_SECONDS=60 MOTE_MEGABYTES=2000
 
@@ -8,9 +10,9 @@ LIMITS = MOTE_SECONDS=60 MOTE_MEGABYTES=2000
 compile = (echo "text $(2) $$(wc -c < $(RUNTIME) | tr -d ' ') compiler/mote.mt" && \
 	cat $(RUNTIME) compiler/mote.mt) | $(LIMITS) $(1) > $(3) || { cat $(3) >&2; exit 1; }; chmod +x $(3)
 
-build/mote-compiler: compiler/mote.mt $(RUNTIME) bootstrap/$(TARGET)
+build/mote-compiler: compiler/mote.mt $(RUNTIME) $(OLDER)
 	@mkdir -p build
-	@$(call compile,bootstrap/$(TARGET),$(TARGET),build/first)
+	@$(call compile,$(OLDER),$(TARGET),build/first)
 	@$(call compile,build/first,$(TARGET),build/second)
 	@$(call compile,build/second,$(TARGET),build/third)
 	@cmp build/second build/third || { echo 'the compiler does not reproduce itself' >&2; exit 1; }
