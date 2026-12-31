@@ -16,6 +16,7 @@ import sys
 import tempfile
 
 from damage import damage
+from program import run_program_file
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
@@ -34,9 +35,7 @@ def compiled(compiler, data):
 
 
 def run(folder, name, program):
-    pathlib.Path(folder, name).write_bytes(program)
-    os.chmod(f"{folder}/{name}", 0o755)
-    return subprocess.run([f"{folder}/{name}"], input=b"", capture_output=True, timeout=30, env=ENV)
+    return run_program_file(f"{folder}/{name}", program, ENV, 30)
 
 
 def attempt(number):

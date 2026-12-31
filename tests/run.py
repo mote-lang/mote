@@ -19,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 
+from program import run_program_file
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LIMITS = {"MOTE_SECONDS": "60", "MOTE_MEGABYTES": "2000", "MOTE_CHECK_MEMORY": "1"}
 failures = 0
@@ -71,10 +73,7 @@ def run_program(path):
     if code:
         return str(lines_and_codes(out) if isinstance(out, list) else out)
     with tempfile.TemporaryDirectory() as folder:
-        pathlib.Path(folder, "a").write_bytes(out)
-        os.chmod(f"{folder}/a", 0o755)
-        r = subprocess.run([f"{folder}/a"], input=b"", capture_output=True, timeout=60,
-                           env={**os.environ, **LIMITS, "MOTE_JSON": "1"})
+        r = run_program_file(f"{folder}/a", out, {**os.environ, **LIMITS, "MOTE_JSON": "1"}, 60)
     wanted = "".join(line + "\n" for line in re.findall(r"//> (.*)", source))
     expected = marks(source)
     if r.stdout.decode() != wanted:
