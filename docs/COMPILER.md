@@ -18,7 +18,11 @@ linker or system library. It makes files for macOS and Linux, on 64-bit Intel pr
 
 | Path | Holds |
 |---|---|
-| `compiler/mote.mt` | the compiler. It reads standard input and writes an executable file or errors, as its first lines explain |
+| `compiler/mote.mt` | where the compiler starts. It reads standard input and writes an executable file or errors, as its first lines explain |
+| `compiler/lexer.mt`, `parser.mt` | from text to tokens, and from tokens to the tree in `syntax.mt` |
+| `compiler/messages.mt`, `typing.mt` | errors and positions, and the table of types |
+| `compiler/check/` | names, ownership, borrowing and contracts |
+| `compiler/native/` | machine code and executable files |
 | `runtime/runtime.mt` | the runtime in Mote: memory, text, lists, maps, numbers, input, output and limits. The compiler reads it before every program |
 | `bootstrap/mac`, `bootstrap/linux` | the compiler, compiled. It builds the next one |
 | `bin/mote` | the command that connects the compiler and the program |
@@ -76,8 +80,8 @@ have to be believed: from that commit on, each one can be rebuilt with the one b
   the borrowed value but not change or move it, so an address taken early stays valid.
 - **Freeing deeply nested data must not exhaust the stack.** A long chain of enum values is enough to
   do it if each one frees the next by recursion.
-- **The compiler should need no permissions of its own.** It can read source from standard
-  input and write to standard output. Multi-file programs will need another answer.
+- **The compiler needs no permissions of its own.** It reads source from standard input and writes to standard
+  output. For a program of several files, it prints the paths that it still needs, and `bin/mote` sends those files.
 
 ### Machine code
 
@@ -100,7 +104,7 @@ have to be believed: from that commit on, each one can be rebuilt with the one b
 - **A generation must reproduce itself.** The new compiler builds itself twice, and the two outputs
   must be identical. This does not catch a bug that reproduces faithfully, so the tests must pass
   too.
-- **Freeze a version before using its new feature.** `make` fails if `compiler/mote.mt` uses something that the
+- **Freeze a version before using its new feature.** `make` fails if the compiler's source uses something that the
   compiler in `bootstrap/` does not understand. Then run `make freeze` on the version before it.
 - **Commit `bootstrap/` together with the source that it was made from.** Then anyone can check it: the
   compiler before it builds that source, the result builds it again, and that must give the same bytes.

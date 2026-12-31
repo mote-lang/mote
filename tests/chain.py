@@ -20,7 +20,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGET = "mac" if sys.platform == "darwin" else "linux"
-SOURCES = ["compiler/mote.mt", "runtime/runtime.mt"]
+MAIN, RUNTIME = "compiler/mote.mt", "runtime/runtime.mt"
 STORED = ["bootstrap/mac", "bootstrap/linux"]
 folder = tempfile.TemporaryDirectory()
 count = 0
@@ -38,6 +38,12 @@ def read(version, path):
     return git("show", f"{version}:{path}")
 
 
+def modules(version):
+    """The other files of the compiler, in the same order as in the Makefile. The first versions have none."""
+    names = git("ls-tree", "-r", "--name-only", version, "compiler/") if version else git("ls-files", "compiler/")
+    return sorted(name for name in names.decode().split() if name.endswith(".mt") and name != MAIN)
+
+
 def compiled(compiler, version, target=TARGET):
     """Builds the compiler of a version with the given one. Returns the new one, or None and the reason."""
     global count
@@ -45,8 +51,10 @@ def compiled(compiler, version, target=TARGET):
     program = pathlib.Path(folder.name, f"compiler{count}")
     program.write_bytes(compiler)
     program.chmod(0o755)
-    source, runtime = [read(version, path) for path in SOURCES]
-    r = subprocess.run([program], input=f"text {target} {len(runtime)} {SOURCES[0]}\n".encode() + runtime + source,
+    source, runtime = read(version, MAIN), read(version, RUNTIME)
+    parts = [(name[len("compiler/"):-len(".mt")], read(version, name)) for name in modules(version)]
+    lines = "".join(f"module {len(text)} {path}\n" for path, text in parts) + f"text {target} {len(runtime)} {MAIN}\n"
+    r = subprocess.run([program], input=lines.encode() + runtime + b"".join(text for _, text in parts) + source,
                        capture_output=True, env={**os.environ, "MOTE_SECONDS": "60", "MOTE_MEGABYTES": "2000",
                                                  "MOTE_JSON": "0", "MOTE_CHECK_MEMORY": "0"})
     if r.returncode:
@@ -87,7 +95,7 @@ def stored_files(version):
 
 def check_commit():
     changed = git("diff", "--cached", "--name-only").decode().split()
-    if not set(changed) & set(SOURCES + STORED):
+    if not any(name.startswith("compiler/") or name in [RUNTIME, *STORED] for name in changed):
         return
     # The compiler of the last commit counts, and not the one that is being committed.
     new, problem = rebuild(read("HEAD", f"bootstrap/{TARGET}"), "")

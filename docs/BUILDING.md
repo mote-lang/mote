@@ -44,9 +44,9 @@ The compiler is written in Mote, so an older Mote compiler has to build it. The 
 system, in `bootstrap/`:
 
 ```
-bootstrap/mac  builds  compiler/mote.mt  ->  first
-first          builds  compiler/mote.mt  ->  second
-second         builds  compiler/mote.mt  ->  third
+bootstrap/mac  builds  compiler/  ->  first
+first          builds  compiler/  ->  second
+second         builds  compiler/  ->  third
 ```
 
 `second` and `third` must be the same, byte for byte. Then `second` becomes `build/mote-compiler`.
@@ -77,7 +77,7 @@ make -B OLDER=../mote-0.4.0-mac-x86_64/lib/mote-compiler
 This also needs Python 3, for the tests. Run `make hooks` once: git then checks each commit, as section 5 of
 `COMPILER.md` explains.
 
-1. Change `compiler/mote.mt`, or `runtime/runtime.mt` for what programs use while they run.
+1. Change the files in `compiler/`, or `runtime/runtime.mt` for what programs use while they run.
 2. `make` builds the compiler with your change, and `make test` tests it.
 3. `make fuzz` tries thousands of damaged programs. `make linux` tests on Linux, and needs Docker.
 4. Commit, and open a pull request. GitHub builds and tests it on Linux and on two versions of macOS, and checks
@@ -112,6 +112,6 @@ takes about a minute.
 |---|---|
 | `the compiler has not been built: run make` | Run `make` in the folder of the repository first |
 | `cannot execute binary file`, `Exec format error` or `Bad CPU type` | The processor is not 64-bit Intel, or the package is for another system |
-| Errors in `compiler/mote.mt` during `make` | The source uses something that the older compiler does not understand. Use the file in `bootstrap/` of the same commit |
+| Errors in files of `compiler/` during `make` | The source uses something that the older compiler does not understand. Use the file in `bootstrap/` of the same commit |
 | `the compiler does not reproduce itself` | A mistake in a change to the compiler: it compiles itself wrongly |
 | `tags are missing` | Run `git fetch --tags` |

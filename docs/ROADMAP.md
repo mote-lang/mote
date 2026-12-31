@@ -22,7 +22,7 @@ The compiler makes executable files itself, for macOS and Linux on 64-bit Intel.
 | 2 | A sandbox worth trusting | only the limits on time and memory |
 | 3 | Contracts, then the decision whether to continue | contracts work, the test with AIs is open |
 | 4 | Self-hosting | done |
-| 5 | Modules and permissions, then files and networking | not started |
+| 5 | Modules and permissions, then files and networking | modules work, with `import` and `public` |
 | 6 | Tasks | not started |
 
 ## 2. Steps
@@ -88,6 +88,17 @@ was to be kept as the starting point from which every later version can be rebui
 deleted. `COMPILER.md` section 3 says where to find it.
 
 ### Step 5: Modules and permissions, then the first powers
+**Modules work.** What makes code reusable comes in this order, and each part can be judged before the next:
+
+1. **Done:** the compiler is divided into 14 modules. It is the largest Mote program, so it was the real test of the
+   design. The rule against circles cost nothing: only two small functions had to move. Of 440 declarations, 184
+   became public. The price of always writing the module's name is long lines, above all in lists of parameters.
+2. A small standard library, `std/...`, in ordinary Mote without raw memory. First the missing text functions.
+3. `mote outline file.mt`: only the public declarations and contracts, so that an agent need not read a whole library.
+4. Functions and types that take a type. Without them a library cannot offer `Set<T>`, or sort any list by a rule. The
+   second also needs a way to pass a function.
+5. Libraries of others, together with permissions.
+
 Permissions belong to modules, so programs of several files come first. Design permissions before
 adding files or networking, so that neither ever exists without them.
 
@@ -113,11 +124,13 @@ Decide how many may run at once, and whether they share a pool of threads.
 - **Sorting structs** needs a way to say which comes first, and functions cannot be passed as values.
 - **Named constants.** There are none, because there are no globals. The compiler writes the numbers of
   its types as plain `7`, which is hard to read. A constant could be allowed without allowing globals.
-- **Syntax for later features.** Modules, permissions, tasks and bitwise operators have none yet.
+- **Syntax for later features.** Permissions, tasks and bitwise operators have none yet.
 - Can programs define their own types and functions that take a type, such as `Tree<T>`? Not at
   first.
 - Do functions as values (closures) belong in the language? They are natural in JavaScript, but they
   can hold on to borrowed data. Not at first.
+- **Checking one file of a library alone.** Paths start at the folder of the program, so `mote check shop/prices.mt`
+  does not find what that file imports. For now, check the program that uses it.
 - What exactly does a permission cover, and where is it written?
 
 ### Purpose and trust

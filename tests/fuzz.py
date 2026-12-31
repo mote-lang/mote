@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 
-from damage import damage
+from damage import damage, damage_project
 from program import run_program_file
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -28,8 +28,10 @@ RUNTIME = (ROOT / "runtime/runtime.mt").read_bytes()
 TARGET = "mac" if sys.platform == "darwin" else "linux"
 
 
-def compiled(compiler, data):
-    source = f"json {TARGET} {len(RUNTIME)} input\n".encode() + RUNTIME + data
+def compiled(compiler, data, modules):
+    lines = "".join(f"module {len(text)} {path}\n" for path, text in modules)
+    source = (lines + f"json {TARGET} {len(RUNTIME)} input\n").encode() + RUNTIME + \
+        b"".join(text for _, text in modules) + data
     return subprocess.run([ROOT / compiler], input=source, capture_output=True, timeout=30,
                           env={**ENV, "MOTE_JSON": "0"})
 
@@ -39,26 +41,34 @@ def run(folder, name, program):
 
 
 def attempt(number):
-    data = damage(random.Random(seed * 1_000_003 + number))
-    r = compiled("build/mote-compiler", data)
+    kind, data, modules, problem = check(number)
+    for path, text in modules:  # so that the file that is saved has everything
+        data += f"\n// ---- the module {path} ----\n".encode() + text
+    return kind, data, problem
+
+
+def check(number):
+    rng = random.Random(seed * 1_000_003 + number)
+    data, modules = damage_project(rng) if number % 4 == 0 else (damage(rng), [])
+    r = compiled("build/mote-compiler", data, modules)
     if r.returncode == 1:
         json.loads(r.stdout)
-        return "rejected", data, ""
+        return "rejected", data, modules, ""
     if r.returncode != 0:
-        return "bad", data, "the compiler: " + r.stderr.decode(errors="replace")[:3000]
-    older = compiled(f"bootstrap/{TARGET}", data)
+        return "bad", data, modules, "the compiler: " + r.stderr.decode(errors="replace")[:3000]
+    older = compiled(f"bootstrap/{TARGET}", data, modules)
     with tempfile.TemporaryDirectory() as folder:
         new = run(folder, "new", r.stdout)
         if new.returncode not in (0, 1, 2) or (new.returncode and not new.stderr.startswith(b"{")):
-            return "bad", data, f"running, exit {new.returncode}: " + new.stderr.decode(errors="replace")[:3000]
+            return "bad", data, modules, f"running, exit {new.returncode}: " + new.stderr.decode(errors="replace")[:3000]
         if older.returncode == 0 and older.stdout != r.stdout:
             old = run(folder, "old", older.stdout)
             # How much work fits in the time and memory limits may differ.
             limited = b"out-of-" in old.stderr + new.stderr
             if not limited and (old.returncode, old.stdout, old.stderr) != (new.returncode, new.stdout, new.stderr):
-                return "bad", data, "the older compiler's program differs:\n" + \
+                return "bad", data, modules, "the older compiler's program differs:\n" + \
                     f"{old.stdout[-300:]} {old.stderr[:500]}\n{new.stdout[-300:]} {new.stderr[:500]}"
-    return "accepted", data, ""
+    return "accepted", data, modules, ""
 
 
 counts = {"rejected": 0, "accepted": 0}

@@ -1,0 +1,96 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Mote is a programming language for code written by AI agents: Java-like syntax, Rust-like ownership, no garbage
+collector. The compiler is written in Mote, compiles itself, and writes x86-64 executables for macOS and Linux directly,
+with no C compiler, assembler, linker or system library. ARM is not supported.
+
+## Commands
+
+```sh
+make            # bootstrap/<system> builds the compiler, which then rebuilds itself and must give the same bytes
+make test       # run.py (compiler), command.py (bin/mote), reals.py (reading and printing doubles)
+make fuzz       # damaged programs, compared with what the compiler in bootstrap/ makes
+make linux      # build, test and fuzz on Linux in Docker
+make chain      # rebuild every stored compiler from the git history
+make freeze     # test, then store the current compiler in bootstrap/ for both systems
+make hooks      # once in each clone: turns on the git hooks
+
+python3 tests/fuzz.py 2000 88     # rounds, and the seed that a failed run printed; saves to build/fuzz-failure.mt
+bin/mote run|check|build [--json] file.mt [-o program]
+```
+
+`run.py` has no filter. To try one test file, run `make` and then `bin/mote run tests/run/lists.mt`, or `bin/mote check`
+for a file in `tests/bad` or `tests/syntax`, and compare with the marks in it:
+
+| Folder | Must | Marks |
+|---|---|---|
+| `tests/run` | run | `//> text` for each printed line |
+| `tests/stop` | stop while running | `//! code` on the line where it stops |
+| `tests/modules/*/` | programs of several files; `bad` and `imports` are rejected | the same, in every file |
+| `tests/bad`, `tests/syntax` | be rejected | `//! code` for each expected error, and no others; `//~ name` for a suggested name |
+
+`run.py` also compiles the complete `java` examples in `docs/*.md` and `README.md`, so a change to the language can fail
+there. A block with `...` in it counts as a sketch and is skipped.
+
+## The bootstrap rule
+
+The source in `compiler/` may only use what the compiler in `bootstrap/` understands. So a language feature, a new built-in or a
+new raw `$` operation takes **two commits**:
+
+1. Teach the compiler the feature without using it in `compiler/` or `runtime/runtime.mt`. Run `make freeze`, and
+   commit the source and `bootstrap/` together.
+2. Use it.
+
+Runtime functions that the compiler asks for by name follow the same rule: the older compiler reads the new runtime.
+
+The pre-commit hook refuses commits that break this. The post-commit hook tags each stored compiler `bootstrap-N`: never
+delete these tags, and push them. `make` failing with errors inside `compiler/` usually means that this rule was
+broken. The C compiler that everything started from is in `bootstrap-1` (`7ce64eb`), and
+`python3 tests/chain.py --from-c` rebuilds everything from it.
+
+## Architecture
+
+`bin/mote` (shell) does everything with files, because Mote programs can only read standard input and write standard
+output. It sends the compiler one job line, then the runtime's source, then the program. The compiler writes an executable
+or a list of errors. For imports, it first asks the compiler which files are missing, until none are. The protocol is at
+the top of `compiler/mote.mt`.
+
+**`compiler/`** is a Mote program of several modules. `mote.mt` reads the job and calls the others. Every other `.mt` file in
+the folder is given to the compiler, in the order of the paths: the Makefile and `tests/chain.py` must agree on that.
+
+- **`lexer`, `parser`:** make one tree from the runtime, the program and the modules, in that order. A position (`at`)
+  holds the file, line and column. The runtime and the program are both file 0. The tree is in `syntax`, errors and positions in `messages`, types in `typing`.
+- **`check/`:** `checker` holds what is known, `expressions` and `program` do the checking. Finds declared names only through `lookUp`, which knows the file and its imports. Then types, ownership, borrowing and contracts. Fills `expr_type` and `expr_to`, which the generator reads.
+- **`native/emit`, `evaluate`, `units`:** turn each function into a list of `Ins` operations on `Cell`s, which are places in the frame.
+  `owned` tracks the values that must be freed. Functions are "units", and only those that are reached are made, including
+  the ones that drop or copy a type.
+- **`native/x86`, `executable`:** encode the instructions, choose registers, and write the Mach-O or ELF file.
+
+The checker and the generator must visit expressions in the same order, or ownership is wrong at run time.
+
+**`runtime/runtime.mt`** has memory, text, lists, maps, numbers, input, output and limits. It is the only place that can
+use raw memory: the lexer accepts names that start with `$` only there, and that is the whole safety barrier. The memory
+layouts at its top must match `sizeOf`, `caseSpot` and `nativePlace` in the compiler.
+
+Most built-in functions need no code of their own in the generator. `nativeBuiltin` calls the runtime function of the same
+name with a `$` (`split` calls `$split`), and passes the line number if that has one more parameter. A new one of this kind
+needs an entry in `builtinMarks`, its types in `checkBuiltin` or `checkTextCall`, the function in the runtime, and a row in `docs/SYNTAX.md`.
+
+## Writing Mote
+
+- A variable cannot have the name of a module that its file imports, so new modules need names that are not used as variables.
+- `docs/SYNTAX.md` is the reference. Section 2 shows the language on one page. There are no constants, globals, hex numbers,
+  bit operators, methods or `null`.
+- In the compiler, `error [still-lent]` mostly comes from a call with `mut ref n` inside the arguments of another call with
+  `mut ref n`. Give the inner value a name first.
+- Errors have a fixed code. Text from the source may only go in the fields for quoted text, never in `message` or `fix`, so
+  that hostile code cannot speak as the compiler.
+- Wrong machine code just runs, and no second compiler checks it. After a change to the generator or the runtime, also run
+  `make fuzz` and `make linux`.
+
+## Documents
+
+`docs/DESIGN.md` holds the decisions, `docs/ROADMAP.md` what is next and undecided, `docs/COMPILER.md` compiler notes and
+the steps of a release, and `docs/BUILDING.md` how to build. Documents and comments use plain, simple English.

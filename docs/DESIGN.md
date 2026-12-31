@@ -1,7 +1,7 @@
 # Mote: design and direction
 
 Written 2026-12-30, updated 2026-12-31. The language of `SYNTAX.md` works, and its compiler is written
-in Mote. Modules, permissions, tasks and the sandbox do not exist yet. This document records what has been
+in Mote. Permissions, tasks and the sandbox do not exist yet. This document records what has been
 decided about the language, what is proposed, and why.
 
 Mote is a language for code written by AI agents: strict enough to catch many mistakes
@@ -205,6 +205,22 @@ a starting value, so without help an agent would write `mut int price = 0;` and 
 - `ensures case Some(i) -> ...` applies only when that case is returned. Functions that may find nothing
   or fail are among the ones most worth checking.
 - Properties of whole lists, such as "is sorted", are written as ordinary functions.
+
+### Modules
+Decided on 2026-12-31. `SYNTAX.md` section 18 has the rules.
+
+| Decision | Why |
+|---|---|
+| A file is a module, and nothing else declares one | One way to divide a program |
+| Private unless `public` | A library can change its insides, and an agent has less to read |
+| Always `prices.total(...)`, never plain `total(...)` | The call says where the function comes from, and names never clash. JavaScript's `import { total } from` is shorter, but hides it |
+| No imports in a circle | Each file can be understood after the ones it imports |
+| Everything is compiled together, from source | Every check covers libraries too, and there is no linker. A compiled library would escape the checks |
+| The compiler says which files it needs, and `bin/mote` reads them | The compiler still needs no permission to open files |
+
+**Libraries of others**, when they come, are copied into the project as source, with checksums. There are no install
+scripts. As long as Mote has no files or networking, a library can only compute: it can be wrong or slow, but it cannot
+reach anything.
 
 ### Permissions
 

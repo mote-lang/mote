@@ -4,13 +4,17 @@ TARGET = $(if $(filter Darwin,$(shell uname -s)),mac,linux)
 # Another compiler can take the place of the stored one: make -B OLDER=path/to/mote-compiler
 OLDER = bootstrap/$(TARGET)
 RUNTIME = runtime/runtime.mt
+# The modules of the compiler: every other file in compiler/. Their order changes the result, so it is fixed.
+MODULES = $(shell find compiler -name '*.mt' ! -path compiler/mote.mt | LC_ALL=C sort)
 LIMITS = MOTE_SECONDS=60 MOTE_MEGABYTES=2000
 
 # $(call compile,compiler,system,result) compiles the compiler. The result holds the errors if there are any.
-compile = (echo "text $(2) $$(wc -c < $(RUNTIME) | tr -d ' ') compiler/mote.mt" && \
-	cat $(RUNTIME) compiler/mote.mt) | $(LIMITS) $(1) > $(3) || { cat $(3) >&2; exit 1; }; chmod +x $(3)
+compile = (for m in $(MODULES:compiler/%.mt=%); do \
+		echo "module $$(wc -c < compiler/$$m.mt | tr -d ' ') $$m"; done && \
+	echo "text $(2) $$(wc -c < $(RUNTIME) | tr -d ' ') compiler/mote.mt" && \
+	cat $(RUNTIME) $(MODULES) compiler/mote.mt) | $(LIMITS) $(1) > $(3) || { cat $(3) >&2; exit 1; }; chmod +x $(3)
 
-build/mote-compiler: compiler/mote.mt $(RUNTIME) $(OLDER)
+build/mote-compiler: compiler/mote.mt $(MODULES) $(RUNTIME) $(OLDER)
 	@mkdir -p build
 	@$(call compile,$(OLDER),$(TARGET),build/first)
 	@$(call compile,build/first,$(TARGET),build/second)
