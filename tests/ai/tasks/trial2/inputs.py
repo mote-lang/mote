@@ -8,6 +8,7 @@ def lines(*items):
     return ''.join(i + '\n' for i in items)
 
 
+# Names have only letters, so that nothing here breaks the grammar.
 script = ['''fn add(list, x) {
     push(list, x);   # changes the list of the caller
 }
@@ -18,8 +19,8 @@ print a;
 print len(a) + a[0] * -7 / 2;
 if a == b && a != [1, "two", [true]] { print "same"; } else { print "other"; }
 ''', '''let n = 3;
-while n > 0 { let n2 = n * n; print str(n) + ":" + str(n2); n = n - 1; }
-print n2;
+while n > 0 { let sq = n * n; print str(n) + ":" + str(sq); n = n - 1; }
+print sq;
 print "never";
 ''', '''print [1, 2][2 - 1];
 print 1 < 2 || missing;
@@ -100,7 +101,7 @@ print f(1);
 let x = [1, 2, 3]; let k = 0;
 fn next() { k = k + 1; return k; }
 x[next()] = x[next()]; print x; print k;
-let y = 1; while y < 3 { let y2 = [y]; push(y2, y2[0]); print y2; y = y + 1; }
+let y = 1; while y < 3 { let z = [y]; push(z, z[0]); print z; y = y + 1; }
 if [1] { print 1; }
 ''']
 assert len(script) == 13

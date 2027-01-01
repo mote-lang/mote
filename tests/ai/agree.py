@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """python3 tests/ai/agree.py GROUP: runs both solutions of each task on all its inputs, and writes the answers to
-tests.json if they agree. With --check, tests.json must already hold the same."""
+tests.json if they agree. Inputs that must end with an error are listed in ERRORS in inputs.py. With --check, tests.json must already hold the same."""
 import json, os, runpy, sys
 from common import EXAMPLES, HERE, judge, read, same, tasks
 
@@ -18,6 +18,9 @@ for task in tasks(group):
     for i, (x, y) in enumerate(zip(a['runs'], b['runs'])):
         if (x['code'] == 0) != (y['code'] == 0) or None in (x['code'], y['code']) or x['code'] == 0 and not same(x['out'], y['out']):
             print(f'{task}, input {i + 1}: the solutions differ\n{given[i][:300]}\n--- a\n{x["out"][:300]}{x["err"]}\n--- b\n{y["out"][:300]}{y["err"]}')
+            bad += 1
+        if x['code'] != 0 and given[i] not in inputs.get('ERRORS', []):  # a crash of both is not an agreement
+            print(f'{task}, input {i + 1}: both solutions fail, and ERRORS does not list it\n{given[i][:300]}\n{x["err"]}')
             bad += 1
         tests.append({'input': given[i], 'output': x['out'] if x['code'] == 0 else None})
     path = os.path.join(HERE, 'tasks', group, task, 'tests.json')
