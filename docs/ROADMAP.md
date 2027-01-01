@@ -98,8 +98,8 @@ deleted. `COMPILER.md` section 3 says where to find it.
    names the right one.
 3. **Done:** `mote outline file.mt` shows only the public declarations, contracts and comments, so that an agent need
    not read a whole library.
-4. Functions and types that take a type. Without them a library cannot offer `Set<T>`, or sort any list by a rule. The
-   second also needs a way to pass a function. `GENERICS.md` has a proposal, which is not decided.
+4. **Started:** functions and types that take a type. Functions work: `void reverse<T>(mut ref List<T> items)`. Without them a library cannot offer `Set<T>`, or sort any list by a rule. The
+   second also needs a way to pass a function. `GENERICS.md` has the stages.
 5. Libraries of others, together with permissions.
 
 Permissions belong to modules, so programs of several files come first. Design permissions before
@@ -128,8 +128,6 @@ Decide how many may run at once, and whether they share a pool of threads.
 - **Named constants.** There are none, because there are no globals. The compiler writes the numbers of
   its types as plain `7`, which is hard to read. A constant could be allowed without allowing globals.
 - **Syntax for later features.** Permissions, tasks and bitwise operators have none yet.
-- Can programs define their own types and functions that take a type, such as `Tree<T>`? Not at
-  first.
 - Do functions as values (closures) belong in the language? They are natural in JavaScript, but they
   can hold on to borrowed data. Not at first.
 - **Checking one file of a library alone.** Paths start at the folder of the program, so `mote check shop/prices.mt`

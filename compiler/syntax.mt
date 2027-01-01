@@ -74,16 +74,23 @@ public struct Contract {
 
 public struct EnumCase { long at; String name; List<Param> values; }
 
+public struct TypeParam { long at; String name; boolean key; }      // `T` or `key T` after the name of a function
+
 public struct Decl {
     String kind;                // struct, enum, function
     boolean public_;            // other files can use it
     long at;
     String name;
+    List<TypeParam> type_params;
     List<Param> params;         // or fields
     List<EnumCase> cases;
     int result;
     List<Contract> contracts;
     List<Stmt> body;
+    int first_expr;             // its expressions and types are those from `first` up to, but without, `end`
+    int end_expr;
+    int first_type;
+    int end_type;
 }
 
 public struct Import { long at; String path; String name; }        // `shop/prices` is used as `prices`

@@ -109,7 +109,7 @@ def run_program(path):
 
 
 programs = sorted((ROOT / "tests/run").glob("*.mt")) + sorted((ROOT / "tests/stop").glob("*.mt"))
-programs += [ROOT / "tests/modules" / name / "main.mt" for name in ("shop", "stop")]
+programs += [ROOT / "tests/modules" / name / "main.mt" for name in ("generic", "shop", "stop")]
 with concurrent.futures.ThreadPoolExecutor() as pool:
     for path, problem in zip(programs, pool.map(run_program, programs)):
         check(f"{path.parent.name}/{path.name}", not problem, problem)
@@ -136,11 +136,12 @@ for name in "bad", "imports":
     check(f"modules/{name}", code == 1 and set(found) == set(expected),
           f"missing {[e for e in expected if e not in found]}, extra {[e for e in found if e not in expected]}")
 
-public = set(re.findall(r"^public .*?(\w+)\(", dict(LIBRARY)["std/strings"].decode(), re.M))
-known = re.search(r"String own = (.*?);", (ROOT / "compiler/library.mt").read_text(), re.S)[1]
-listed = set(re.findall(r"^\| `strings\.(\w+)\(", (ROOT / "docs/SYNTAX.md").read_text(), re.M))
-check("the names of std/strings", public == set(re.findall(r"\w+", known)) == listed,
-      f"std/strings.mt {sorted(public)}, compiler/library.mt {known}, docs/SYNTAX.md {sorted(listed)}")
+for part in "strings", "lists":
+    public = set(re.findall(r"^public .*?(\w+)(?:<[^>]*>)?\(", dict(LIBRARY)[f"std/{part}"].decode(), re.M))
+    known = set(re.findall(r"\w+", re.search(rf"String {part} = (.*?);", (ROOT / "compiler/library.mt").read_text(), re.S)[1]))
+    listed = set(re.findall(rf"^\| `{part}\.(\w+)\(", (ROOT / "docs/SYNTAX.md").read_text(), re.M))
+    check(f"the names of std/{part}", public == known == listed,
+          f"std/{part}.mt {sorted(public)}, compiler/library.mt {sorted(known)}, docs/SYNTAX.md {sorted(listed)}")
 
 blocks = skipped = 0
 for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:
@@ -154,7 +155,7 @@ for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:
         if "&mut" in source:  # shows the other way to write borrows that was considered
             source = re.sub(r"(?<!&)&(?=\w)", "ref ", source.replace("&mut ", "mut ref "))
         # Examples that use names from the text around them can only be checked for their syntax.
-        declares = re.match(r"(import|public|struct|enum|[\w<>, ]+ \w+\()", source)
+        declares = re.match(r"(import|public|struct|enum|[\w<>, ]+ \w+(<[\w, ]+>)?\()", source)
         whole = declares and "void main()" in source and not re.search(r"^import (?!std/)", source, re.M)
         if not declares:
             source = "void example() {\n" + source + "}\n"

@@ -35,6 +35,7 @@ import parser;
 import outline;
 import check/checker;
 import check/program;
+import check/instances;
 import native/executable;
 
 struct Module { String path; List<byte> source; }
@@ -278,6 +279,7 @@ Result<void> main() {
     c.errors = copy(ref p.errors);
     // After a syntax error, too much may be missing to say anything useful about types.
     if (parsed && complete) { program.check(ref p.tree, mut ref c, native); }
+    if (c.errors.list.length == 0) { instances.makeInstances(mut ref p.tree, mut ref c); }
     if (c.errors.list.length > 0 || !native) { return finish(mut ref c.errors, ref job); }
     writeBytes(executable.generateNative(ref p.tree, c, job.action == "linux"));
     return Ok();

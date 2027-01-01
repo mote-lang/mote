@@ -483,6 +483,17 @@ Result<int> parseCall(mut ref Parser p, int name) {
     return Ok(e);
 }
 
+// A call never says which types it is for: the arguments do.
+Result<void> failIfTypedCall(mut ref Parser p) {
+    String k = peek(ref p, 1);
+    String after = peek(ref p, 2);
+    if (next(ref p, "<") && (isPlainType(ref p, ref k) || k == "type name") && (after == ">" || after == "<")) {
+        fail(mut ref p, "habit-type-arguments", "A call is written without types. The compiler finds them.",
+             "Write `first(ref items)`.")?;
+    }
+    return Ok();
+}
+
 Result<int> parseTypeNameExpr(mut ref Parser p) {
     mut int name = take(mut ref p);
     if (next(ref p, "<") && (isBuiltinType(ref p.tokens[name].text) || isWrongType(ref p, name))) {
@@ -518,6 +529,7 @@ Result<int> parseModuleExpr(mut ref Parser p) {
         e = parseTypeNameExpr(mut ref p)?;
     } else {
         int name = expectName(mut ref p, "A function or a type of the module was expected here.")?;
+        failIfTypedCall(mut ref p)?;
         if (!next(ref p, "(")) {
             fail(mut ref p, "unexpected", "A module has only functions and types, so a `(` was expected here.",
                  "Write `prices.total(...)`.")?;
@@ -539,6 +551,7 @@ Result<int> parsePrimary(mut ref Parser p) {
         take(mut ref p);
         if (next(ref p, "(")) { return parseCall(mut ref p, t); }
         if (next(ref p, "=>")) { failIfHabit(mut ref p)?; }
+        failIfTypedCall(mut ref p)?;
         return makeExpr(mut ref p, "name", t, -1, -1);
     }
     if (k == "whole number" || k == "number" || k == "text" || k == "true" || k == "false") {
@@ -1250,6 +1263,33 @@ Result<syntax.Contract> parseContract(mut ref Parser p) {
     return Ok(c);
 }
 
+// The `<T>` or `<key T>` after the name of a function.
+Result<List<syntax.TypeParam>> parseTypeParams(mut ref Parser p) {
+    mut List<syntax.TypeParam> params = [];
+    take(mut ref p);
+    while (true) {
+        boolean key = nextWord(ref p, "key") && peek(ref p, 1) != "," && peek(ref p, 1) != ">";
+        if (key) { take(mut ref p); }
+        int name = expectTypeName(mut ref p)?;
+        for (ref syntax.TypeParam old : params) {
+            if (old.name == p.tokens[name].text) {
+                messages.reportRelated(mut ref p.errors, p.tokens[name].at, "repeated-name",
+                                       "This name is already declared.", "Choose another name.",
+                                       ref p.tokens[name].text, old.at);
+            }
+        }
+        add(mut ref params, syntax.TypeParam { at: p.tokens[name].at, name: copy(ref p.tokens[name].text), key: key });
+        if (params.length > 8) { fail(mut ref p, "too-many-types", "A function can take at most 8 types.", "")?; }
+        if (next(ref p, ":") || nextWord(ref p, "extends")) {
+            fail(mut ref p, "habit-bound", "The only condition for a type is `key`.",
+                 "Write `<key T>` if the function compares values with `==` or uses them as keys.")?;
+        }
+        if (!accept(mut ref p, ",")) { break; }
+    }
+    expect(mut ref p, ">", "A `>` was expected here.", "Write `void reverse<T>(mut ref List<T> items)`.")?;
+    return Ok(params);
+}
+
 Result<void> parseFunction(mut ref Parser p, mut ref syntax.Decl d) {
     if ((next(ref p, "name") || next(ref p, "type name")) && peek(ref p, 1) == "(") {
         fail(mut ref p, "no-return-type", "A function starts with the type it returns.",
@@ -1263,6 +1303,7 @@ Result<void> parseFunction(mut ref Parser p, mut ref syntax.Decl d) {
         fail(mut ref p, "global-variable", "There are no global variables.",
              "Declare it in a function, and pass it to those that need it.")?;
     }
+    if (next(ref p, "<")) { d.type_params = parseTypeParams(mut ref p)?; }
     expect(mut ref p, "(", "A `(` was expected here.", "")?;
     d.params = parseParams(mut ref p)?;
     if (d.name == "main") {
@@ -1270,7 +1311,7 @@ Result<void> parseFunction(mut ref Parser p, mut ref syntax.Decl d) {
         int inside = p.tree.types[d.result].first;
         boolean result = p.tree.types[d.result].name == "Result" && inside >= 0
             && p.tree.types[inside].name == "void";
-        if (d.params.length > 0 || !(plain || result)) {
+        if (d.params.length > 0 || d.type_params.length > 0 || !(plain || result)) {
             complainAt(mut ref p, name, "bad-main", "`main` has no parameters and returns no value.",
                        "Write `void main()` or `Result<void> main()`.");
         }
@@ -1288,8 +1329,9 @@ Result<void> parseFunction(mut ref Parser p, mut ref syntax.Decl d) {
 
 Result<syntax.Decl> parseDecl(mut ref Parser p) {
     mut syntax.Decl d = syntax.Decl {
-        kind: "function", public_: accept(mut ref p, "public"), at: here(ref p), name: "", params: [], cases: [],
-        result: -1, contracts: [], body: []
+        kind: "function", public_: accept(mut ref p, "public"), at: here(ref p), name: "", type_params: [],
+        params: [], cases: [], result: -1, contracts: [], body: [], first_expr: p.tree.exprs.length, end_expr: 0,
+        first_type: p.tree.types.length, end_type: 0
     };
     if (next(ref p, "struct") || next(ref p, "enum")) {
         d.kind = peek(ref p, 0);
@@ -1297,6 +1339,10 @@ Result<syntax.Decl> parseDecl(mut ref Parser p) {
         int name = expectTypeName(mut ref p)?;
         d.at = p.tokens[name].at;
         d.name = copy(ref p.tokens[name].text);
+        if (next(ref p, "<")) {
+            fail(mut ref p, "not-supported", "Only functions can take a type so far.",
+                 "Write one struct or enum for each type.")?;
+        }
         if (d.kind == "struct") { d.params = parseFields(mut ref p)?; } else { d.cases = parseCases(mut ref p)?; }
         if (next(ref p, ";")) {
             complain(mut ref p, "loose-semicolon", "No `;` follows a struct or an enum.", "Remove this `;`.");
@@ -1309,12 +1355,18 @@ Result<syntax.Decl> parseDecl(mut ref Parser p) {
         fail(mut ref p, "global-variable", "There are no global variables.",
              "Declare it in a function, and pass it to those that need it.")?;
     }
+    if (next(ref p, "<")) {
+        fail(mut ref p, "habit-type-parameters", "The types that a function takes come after its name.",
+             "Write `void reverse<T>(mut ref List<T> items)`.")?;
+    }
     if (!isPlainType(ref p, peek(ref p, 0)) && !next(ref p, "void") && !next(ref p, "type name")
         && !next(ref p, "name")) {
         fail(mut ref p, "expected-declaration", "Only a `struct`, an `enum` or a function can start here.",
              "Statements belong inside a function, such as `void main() { ... }`.")?;
     }
     parseFunction(mut ref p, mut ref d)?;
+    d.end_expr = p.tree.exprs.length;
+    d.end_type = p.tree.types.length;
     return Ok(d);
 }
 

@@ -5,10 +5,10 @@ import lexer;
 import syntax;
 
 public struct TypeInfo {
-    String kind;                // the name of a built-in type, or `struct` or `enum`
-    int decl;                   // of a struct or an enum
-    int a;                      // List<a>, Map<a, b>, Option<a>, Result<a>
-    int b;
+    String kind;                // the name of a built-in type, or `struct`, `enum` or `any`
+    int decl;                   // of a struct or an enum. For `any`, the function that takes the type
+    int a;                      // List<a>, Map<a, b>, Option<a>, Result<a>. For `any`, which of its types it is
+    int b;                      // for `any`, 1 if it is a `key`
 }
 
 public struct Types {
@@ -43,6 +43,7 @@ public boolean isCopied(int id) { return id >= 1 && id <= 5; }
 public boolean isNumber(int id) { return id >= 1 && id <= 4; }
 
 public String typeName(ref syntax.Tree p, ref Types t, int id) {
+    if (t.rows[id].kind == "any") { return copy(ref p.decls[t.rows[id].decl].type_params[t.rows[id].a].name); }
     if (t.rows[id].decl >= 0) {
         int file = messages.fileOf(p.decls[t.rows[id].decl].at);
         if (file > 0) { return p.paths[file] + "." + p.decls[t.rows[id].decl].name; }
@@ -52,6 +53,45 @@ public String typeName(ref syntax.Tree p, ref Types t, int id) {
     mut String name = t.rows[id].kind + "<" + typeName(ref p, ref t, t.rows[id].a);
     if (t.rows[id].b > 0) { name += ", " + typeName(ref p, ref t, t.rows[id].b); }
     return name + ">";
+}
+
+// Can a map have keys of this type? These are also the types of a `key T`.
+public boolean isKey(ref Types t, int id) {
+    return (isCopied(id) && id != 3) || id == 7 || (t.rows[id].kind == "any" && t.rows[id].b == 1);
+}
+
+// ---- Functions for any type: inside one, `T` is a type of the kind `any` ----
+
+// Does the type mention a `T` of function `f`?
+public boolean mentions(ref Types t, int id, int f) {
+    if (id <= 7) { return false; }
+    if (t.rows[id].kind == "any") { return t.rows[id].decl == f; }
+    if (t.rows[id].decl >= 0) { return false; }
+    return mentions(ref t, t.rows[id].a, f) || mentions(ref t, t.rows[id].b, f);
+}
+
+// The type with the known types in place of each `T` of function `f`, or 0 if one is not known.
+public int fill(mut ref Types t, int id, int f, ref List<int> known) {
+    if (!mentions(ref t, id, f)) { return id; }
+    if (t.rows[id].kind == "any") { return known[t.rows[id].a]; }
+    int a = fill(mut ref t, t.rows[id].a, f, ref known);
+    int b = fill(mut ref t, t.rows[id].b, f, ref known);
+    if (a == 0 || (b == 0 && t.rows[id].b > 0)) { return 0; }
+    String kind = kindOf(ref t, id);
+    return makeType(mut ref t, kind, -1, a, b);
+}
+
+// Finds what each `T` of function `f` must be, so that `pattern` becomes `id`. Returns whether that is possible.
+public boolean learn(ref Types t, int pattern, int id, int f, mut ref List<int> known) {
+    if (!mentions(ref t, pattern, f)) { return pattern == id; }
+    if (t.rows[pattern].kind == "any") {
+        int k = t.rows[pattern].a;
+        if (known[k] == 0 && id != 6) { known[k] = id; }
+        return known[k] == id;
+    }
+    if (t.rows[pattern].kind != t.rows[id].kind) { return false; }
+    return learn(ref t, t.rows[pattern].a, t.rows[id].a, f, mut ref known)
+        && learn(ref t, t.rows[pattern].b, t.rows[id].b, f, mut ref known);
 }
 
 // Enums, `Option` and `Result` all look the same through these.

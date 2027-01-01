@@ -175,9 +175,10 @@ int checkBinary(ref syntax.Tree p, mut ref checker.Checker c, int e) {
         return 7;
     }
     if (equality && l == r) {
-        if (l == 5 || isPlainEnum(ref p, ref c.types, l)) { return 5; }
+        if (l == 5 || isPlainEnum(ref p, ref c.types, l) || typing.isKey(ref c.types, l)) { return 5; }
         mut String fix = "Compare their parts.";
         if (typing.caseCount(ref p, ref c.types, l) > 0) { fix = "Use a `switch`."; }
+        if (typing.kindOf(ref c.types, l) == "any") { fix = "Write `<key T>` after the name of the function."; }
         messages.reportTypes(mut ref c.errors, at, "cannot-compare", "Values of this type cannot be compared.", ref fix,
                              "", typing.typeName(ref p, ref c.types, l));
         return 5;
@@ -539,7 +540,61 @@ int checkBuiltin(ref syntax.Tree p, mut ref checker.Checker c, int e, int call) 
     return checkTextCall(ref p, mut ref c, e, ref f, call);
 }
 
-int checkCall(ref syntax.Tree p, mut ref checker.Checker c, int e) {
+// Checks argument `n` of a call to function `f`. `want` is 0 if its type is not known yet.
+int checkArgument(ref syntax.Tree p, mut ref checker.Checker c, int e, int f, int n, int want, int call) {
+    int value = p.exprs[e].items[n].value;
+    String mark = copy(ref p.decls[f].params[n].mark);
+    if (mark == "ref" || mark == "mut ref") { return lent(ref p, mut ref c, e, n, want, ref mark, call); }
+    if (p.exprs[e].items[n].mark == "" || !parser.isPlace(ref p, value)) {
+        return checkValue(ref p, mut ref c, value, want);
+    }
+    return checkPlace(ref p, mut ref c, value, false);
+}
+
+// A call to a function for any type. Each `T` is what the first argument that mentions it says, or else what the
+// wanted type says. Returns the type of the result, or 0 after an error.
+int checkOpenCall(ref syntax.Tree p, mut ref checker.Checker c, int e, int f, int want, int call) {
+    long at = p.exprs[e].at;
+    int params = p.decls[f].type_params.length;
+    mut List<int> known = [];
+    for (int k = 0; k < params; k++) { add(mut ref known, 0); }
+    mut boolean good = true;
+    for (int n = 0; n < p.decls[f].params.length; n++) {
+        int pattern = c.types.written[p.decls[f].params[n].type];
+        int type = typing.fill(mut ref c.types, pattern, f, ref known);
+        int found = checkArgument(ref p, mut ref c, e, f, n, type, call);
+        if (found == 0) {
+            good = false;
+        } else if (type == 0 && pattern > 0 && !typing.learn(ref c.types, pattern, found, f, mut ref known)) {
+            checker.mismatch(ref p, mut ref c, p.exprs[p.exprs[e].items[n].value].at, pattern, found);
+            good = false;
+        }
+    }
+    int result = c.types.written[p.decls[f].result];
+    if (!good || result == 0) { return 0; }
+    if (want > 0 && want != 6 && typing.fill(mut ref c.types, result, f, ref known) == 0
+        && !typing.learn(ref c.types, result, want, f, mut ref known)) {
+        checker.mismatch(ref p, mut ref c, at, want, result);
+        return 0;
+    }
+    for (int k = 0; k < params; k++) {
+        if (known[k] == 0) {
+            messages.report(mut ref c.errors, at, "needs-type", "The type that this call is for is not known here.",
+                            "Put the result in a variable first, because its type is always written.",
+                            ref p.decls[f].type_params[k].name);
+            return 0;
+        }
+        if (p.decls[f].type_params[k].key && !typing.isKey(ref c.types, known[k])) {
+            checker.badKey(ref p, mut ref c, at, known[k]);
+            return 0;
+        }
+    }
+    // Inside another function for any type, the types are known only once that one is copied.
+    if (c.type_params.length == 0) { add(mut ref c.wants, checker.Want { call: e, to: f, types: copy(ref known) }); }
+    return typing.fill(mut ref c.types, result, f, ref known);
+}
+
+int checkCall(ref syntax.Tree p, mut ref checker.Checker c, int e, int want) {
     int loans = c.loans.length;
     c.calls += 1;
     int call = c.calls;
@@ -553,21 +608,17 @@ int checkCall(ref syntax.Tree p, mut ref checker.Checker c, int e) {
                 checkValue(ref p, mut ref c, a.value, 0);
             }
         }
-        if (f >= 0) { result = c.types.written[p.decls[f].result]; }
+        if (f >= 0 && p.decls[f].type_params.length == 0) { result = c.types.written[p.decls[f].result]; }
     } else if (f >= 0) {
-        for (int n = 0; n < p.decls[f].params.length; n++) {
-            int value = p.exprs[e].items[n].value;
-            int want = c.types.written[p.decls[f].params[n].type];
-            String mark = copy(ref p.decls[f].params[n].mark);
-            if (mark == "ref" || mark == "mut ref") {
-                lent(ref p, mut ref c, e, n, want, ref mark, call);
-            } else if (p.exprs[e].items[n].mark == "" || !parser.isPlace(ref p, value)) {
-                checkValue(ref p, mut ref c, value, want);
-            } else {
-                checkPlace(ref p, mut ref c, value, false);
+        if (p.decls[f].type_params.length > 0) {
+            result = checkOpenCall(ref p, mut ref c, e, f, want, call);
+        } else {
+            for (int n = 0; n < p.decls[f].params.length; n++) {
+                int type = c.types.written[p.decls[f].params[n].type];
+                checkArgument(ref p, mut ref c, e, f, n, type, call);
             }
+            result = c.types.written[p.decls[f].result];
         }
-        result = c.types.written[p.decls[f].result];
         if (c.in_contract) {
             add(mut ref c.todos, checker.Todo { call: e, to: f });
         } else {
@@ -714,7 +765,7 @@ public int checkExpr(ref syntax.Tree p, mut ref checker.Checker c, int e, int wa
     mut int type = 0;
     switch (ref p.exprs[e].kind) {
         case "literal" -> { type = checkLiteral(ref p, mut ref c, e); }
-        case "call" -> { type = checkCall(ref p, mut ref c, e); }
+        case "call" -> { type = checkCall(ref p, mut ref c, e, want); }
         case "struct" -> { type = checkStruct(ref p, mut ref c, e, want); }
         case "case" -> { type = checkCase(ref p, mut ref c, e, want); }
         case "try" -> { type = checkTry(ref p, mut ref c, e); }

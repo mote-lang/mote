@@ -1,14 +1,15 @@
-# Mote: functions and types for any type (a proposal)
+# Mote: functions and types for any type
 
-Written 2026-12-31. **Nothing here is built or decided.** This is item 4 of step 5 in `ROADMAP.md`. Section 6 lists what
-needs a decision. The examples are marked as plain text, because the compiler rejects them today.
+Written 2026-12-31 and decided the same day. This is item 4 of step 5 in `ROADMAP.md`. Section 5 says what works so
+far, and section 20 of `SYNTAX.md` has the rules of that. The examples of the rest are marked as plain text, because the
+compiler rejects them today.
 
 ## 1. The problem
 
-Built-in functions such as `add` and `copy` work with any list. A function in a program cannot. So today:
+Built-in functions such as `add` and `copy` work with any list. Before this, a function in a program could not. So:
 
 - `sort` puts only numbers and text in order. Every program that sorts a list of structs writes its own loop.
-- A library cannot offer `reverse`, `indexOf` or `unique` for lists, only one version for each type.
+- A library could not offer `reverse`, `indexOf` or `unique` for lists, only one version for each type.
 - There is no `Set<T>`, and nobody can write one.
 
 Code that an agent writes again each time can be wrong each time. That is the case for this feature. The case against is
@@ -97,7 +98,8 @@ variables can still be called `key`.
 3. If that does not say either, it is an error. The fix is to put the value in a variable first, because its type is
    always written.
 
-Types must be equal. An `int` does not become a `long` so that a call fits.
+Once `T` is known, the later arguments must fit it by the ordinary rules. The first one that mentions `T` decides, so an
+`int` before a `long` is an error.
 
 ### Functions as arguments
 
@@ -125,36 +127,35 @@ rule: a passed function can never hold on to borrowed data.
 | No `<...>` in calls | There is one way to write a call, and `a < b` stays easy to read | `empty<String>()`, needed only where no type is expected |
 | Only names of functions can be passed | No lifetimes, and no new kind of value that owns something | Closures, which `ROADMAP.md` leaves open |
 
-## 5. How it would be built
+## 5. How it is built
 
-**Each use gets its own machine code**, as `copy` and freeing already do for each type. `reverse` for `List<int>` and for
-`List<Item>` are two functions in the program. They are as fast as if they were written by hand, and the cost is a larger
-file. Passed functions are called through their address, as the runtime already does to free the items of a list.
+Three stages, each useful alone. After any of them the work can stop:
 
-Three commits with a new stored compiler, each useful alone. After any of them the work can stop:
-
-1. **Functions with `<T>` and `<key T>`**, and then `std/lists` with `reverse`, `indexOf`, `contains` and `unique`.
-2. **Functions as arguments**, and then `lists.sortBy`.
-3. **Structs and enums with `<T>`**, and then `std/sets`.
-
-By the bootstrap rule, the compiler itself can use each one only in a commit after that.
-
-**Where it is risky**
-
-- **The generator.** Today each expression has one fixed type, which the checker stores. Inside a function with `<T>`, the
-  generator has to replace `T` everywhere it reads a type. One forgotten place gives wrong machine code and no error.
-  All these reads should go through one function first, as a change of its own that must give the same bytes as before.
-- **Numbers in place of `T`.** The checker treats `T` as owned, but an `int` is copied. For example, `for (T x : items)`
-  takes the list, while the same loop over `int` values leaves it. The generator must follow what the checker decided, or
-  a list is freed twice or never. Every test needs to run with `int`, `String` and a struct.
-- **Programs without an end.** `f<T>` can call itself with `List<T>`, then `List<List<T>>`, and so on. The compiler needs
-  a limit and an error that names the call. The fuzzer should damage such programs too.
-
-## 6. What needs a decision
-
-| | Question | Recommended |
+| Stage | Brings | State |
 |---|---|---|
-| 1 | Build this now, or test Mote with AIs first? | Build stages 1 and 2 now, then test before stage 3. Sorting structs is the gap that everyday programs meet most, and without it a test would partly measure the missing library |
+| 1 | Functions with `<T>` and `<key T>`, and `std/lists` with `reverse`, `indexOf`, `contains` and `unique` | done |
+| 2 | Functions as arguments, and then `lists.sortBy` | next |
+| 3 | Structs and enums with `<T>`, and then `std/sets` | after a test with AIs |
+
+**Each type gets its own copy of the function.** `reverse` for `List<int>` and for `List<Item>` are two functions in the
+program. They are as fast as if they were written by hand, and the cost is a larger file.
+
+**The copies are made in the tree, not in the generator.** The first plan was that the generator replaces `T` wherever
+it reads a type. One forgotten place would have given wrong machine code and no error. Instead, `check/instances.mt` copies
+the function with the type in place of `T`, and the copy is checked like any other function. Every expression then has one
+fixed type, as before, and the generator hardly changed.
+
+- **Checking twice is also a safety net.** If the copy has an error that the function did not have, the compiler stops.
+- **Numbers in place of `T`.** `T` is owned, but an `int` is copied. So `for (T x : items)` takes the list, while the same
+  loop over `int` values leaves it. The copy of such a loop is marked, so that the checker and the generator both take it.
+- **Programs without an end.** `f<T>` can call itself with `List<T>`, then `List<List<T>>`, and so on. At 1000 copies the
+  compiler stops with an error that names the call.
+
+## 6. What was decided
+
+| | Question | Decision |
+|---|---|---|
+| 1 | Build this now, or test Mote with AIs first? | Stages 1 and 2 now, then test before stage 3. Sorting structs is the gap that everyday programs meet most, and without it a test would partly measure the missing library |
 | 2 | Is a function checked once for every `T`? | Yes |
 | 3 | Is `key` the only mark? | Yes, at first |
 | 4 | Can only the names of functions be passed? | Yes. Closures can come later without breaking this |

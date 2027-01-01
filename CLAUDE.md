@@ -63,7 +63,7 @@ the folder is given to the compiler, in the order of the paths: the Makefile and
 
 - **`lexer`, `parser`:** make one tree from the runtime, the program and the modules, in that order. A position (`at`)
   holds the file, line and column. The runtime and the program are both file 0. The tree is in `syntax`, errors and positions in `messages`, types in `typing`.
-- **`check/`:** `checker` holds what is known, `expressions` and `program` do the checking. Finds declared names only through `lookUp`, which knows the file and its imports. Then types, ownership, borrowing and contracts. Fills `expr_type` and `expr_to`, which the generator reads.
+- **`check/`:** `checker` holds what is known, `expressions` and `program` do the checking. Finds declared names only through `lookUp`, which knows the file and its imports. Then types, ownership, borrowing and contracts. Fills `expr_type` and `expr_to`, which the generator reads. `instances` copies each function with a `<T>` in the tree, once for each type it is used with, so the generator sees only ordinary functions.
 - **`native/emit`, `evaluate`, `units`:** turn each function into a list of `Ins` operations on `Cell`s, which are places in the frame.
   `owned` tracks the values that must be freed. Functions are "units", and only those that are reached are made, including
   the ones that drop or copy a type.
@@ -75,8 +75,8 @@ The checker and the generator must visit expressions in the same order, or owner
 use raw memory: the lexer accepts names that start with `$` only there, and that is the whole safety barrier. The memory
 layouts at its top must match `sizeOf`, `caseSpot` and `nativePlace` in the compiler.
 
-**`std/`** is the library that programs import, such as `std/strings`, in ordinary Mote. `bin/mote` takes these files from
-here and never from the program's folder. A new function in `std/strings` also goes into `compiler/library.mt`, which lets
+**`std/`** is the library that programs import, `std/strings` and `std/lists`, in ordinary Mote. `bin/mote` takes these files from
+here and never from the program's folder. A new function there also goes into `compiler/library.mt`, which lets
 errors point to it, and into section 19 of `docs/SYNTAX.md`. `run.py` checks that the three agree.
 
 Most built-in functions need no code of their own in the generator. `nativeBuiltin` calls the runtime function of the same
