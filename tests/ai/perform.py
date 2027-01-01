@@ -222,4 +222,5 @@ def main():
     print('stopped: ' + state['why'] if state['why'] else 'done', flush=True)
 
 
-main()
+if __name__ == '__main__':
+    main()

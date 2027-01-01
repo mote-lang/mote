@@ -1,6 +1,6 @@
 # Step 0: can AIs write Mote, and does it help them?
 
-Written 2026-12-31. The plan in sections 1 to 5 was agreed before the first run. **Two trials have been run**, and section
+Written 2026-12-31. The plan was agreed before the first run. **Two trials have been run**, and section
 6 has their results: AIs write correct Mote, but need more tokens for it than for other languages. Section 7 says what should
 change because of that. The programs and all results are in `tests/ai/`.
 
@@ -96,25 +96,48 @@ results for each language and not 60. A difference of less than about 20 points 
 
 ## 4. Part B: contracts
 
-1. **Collect programs.** Take every program from part A with a silent mistake, in any language. Add wrong ones made by
-   changing one detail in correct programs, such as `<` to `<=`, until there are 100 from at least 15 tasks. Add 100
-   correct ones. Report real and made mistakes separately, because made ones may be easier to catch.
-2. **Write the checks.** The AI sees only the task, never a program. In separate runs it writes either ten tests, each an
-   input with its expected answer, or a contract in Mote: `requires` and `ensures` lines, and any functions they need,
-   for a `solve` function whose parameters and result are given. It may repair what does not compile, as in part A.
-   30 tasks, 2 kinds and 2 repeats make 120 runs for each model.
-3. **Try each check on every program of its task.** The test program puts the answer of the collected program into `solve`,
-   so a contract can judge programs in any language. A small trial showed that this works.
+Changed after the trials, and **written down before its first run**.
+
+**Tasks:** the 11 of the trials, and 9 from the table in section 2. A fixed random choice took three from each column: 4, 6,
+9, 12, 18, 19, 24, 26 and 27. Tasks that the trials already had, or that must stop with an error, were left out.
+
+1. **Collect wrong programs.** The AIs first write the 9 new tasks in all languages, as in part A. Then one detail is
+   changed in their correct Python programs, such as `<` to `<=`, or a line is taken out. The changes are tried in a random
+   order, and the first five for each task are kept that
+   - pass the three visible examples,
+   - give a wrong answer on at least one of 310 other inputs, and never an error, and
+   - differ from each other in their answers.
+
+   This makes 100 wrong programs. **Real mistakes** of the AIs are collected too, and reported separately.
+2. **Write the checks.** The AI sees the task with its examples, but never a program. In separate runs it writes either ten
+   tests, each an input with its expected answer, or a contract in Mote: `requires` and `ensures` lines, and any functions
+   they need, for a function `solve` whose parameters and result are given. It may repair what does not compile, up to 5
+   attempts. 20 tasks and 2 kinds make 40 runs for each model, and twice that if the cost allows it.
+3. **Try each check on every wrong program of its task.** The test program puts the answer of the wrong program into `solve`,
+   so a contract can judge programs in any language.
 
 | | Inputs | Shows |
 |---|---|---|
 | **Own tests** | The ten that the AI wrote | What agents can already do in any language |
 | **Contract, same inputs** | The same ten | Whether stating a rule beats stating an answer |
 | **Contract, random inputs** | 100 random ones that the task allows | What contracts add, since tests need an expected answer for each input |
+| **Second program, random inputs** | The same 100 | Whether an agent could simply write the program twice and compare. Uses the Python program that the same AI wrote |
 
-**Proposed pass mark:** contracts with random inputs catch at least **15 points** more of the wrong programs than own
-tests, and reject no more than **5%** of the correct ones. The lead must remain without the three tasks that help
-contracts most. If the mark is missed, permissions and the sandbox become Mote's main case, and come next.
+The fourth row is new. AIs solved nearly every task, so a second program may catch as much as a contract, without a new language.
+
+**How it is counted:**
+- A wrong program is **caught** if, for at least one input, the check accepts the right answer and rejects the wrong one. So a
+  check that rejects everything catches nothing.
+- A check **rejects correct programs** if it rejects the right answer for any of its inputs. All tasks have exactly one right
+  answer for each input, so this is the same for every correct program.
+- Stopping in the middle of a contract, or needing more than 10 seconds, counts as rejecting.
+- The random inputs are made by functions written for this test, and not by the AI. They are different from the 310 that
+  were used to choose the wrong programs.
+
+**Pass mark:** contracts with random inputs catch at least **15 points** more of the wrong programs than own tests, and no
+more than **5%** of them reject correct programs. The lead must remain without the three tasks that help contracts most.
+It must hold for Opus and for Sonnet separately, while Haiku is only reported. If the mark is missed, permissions and the sandbox
+become Mote's main case, and come next.
 
 This does not show whether contracts help an agent correct itself while it works. That needs a later test.
 
