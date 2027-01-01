@@ -222,6 +222,9 @@ Decided on 2026-12-31. `SYNTAX.md` section 18 has the rules.
 as harmless as one in any program. What needs raw memory or takes any type stays built in. The part for text is called
 `strings`, because a variable cannot have the name of an imported module, and many are called `text`.
 
+`mote outline` copies the comments of a file. In a library of others they are text that nobody has checked, and an agent
+must not take them for instructions, just as when it reads the file itself.
+
 **Libraries of others**, when they come, are copied into the project as source, with checksums. There are no install
 scripts. As long as Mote has no files or networking, a library can only compute: it can be wrong or slow, but it cannot
 reach anything.

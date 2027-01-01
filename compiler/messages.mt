@@ -25,7 +25,7 @@ public long place(int file, int line, int column) {
 }
 public int fileOf(long at) { return toInt(at / 100_000_000_000_000); }
 public int lineOf(long at) { return toInt(at / 10_000_000 % 10_000_000); }
-int columnOf(long at) { return toInt(at % 10_000_000); }
+public int columnOf(long at) { return toInt(at % 10_000_000); }
 
 // The file and line in one number that fits in an `int`, for the runtime. See `$stopWith` there.
 public int codeLine(long at) { return fileOf(at) * 2_000_000 + lineOf(at); }

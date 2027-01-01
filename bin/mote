@@ -5,6 +5,7 @@
 usage='usage: mote check [--json] file.mt       only look for mistakes
        mote run   [--json] file.mt       compile and run; the program reads standard input
        mote build [--json] file.mt -o program
+       mote outline [--json] file.mt     show what other files can use of it, or of std/strings
        mote version
 
 --json gives mistakes, and the reason why a program stopped, as JSON.
@@ -37,7 +38,7 @@ fi
 action=${1:-}
 [ $# -gt 0 ] && shift
 case $action in
-check | run | build) ;;
+check | run | build | outline) ;;
 version | --version) echo "mote $(cat "$root/VERSION")"; exit 0 ;;
 *) echo "$usage" >&2; exit 4 ;;
 esac
@@ -54,6 +55,12 @@ while [ $# -gt 0 ]; do
     shift
 done
 [ -n "$file" ] || fail 'give a file'
+if [ "$action" = outline ] && [ ! -f "$file" ]; then
+    case $file in # a part of the library, as it is written in an import
+    *..*) ;;
+    std/*) file=$root/${file%.mt}.mt ;;
+    esac
+fi
 [ -f "$file" ] && [ -r "$file" ] || fail 'the file cannot be read'
 [ "$action" != build ] || [ -n "$output" ] || fail 'say where to put the program, with -o'
 [ -x "$compiler" ] || fail 'the compiler has not been built: run make'
@@ -67,6 +74,15 @@ name=$(printf %s "$file" | tr '\n' ' ')
 limited() {
     MOTE_JSON=0 MOTE_CHECK_MEMORY=0 MOTE_SECONDS=30 MOTE_MEGABYTES=2000 "$compiler"
 }
+
+if [ "$action" = outline ]; then
+    { printf '%s outline %s\n' "$format" "$name" && cat "$file"; } | limited
+    case $? in
+    0) exit 0 ;;
+    1) exit 3 ;;
+    *) fail 'the compiler stopped' ;;
+    esac
+fi
 
 # Finds the files that the program imports. The compiler cannot open files, so it says which ones it still needs,
 # until there are none. A path has only small letters, digits, `_` and `/`, so it stays inside the program's folder.

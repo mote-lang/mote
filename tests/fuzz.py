@@ -50,6 +50,10 @@ def attempt(number):
 def check(number):
     rng = random.Random(seed * 1_000_003 + number)
     data, modules = damage_project(rng) if number % 4 == 0 else (damage(rng), [])
+    r = subprocess.run([ROOT / "build/mote-compiler"], input=b"json outline input\n" + data, capture_output=True,
+                       timeout=30, env={**ENV, "MOTE_JSON": "0"})
+    if r.returncode not in (0, 1):
+        return "bad", data, modules, "the outline: " + r.stderr.decode(errors="replace")[:3000]
     r = compiled("build/mote-compiler", data, modules)
     if r.returncode == 1:
         json.loads(r.stdout)

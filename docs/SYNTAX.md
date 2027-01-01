@@ -737,10 +737,13 @@ void main() {
 - A program can have up to 200 files besides the first, each up to 1 MB.
 - Paths that start with `std/` mean the library that comes with Mote, as the next section says.
 
+`mote outline shop/prices.mt` shows what other files can use of one: its public declarations with their contracts and
+comments, without the bodies.
+
 ## 19. The library that comes with Mote
 
 It is written in ordinary Mote, in the folder `std/`, and a program imports the parts that it uses. Nothing has to be
-installed. So far it has one part.
+installed. So far it has one part. `mote outline std/strings` shows it.
 
 ```java
 import std/strings;

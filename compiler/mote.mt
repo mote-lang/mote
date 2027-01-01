@@ -13,6 +13,8 @@
 //
 //     json check input
 //
+// In the same way, `outline` prints what other files can use of this one: see outline.mt.
+//
 // A program that imports other files needs them too. Each has a line before all this, with its size in bytes and
 // its path, or `-` instead of the size if there is no such file. Their text follows the runtime, in the same order.
 // The compiler cannot open files, so `imports` asks it which ones are missing: it prints one path on each line.
@@ -23,13 +25,14 @@
 // It ends with code 0 if the program was accepted, 1 if there were errors, and 2 if something else
 // went wrong. It can only use what the compiler in bootstrap/ understands: see docs/COMPILER.md.
 //
-// This file reads the job and calls the parts, which are modules: messages, lexer, syntax, parser, typing,
-// check/ and native/. To compile the compiler, all of them are given in the order of their paths.
+// This file reads the job and calls the parts, which are modules: messages, lexer, syntax, parser, outline,
+// typing, check/ and native/. To compile the compiler, all of them are given in the order of their paths.
 
 import messages;
 import lexer;
 import syntax;
 import parser;
+import outline;
 import check/checker;
 import check/program;
 import native/executable;
@@ -47,11 +50,6 @@ struct Job {
 }
 
 void badJob() { stop("The first line of the input is wrong. See the start of compiler/mote.mt."); }
-
-boolean startsWith(ref String text, ref String start) {
-    int size = countChars(ref start);
-    return countChars(ref text) >= size && slice(ref text, 0, size) == start;
-}
 
 // The text from `at` to the end of the line. Moves on to the next line.
 Result<String> readLine(ref List<byte> input, mut ref List<int> at) {
@@ -82,7 +80,7 @@ Result<Job> readJob() {
     mut List<Module> modules = [];
     mut List<int> sizes = [];
     mut List<String> absent = [];
-    while (startsWith(ref first, "module ")) {
+    while (lexer.startsWith(ref first, "module ")) {
         List<String> words = split(ref first, " ");
         if (words.length != 3) { badJob(); }
         if (modules.length + absent.length == 200) { stop("a program can import at most 200 files"); }
@@ -102,7 +100,7 @@ Result<Job> readJob() {
         before = 3;
         if (words.length < 4) { badJob(); }
         runtime = readPart(ref input, mut ref at, parseInt(ref words[2])?);
-    } else if (words[1] != "syntax" && words[1] != "check" && words[1] != "imports") {
+    } else if (words[1] != "syntax" && words[1] != "check" && words[1] != "imports" && words[1] != "outline") {
         badJob();
     }
     mut int rest = before;
@@ -145,7 +143,7 @@ long badPlace(int file, ref List<byte> source) {
 }
 
 // Is this a part of the library that comes with Mote? Its files are not in the folder of the program.
-boolean isStandard(ref String path) { return startsWith(ref path, "std/"); }
+boolean isStandard(ref String path) { return lexer.startsWith(ref path, "std/"); }
 
 // How messages name each file. A path in an import starts at the folder of the program.
 List<String> fileNames(ref Job job) {
@@ -266,7 +264,11 @@ Result<void> main() {
         printMissing(ref p.tree, ref job);
         return Ok();
     }
-    if (job.action == "syntax") { return finish(mut ref p.errors, ref job); }
+    if (job.action == "outline" && p.errors.list.length == 0) {
+        print(outline.outlineOf(fromBytes(ref job.source)?, ref p.tokens));
+        return Ok();
+    }
+    if (job.action == "syntax" || job.action == "outline") { return finish(mut ref p.errors, ref job); }
     boolean parsed = p.errors.list.length == 0;
     boolean complete = checkImports(ref p.tree, mut ref p.errors);
     mut checker.Checker c = checker.makeChecker(ref p.tree);
