@@ -56,6 +56,7 @@ cd mote
 make                              # builds the compiler with an older copy of itself
 bin/mote run tests/run/items.mt   # compiles and runs a program, with limits on time and memory
 echo 'void main() { print("hi"); }' | bin/mote run -   # the same without any file
+bin/mote session                  # keeps several files in memory, until you save them: type `help`
 bin/mote check --json file.mt     # only looks for mistakes
 bin/mote outline std/strings      # shows what a file or a part of the library offers
 make test

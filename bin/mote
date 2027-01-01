@@ -6,6 +6,7 @@ usage='usage: mote check [--json] file.mt       only look for mistakes
        mote run   [--json] [--allow power] file.mt   compile and run; the program reads standard input
        mote build [--json] file.mt -o program
        mote outline [--json] file.mt     show what other files can use of it, or of std/strings
+       mote session [--json] [--done word]   keep files in memory, and work with them: `help` lists what it can do
        mote version
 
 With `-` instead of a file, the program itself comes from standard input, and has no input of its own.
@@ -43,7 +44,7 @@ compiler=$lib/mote-compiler
 action=${1:-}
 [ $# -gt 0 ] && shift
 case $action in
-check | run | build | outline) ;;
+check | run | build | outline | session) ;;
 version | --version) echo "mote $(cat "$root/VERSION")"; exit 0 ;;
 *) echo "$usage" >&2; exit 4 ;;
 esac
@@ -51,10 +52,19 @@ format=text
 file=
 output=
 allow=
+done_word=done
 while [ $# -gt 0 ]; do
     case $1 in
     --json) format=json ;;
     -o) [ $# -gt 1 ] || fail 'a name is missing after -o'; output=$2; shift ;;
+    --done)
+        [ "$action" = session ] || fail 'only `mote session` takes --done'
+        case ${2:-} in
+        '' | *[!A-Za-z0-9_-]*) fail 'after --done comes a word of letters, digits, `_` and `-`' ;;
+        esac
+        done_word=$2
+        shift
+        ;;
     --allow)
         [ $# -gt 1 ] || fail 'a power is missing after --allow'
         [ "$action" = run ] || fail 'only `mote run` takes --allow'
@@ -75,144 +85,312 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-[ -n "$file" ] || fail 'give a file'
-if [ "$action" = outline ] && [ ! -f "$file" ]; then
-    case $file in # a part of the library, as it is written in an import
-    *..*) ;;
-    std/*) file=$root/${file%.mt}.mt ;;
-    esac
-fi
-if [ "$file" = - ]; then
-    source=$(cat && echo .) # the dot keeps the empty lines at the end, which the shell would take away
-    source=${source%.}
-    exec </dev/null
-    program() { printf %s "$source"; }
-else
-    [ -f "$file" ] && [ -r "$file" ] || fail 'the file cannot be read'
-    program() { cat "$file"; }
-fi
-[ "$action" != build ] || [ -n "$output" ] || fail 'say where to put the program, with -o'
 [ -x "$compiler" ] || fail 'the compiler has not been built: run make'
-
-runtime=$root/runtime/runtime.mt
-case $(uname -s) in
-Darwin) target=mac ;;
-*) target=linux ;;
-esac
-name=$(printf %s "$file" | tr '\n' ' ')
-[ "$file" != - ] || name=input
-limited() {
-    MOTE_JSON=0 MOTE_CHECK_MEMORY=0 MOTE_SECONDS=30 MOTE_MEGABYTES=2000 "$compiler"
-}
-
-if [ "$action" = outline ]; then
-    { printf '%s outline %s\n' "$format" "$name" && program; } | limited
-    case $? in
-    0) exit 0 ;;
-    1) exit 3 ;;
-    *) fail 'the compiler stopped' ;;
-    esac
-fi
-
-# Finds the files that the program imports. The compiler cannot open files, so it says which ones it still needs,
-# until there are none. A path has only small letters, digits, `_` and `/`, so it stays inside the program's folder.
-# What starts with `std/` is the library that comes with Mote, even if the program has a folder with that name.
-folder=$(dirname "$file")
-modules= # the paths of those that exist, from the first import to the last
-lines=   # what the compiler has to know about all of them
-known=   # the same, but only that they were found
 newline='
 '
-# Sets `path` to the file of the module $1.
-locate() {
-    case $1 in
-    std/*) path=$root/$1.mt ;;
-    *) path=$folder/$1.mt ;;
-    esac
-}
-# Writes the text of the modules given as arguments.
-sources() {
-    for m in "$@"; do
-        shift
-        locate "$m"
-        set -- "$@" "$path"
-    done
-    [ $# -eq 0 ] || cat "$@"
-}
-if program | grep import >/dev/null; then
-    new=                # each round looks only into the files that the one before it found
-    asked=              # what the compiler has to know about those
-    last=program
-    while missing=$({ printf '%s%stext imports input\n' "$known" "$asked" && sources $new && $last; } |
-        limited 2>/dev/null) && [ -n "$missing" ]; do
-        for m in $new; do known="${known}module - $m$newline"; done
-        new= asked= last=true
-        for m in $missing; do
-            locate "$m"
-            if [ -f "$path" ] && [ -r "$path" ]; then
-                asked="${asked}module $(($(wc -c <"$path"))) $m$newline"
-                new="$new $m"
-            else
-                known="${known}module - $m$newline"
-                lines="${lines}module - $m$newline"
-            fi
-        done
-        lines="$lines$asked"
-        modules="$modules $new"
-    done
-fi
-if [ "$action" = check ]; then
-    compile() {
-        { printf '%s%s check %s\n' "$lines" "$format" "$name" && sources $modules && program; } | limited
-    }
-    result=$(compile 2>/dev/null)
-    code=$?
-    [ -z "$result" ] || [ $code -gt 1 ] || printf '%s\n' "$result"
-    case $code in
-    0) exit 0 ;;
-    1) exit 3 ;;
-    esac
-    compile >/dev/null # again, to show why
-    fail 'the compiler stopped, so this program cannot be compiled'
-fi
 
-# Writes the program to its output. The compiler looks for mistakes at the same time, and then its output is the list
-# of them, which must not pass for the output of the program.
-compile() {
-    { printf '%s%s %s %s %s\n' "$lines" "$format" $target $(wc -c <"$runtime") "$name" && cat "$runtime" &&
-        sources $modules && program; } | limited
-}
-stopped() {
-    compile >/dev/null # again, to show why
-    fail 'the compiler stopped, so this program cannot be compiled'
-}
-if [ "$action" = build ]; then # in one step, in case something else uses that file now
-    new=$output.$$
-    true 2>/dev/null >"$new" || fail 'the program cannot be written there'
-    compile >"$new" 2>/dev/null
-    code=$?
-    if [ $code -eq 0 ]; then
-        chmod +x "$new" && mv "$new" "$output" || exit 4
-        exit 0
+# How to reach the source files. A session has its own way, for files that are only in memory.
+readable() { [ -f "$1" ] && [ -r "$1" ]; }
+size() { echo $(($(wc -c <"$1"))); }
+texts() { cat "$@"; }
+program() { texts "$file"; }
+
+# Does what `action` says with `file`, and ends this shell.
+work() {
+    if [ "$action" = outline ] && ! readable "$file"; then
+        case $file in # a part of the library, as it is written in an import
+        *..*) ;;
+        std/*) file=$root/${file%.mt}.mt ;;
+        esac
     fi
-    [ $code -ne 1 ] || cat "$new" >&2
-    rm -f "$new"
-    [ $code -ne 1 ] || exit 3
-    stopped
+    if [ "$file" = - ]; then
+        source=$(cat && echo .) # the dot keeps the empty lines at the end, which the shell would take away
+        source=${source%.}
+        exec </dev/null
+        program() { printf %s "$source"; }
+    else
+        readable "$file" || fail 'the file cannot be read'
+    fi
+    [ "$action" != build ] || [ -n "$output" ] || fail 'say where to put the program, with -o'
+
+    runtime=$root/runtime/runtime.mt
+    case $(uname -s) in
+    Darwin) target=mac ;;
+    *) target=linux ;;
+    esac
+    name=$(printf %s "$file" | tr '\n' ' ')
+    [ "$file" != - ] || name=input
+    limited() {
+        MOTE_JSON=0 MOTE_CHECK_MEMORY=0 MOTE_SECONDS=30 MOTE_MEGABYTES=2000 "$compiler"
+    }
+
+    if [ "$action" = outline ]; then
+        { printf '%s outline %s\n' "$format" "$name" && program; } | limited
+        case $? in
+        0) exit 0 ;;
+        1) exit 3 ;;
+        *) fail 'the compiler stopped' ;;
+        esac
+    fi
+
+    # Finds the files that the program imports. The compiler cannot open files, so it says which ones it still needs,
+    # until there are none. A path has only small letters, digits, `_` and `/`, so it stays inside the program's folder.
+    # What starts with `std/` is the library that comes with Mote, even if the program has a folder with that name.
+    case $file in
+    */*) folder=${file%/*}/ ;;
+    *) folder= ;;
+    esac
+    modules= # the paths of those that exist, from the first import to the last
+    lines=   # what the compiler has to know about all of them
+    known=   # the same, but only that they were found
+    # Sets `path` to the file of the module $1.
+    locate() {
+        case $1 in
+        std/*) path=$root/$1.mt ;;
+        *) path=$folder$1.mt ;;
+        esac
+    }
+    # Writes the text of the modules given as arguments.
+    sources() {
+        for m in "$@"; do
+            shift
+            locate "$m"
+            set -- "$@" "$path"
+        done
+        [ $# -eq 0 ] || texts "$@"
+    }
+    if program | grep import >/dev/null; then
+        new=                # each round looks only into the files that the one before it found
+        asked=              # what the compiler has to know about those
+        last=program
+        while missing=$({ printf '%s%stext imports input\n' "$known" "$asked" && sources $new && $last; } |
+            limited 2>/dev/null) && [ -n "$missing" ]; do
+            for m in $new; do known="${known}module - $m$newline"; done
+            new= asked= last=true
+            for m in $missing; do
+                locate "$m"
+                if readable "$path"; then
+                    asked="${asked}module $(size "$path") $m$newline"
+                    new="$new $m"
+                else
+                    known="${known}module - $m$newline"
+                    lines="${lines}module - $m$newline"
+                fi
+            done
+            lines="$lines$asked"
+            modules="$modules $new"
+        done
+    fi
+    if [ "$action" = check ]; then
+        compile() {
+            { printf '%s%s check %s\n' "$lines" "$format" "$name" && sources $modules && program; } | limited
+        }
+        result=$(compile 2>/dev/null)
+        code=$?
+        [ -z "$result" ] || [ $code -gt 1 ] || printf '%s\n' "$result"
+        case $code in
+        0) exit 0 ;;
+        1) exit 3 ;;
+        esac
+        compile >/dev/null # again, to show why
+        fail 'the compiler stopped, so this program cannot be compiled'
+    fi
+
+    # Writes the program to its output. The compiler looks for mistakes at the same time, and then its output is the list
+    # of them, which must not pass for the output of the program.
+    compile() {
+        { printf '%s%s %s %s %s\n' "$lines" "$format" $target $(wc -c <"$runtime") "$name" && cat "$runtime" &&
+            sources $modules && program; } | limited
+    }
+    stopped() {
+        compile >/dev/null # again, to show why
+        fail 'the compiler stopped, so this program cannot be compiled'
+    }
+    if [ "$action" = build ]; then # in one step, in case something else uses that file now
+        new=$output.$$
+        true 2>/dev/null >"$new" || fail 'the program cannot be written there'
+        compile >"$new" 2>/dev/null
+        code=$?
+        if [ $code -eq 0 ]; then
+            chmod +x "$new" && mv "$new" "$output" || exit 4
+            exit 0
+        fi
+        [ $code -ne 1 ] || cat "$new" >&2
+        rm -f "$new"
+        [ $code -ne 1 ] || exit 3
+        stopped
+    fi
+
+    # The helper gets the program from the compiler, and becomes that program: see runtime/start.mt. File 3 keeps the
+    # input for it.
+    [ -x "$lib/mote-start" ] || fail 'the helper that starts programs has not been built: run make'
+    MOTE_JSON=0
+    [ "$format" = json ] && MOTE_JSON=1
+    # Only --allow counts here, so that nothing is allowed by a setting that was forgotten.
+    seconds=10
+    [ -z "$allow" ] || seconds=0
+    export MOTE_ALLOW="$allow" MOTE_JSON MOTE_SECONDS="${MOTE_SECONDS:-$seconds}" MOTE_MEGABYTES="${MOTE_MEGABYTES:-512}"
+    exec 3<&0
+    compile 2>/dev/null 3<&- | "$lib/mote-start"
+    code=$?
+    [ $code -ne 4 ] || stopped
+    [ $code -le 3 ] || fail "the program ended with code $code, which no Mote program should"
+    exit $code
+}
+
+if [ "$action" != session ]; then
+    [ -n "$file" ] || fail 'give a file'
+    work
 fi
 
-# The helper gets the program from the compiler, and becomes that program: see runtime/start.mt. File 3 keeps the
-# input for it.
-[ -x "$lib/mote-start" ] || fail 'the helper that starts programs has not been built: run make'
-MOTE_JSON=0
-[ "$format" = json ] && MOTE_JSON=1
-# Only --allow counts here, so that nothing is allowed by a setting that was forgotten.
-seconds=10
-[ -z "$allow" ] || seconds=0
-export MOTE_ALLOW="$allow" MOTE_JSON MOTE_SECONDS="${MOTE_SECONDS:-$seconds}" MOTE_MEGABYTES="${MOTE_MEGABYTES:-512}"
-exec 3<&0
-compile 2>/dev/null 3<&- | "$lib/mote-start"
-code=$?
-[ $code -ne 4 ] || stopped
-[ $code -le 3 ] || fail "the program ended with code $code, which no Mote program should"
-exit $code
+# ---- A session ----
+# The files are in variables of this shell, `name_1`, `text_1`, `size_1` and so on, and never in a file on the disk.
+# Here-documents are not used, because some shells write them to one. Each command works in a shell of its own.
+
+[ -z "$file$output" ] || fail '`mote session` takes no file: send the files to its input'
+session_help='file NAME [WORD]     keep the lines that follow as this file, up to a line with only WORD, or `.`
+input [WORD]         the same, for what programs get as their input from now on
+check NAME           only look for mistakes
+run NAME             compile and run
+outline NAME         show what other files can use of it, or of std/strings
+show NAME            print a file
+list                 print the size and the name of each file
+remove NAME          forget a file
+save FOLDER          write all files to the disk, over those with the same names
+build NAME PROGRAM   write the finished program to the disk
+help                 print this
+
+Names are like shop/prices.mt, and have only small letters, digits and `_`. Imports find only files of the session,
+and the library. Each reply ends with a line of two words: `done`, or what --done said, and the exit code.'
+LC_ALL=C # so that the shell counts bytes
+export LC_ALL
+count=0
+unsaved=0
+input=
+
+# Sets `n` to the number of the file $1, or to 0.
+number() {
+    n=$count
+    while [ "$n" -gt 0 ]; do
+        eval "[ \"\$name_$n\" != \"\$1\" ]" || return 0
+        n=$((n - 1))
+    done
+    return 1
+}
+# Only the library has paths that start with `/`.
+readable() {
+    case $1 in
+    /*) [ -f "$1" ] && [ -r "$1" ] ;;
+    *) number "$1" ;;
+    esac
+}
+size() {
+    case $1 in
+    /*) echo $(($(wc -c <"$1"))) ;;
+    *) number "$1" && eval "echo \$size_$n" ;;
+    esac
+}
+texts() {
+    for t in "$@"; do
+        case $t in
+        /*) cat "$t" ;;
+        *) number "$t" && eval "printf %s \"\$text_$n\"" ;;
+        esac
+    done
+}
+problem() {
+    echo "mote: $1" >&2
+    code=4
+}
+is_name() {
+    case $1 in
+    /* | *//* | *[!a-z0-9_/.]* | *.*.* | .mt | */.mt) false ;;
+    *.mt) true ;;
+    *) false ;;
+    esac || { problem 'a name is like shop/prices.mt, with only small letters, digits and `_`'; return 1; }
+}
+# Sets `text` to the lines up to one with only $1. Collects them in small parts first, which is much faster.
+read_text() {
+    text=
+    part=
+    bytes=0
+    while IFS= read -r line; do
+        if [ "$line" = "$1" ]; then
+            text=$text$part
+            [ "$bytes" -le 1048576 ] || { problem 'the text has more than 1 MB'; return 1; }
+            return 0
+        fi
+        bytes=$((bytes + ${#line} + 1))
+        [ "$bytes" -le 1048576 ] || continue
+        part=$part$line$newline
+        [ ${#part} -lt 4096 ] || { text=$text$part; part=; }
+    done
+    problem "the input ended before the line with only $1"
+    return 1
+}
+save() {
+    case $1 in
+    '') problem 'say where to put the files'; return ;;
+    -*) folder=./$1 ;;
+    *) folder=$1 ;;
+    esac
+    n=1
+    while [ "$n" -le "$count" ]; do
+        eval "path=\$folder/\$name_$n"
+        # Each file is complete before it takes the place of an older one.
+        if ! { mkdir -p "${path%/*}" && [ ! -d "$path" ] && texts_to "$n" "$path.$$" && mv -f "$path.$$" "$path"; } 2>/dev/null; then
+            rm -f "$path.$$"
+            problem 'the files cannot be written there'
+            return
+        fi
+        n=$((n + 1))
+    done
+    unsaved=0
+}
+texts_to() { eval "printf %s \"\$text_$1\"" >"$2"; }
+
+while IFS=' ' read -r action file rest; do
+    code=0
+    [ "$file" != - ] || file= # no second way to send a file
+    case $action in
+    '') continue ;;
+    file)
+        # The text is read even if the name is wrong, so that its lines are not taken for commands.
+        if read_text "${rest:-.}" && is_name "$file"; then
+            number "$file" || { count=$((count + 1)); n=$count; }
+            eval "name_$n=\$file text_$n=\$text size_$n=\${#text}"
+            unsaved=1
+        fi
+        ;;
+    input) if read_text "${file:-.}"; then input=$text; fi ;;
+    check | outline) (work) </dev/null || code=$? ;;
+    run) printf %s "$input" 2>/dev/null | (work) || code=$? ;;
+    build)
+        output=$rest
+        (work) </dev/null || code=$?
+        ;;
+    show) if readable "$file"; then texts "$file"; else problem 'there is no such file'; fi ;;
+    list)
+        n=1
+        while [ "$n" -le "$count" ]; do
+            eval "echo \"\$size_$n \$name_$n\""
+            n=$((n + 1))
+        done
+        ;;
+    remove)
+        if number "$file"; then # the last one takes its place
+            eval "name_$n=\$name_$count text_$n=\$text_$count size_$n=\$size_$count"
+            eval "name_$count= text_$count="
+            count=$((count - 1))
+        else
+            problem 'there is no such file'
+        fi
+        ;;
+    save) save "$file${rest:+ $rest}" ;;
+    help) printf '%s\n' "$session_help" ;;
+    *) problem 'there is no such command: `help` lists them' ;;
+    esac
+    printf '%s %s\n' "$done_word" "$code" || exit 4
+done
+[ "$unsaved" = 0 ] || [ "$count" = 0 ] || echo 'mote: the session ended, and its last changes were not saved' >&2
+exit 0

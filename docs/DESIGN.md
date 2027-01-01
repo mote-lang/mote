@@ -259,6 +259,34 @@ short cycles of changing and running.
 - **Nothing is kept between runs.** Before, `mote run` saved each program to start it faster the next time. Now it always
   compiles, which takes about 0.25 seconds for 1,000 functions.
 
+**A session** keeps the source in memory as well, also for programs of several files. `mote session` reads commands from its input:
+
+```
+file shop/prices.mt
+public int twice(int n) { return n * 2; }
+.
+file main.mt
+import shop/prices;
+void main() { print(prices.twice(21)); }
+.
+run main.mt
+save my_shop
+```
+
+`file` keeps the lines up to one with only a dot, or another word that follows the name. Each reply ends with a line such as `done 0`, with the exit
+code. `input` sets what programs read, `build` writes a finished program, and `help` lists the rest.
+
+| Decision | Why |
+|---|---|
+| It is part of the `mote` command, and the files are in variables of the shell | No new program, and Mote programs still cannot start others |
+| Text ends with a line, and not after a number of bytes | People can type it, and AI agents count badly |
+| `--done WORD` changes the word that ends a reply | A program could print `done 0`. It cannot know a word that the caller made up |
+| Imports find only files of the session, and the library | What runs is what was sent, and not what happens to be on the disk |
+| Only `save` and `build` write to the disk | That is the point of it |
+| It takes no `--allow` | A server never ends, so the session would wait for ever. `mote run` can start one |
+
+A change means sending the whole file again. 100 KB take about 0.4 seconds, because the shell reads slowly.
+
 A system that forbids programs to make memory executable cannot use it, and needs `mote build`. None was tried. A source that exists only in
 memory is lost in a crash, so whoever works that way must save it: Mote does not.
 

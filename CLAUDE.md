@@ -20,6 +20,7 @@ make hooks      # once in each clone: turns on the git hooks
 
 python3 tests/fuzz.py 2000 88     # rounds, and the seed that a failed run printed; saves to build/fuzz-failure.mt
 bin/mote run|check|build [--json] file.mt [-o program]      # `-` reads the source from the input
+bin/mote session                        # keeps files in memory and runs them: type `help`, or see docs/DESIGN.md
 bin/mote outline compiler/typing.mt     # what a module offers, without the bodies
 ```
 

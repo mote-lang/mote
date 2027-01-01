@@ -129,8 +129,8 @@ and the time to run. One command repeats them, so that a change that makes Mote 
 languages is measured with its usual settings and with those for small programs.
 
 ### Step 8: Working without a disk
-**Done** on macOS and Linux: `mote run` writes no file, and `mote run -` reads the program from the input. `DESIGN.md` says how. Still open
-is whether several files can be given that way, since imports are always read from files.
+**Done** on macOS and Linux: `mote run` writes no file, and `mote run -` reads the program from the input. `mote session` keeps
+programs of several files in memory. `DESIGN.md` says how.
 
 ### Step 9: ARM
 Many edge devices and servers use 64-bit ARM. The compiler needs a second part that writes machine code. Linux comes first.
