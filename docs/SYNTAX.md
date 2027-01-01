@@ -7,6 +7,8 @@ decided.
 - **Sections 1 and 2** give a quick view, including the whole language on one page.
 - **Sections 3 to 14** are the rules.
 - **Sections 15 to 17** are for looking things up: built-in functions, habits and the grammar.
+- **Sections 18 to 21** are about larger programs: several files, the library, functions for any type, and functions that
+  are given to functions.
 
 ## 1. Four simple ideas
 
@@ -164,7 +166,8 @@ returned value inside `ensures`.
 `void` means that a function returns nothing. There is no `null`.
 
 There are no separate arrays: `List` does both jobs. Programs can use `List`, `Map`, `Option` and
-`Result` with other types, but cannot declare types of that kind themselves.
+`Result` with other types, but cannot declare types of that kind themselves. Functions can work with any type: see
+section 20.
 
 ## 5. Variables
 
@@ -461,8 +464,8 @@ print(numbers.length);
 
 Indexes are `int`, start at 0 and are always checked. If the items are not numbers or booleans, use
 `ref items[i]` to lend one or `copy(ref items[i])` to copy it. Items cannot be moved by assignment, so
-sorting a list of structs uses `swap(mut ref items, i, j)`, which copies nothing. For a list of numbers
-or `String`, there is `sort(mut ref list)`.
+sorting a list of structs uses `swap(mut ref items, i, j)`, which copies nothing. `lists.sortBy` in
+section 19 does that. For a list of numbers or `String`, there is `sort(mut ref list)`.
 
 A map finds a value by its key. A `switch` can borrow what it finds:
 
@@ -603,7 +606,7 @@ Result<int> readAmount(ref String line) {
 }
 ```
 
-These may accept several types, as `print` does. Functions in a program cannot.
+These may accept several types, as `print` does. Functions in a program can work with any type too: see section 20.
 
 ## 16. If you know another language
 
@@ -624,6 +627,10 @@ form in its error.
 | `map.get(k)`, `map.set(k, v)`, `map.put(k, v)` | `get(ref map, k)`, `put(mut ref map, k, v)` |
 | `text.length` | `countBytes(ref text)` or `countChars(ref text)` |
 | `text.startsWith(x)`, `text.includes(x)`, `text.toUpperCase()` | `import std/strings;`, and then `strings.startsWith(ref text, ref x)`, `strings.contains`, `strings.upper` |
+| `list.reverse()`, `list.indexOf(x)`, `list.includes(x)` | `import std/lists;`, and then `lists.reverse(mut ref list)`, `lists.indexOf(ref list, ref x)`, `lists.contains` |
+| `<T> void f(...)`, `f<int>(x)`, `<T extends Comparable>` | `void f<T>(...)`, `f(x)`, `<key T>`: see section 20 |
+| `list.sort((a, b) => a.cents - b.cents)`, `Comparator` | `lists.sortBy(mut ref list, cheaper)`, where `cheaper` is a function: see section 21 |
+| `list.map(...)`, `list.filter(...)` | a loop |
 | `map[k] = v` | `put(mut ref map, k, v)` |
 | `null`, `undefined` | `None` |
 | `x.unwrap()`, `x!` | `orStop(x, "why it must exist")` |
@@ -648,7 +655,9 @@ program     = { "import" name { "/" name } ";" } { [ "public" ] ( struct | enum 
 struct      = "struct" TypeName "{" { type name ";" } "}" ;
 enum        = "enum" TypeName "{" case { "," case } [ "," ] "}" ;
 case        = TypeName [ "(" type name { "," type name } ")" ] ;
-function    = ( type | "void" ) name "(" [ param { "," param } ] ")" { contract } block ;
+function    = ( type | "void" ) name [ types ] "(" [ given { "," given } ] ")" { contract } block ;
+types       = "<" [ "key" ] TypeName { "," [ "key" ] TypeName } ">" ;
+given       = param | ( type | "void" ) name "(" [ param { "," param } ] ")" ;
 param       = [ "mut" ] [ "ref" ] type name ;
 contract    = "requires" expr | "ensures" [ "case" pattern "->" ] expr ;
 
@@ -681,7 +690,7 @@ unary       = ( "-" | "!" ) unary | postfix ;
 postfix     = primary { "." name | "[" expr "]" | "?" } ;
 primary     = literal | name | call | make | list | "(" expr ")" ;
 call        = [ module ] name "(" [ argument { "," argument } ] ")" ;
-argument    = [ [ "mut" ] "ref" ] expr ;
+argument    = [ [ "mut" ] "ref" ] expr | [ module ] name ;
 make        = [ module ] TypeName "{" [ name ":" expr { "," name ":" expr } ] "}"
             | [ [ module ] TypeName "." ] TypeName [ "(" [ expr { "," expr } ] ")" ] ;
 list        = "[" [ expr { "," expr } ] "]" ;
@@ -743,7 +752,7 @@ comments, without the bodies.
 ## 19. The library that comes with Mote
 
 It is written in ordinary Mote, in the folder `std/`, and a program imports the parts that it uses. Nothing has to be
-installed. So far it has one part. `mote outline std/strings` shows it.
+installed. It has two parts so far. `mote outline std/strings` and `mote outline std/lists` show them.
 
 ```java
 import std/strings;
@@ -783,3 +792,94 @@ All arguments that are a `String` are lent, with `ref` for a variable. Positions
 
 An empty `part`, `old` or `fill`, or a negative `from` or `times`, is a mistake in the program where it makes no sense.
 It stops the program, and the message names the line of the call.
+
+### `std/lists`
+
+`reverse` and `sortBy` work with lists of any type. The others compare items, so these must be numbers other than
+`double`, booleans or text. Positions count from 0.
+
+| Function | Does |
+|---|---|
+| `lists.reverse(mut ref list)` | puts the items in the opposite order |
+| `lists.indexOf(ref list, ref x)` | returns `Option<int>` with the position of the first item that equals `x` |
+| `lists.contains(ref list, ref x)` | says whether an item equals `x` |
+| `lists.unique(ref list)` | returns a new list with the first of all items that are equal, in the same order |
+| `lists.sortBy(mut ref list, before)` | puts the items in order. `before(ref a, ref b)` says whether `a` comes before `b`. Equal items keep their order. This works for every type |
+
+## 20. Functions for any type
+
+`<T>` after the name of a function says that `T` stands for a type that each call chooses:
+
+```java
+List<T> joined<T>(ref List<T> a, ref List<T> b) {
+    mut List<T> all = copy(ref a);
+    for (ref T x : b) { add(mut ref all, copy(ref x)); }
+    return all;
+}
+
+void main() {
+    List<int> numbers = joined([1, 2], [3]);
+    List<String> words = joined(["pen"], ["ink", "book"]);
+    print(numbers.length + words.length);
+}
+```
+
+This prints `6`. A call is written like any other, without `<` and `>`: the compiler finds the type.
+
+- **Inside the function, nothing is known about `T`.** It may do only what works for every type: own it, move it, lend it,
+  copy it with `copy(ref x)`, and store it in a list, a map or an `Option`. It cannot print, compare or add it.
+- **`T` is owned, whatever it turns out to be.** Using it moves it, and reading it needs `ref`, as for every type with a
+  capital letter. `for (T x : items)` takes the list, even in a call for a list of `int`.
+- **`ref T` stays a borrow when `T` is a number.** So a variable needs `ref` in the call: `lists.contains(ref numbers,
+  ref n)`. A number that has no name needs nothing: `lists.contains(ref numbers, 5)`.
+- **`<key T>` allows only types that can be the key of a map**: `int`, `long`, `byte`, `boolean` and `String`. In return,
+  the function can use `T` as a key, and compare values with `==` and `!=`. `key` has this meaning only here, so it can
+  still be the name of a variable.
+- **The type comes from the arguments**, from left to right. Once one has shown what `T` is, the others must fit it. If
+  none shows it, the type that is expected decides, as for `[]`: `List<int> a = none();`. If that does not help either, it
+  is an error: put the value in a variable first.
+- A function can take several types: `<key K, V>`. Each must occur in its parameters or its result.
+- Structs and enums cannot take types yet.
+
+A function is checked once for every `T`, so a mistake in it is found even if nothing calls it.
+
+## 21. Functions that are given to functions
+
+A parameter can be a function. It is written like the first line of the function that it expects, and the call gives the
+name of one:
+
+```java
+import std/lists;
+
+struct Item { String name; long cents; }
+
+boolean cheaper(ref Item a, ref Item b) { return a.cents < b.cents; }
+
+int countIf<T>(ref List<T> items, boolean wanted(ref T item)) {
+    mut int n = 0;
+    for (ref T item : items) { if (wanted(ref item)) { n += 1; } }
+    return n;
+}
+
+boolean isCheap(ref Item item) { return item.cents < 500; }
+
+void main() {
+    mut List<Item> items = [Item { name: "book", cents: 1200 }, Item { name: "pen", cents: 250 }];
+    lists.sortBy(mut ref items, cheaper);
+    print(ref items[0].name);
+    print(countIf(ref items, isCheap));
+}
+```
+
+This prints `pen` and `1`.
+
+- **Only the name of a function can be given**, also of another file: `prices.cheaper`. There are no functions without a
+  name, such as `x => x + 1`.
+- **The types and the marks must be exactly those asked for**, after `T` is replaced. To sort a `List<int>`, the function
+  is `boolean larger(ref int a, ref int b)`.
+- **The function can only be called, or given on.** It cannot be stored in a variable, a field or a list, or returned.
+- **It sees only its arguments.** If it needs more, such as a limit that the caller knows, write a loop instead.
+- A function with a `requires`, with a `<T>`, or with functions among its own parameters cannot be given. Neither can a
+  built-in one. Write a small function that calls it.
+- A variable cannot have the name of a function that was given.
+- A contract can call a given function, but then that one must not print or read input.

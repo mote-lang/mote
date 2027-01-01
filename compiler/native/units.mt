@@ -175,7 +175,7 @@ void nativeEach(ref syntax.Tree p, mut ref emit.Native n, ref syntax.Stmt s) {
     int vars = n.vars.length;
     int owned = n.owned.length;
     mut emit.Spot list = emit.noSpot();
-    if (s.mark != "" || typing.isCopied(item)) {
+    if (s.mark != "" || (typing.isCopied(item) && s.op != "take")) {
         list = evaluate.nativePlace(ref p, mut ref n, s.value);
     } else {                                // a value of its own, which nothing else changes
         list = emit.inCell(evaluate.nativeValue(ref p, mut ref n, s.value));

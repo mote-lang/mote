@@ -44,6 +44,10 @@ public struct Loop {
 
 public struct Todo { int call; int to; }
 
+// A call of an open function: one for any type, or one that is given functions. Each type and each function that
+// such a call names gets its own copy of it: see check/instances.mt.
+public struct Want { int call; int to; List<int> types; List<int> functions; }
+
 public struct Checker {
     typing.Types types;
     messages.Errors errors;
@@ -54,6 +58,9 @@ public struct Checker {
     Map<String, int> functions; // these three have the names of all files: see `declKey`
     Map<String, int> structs;
     Map<String, int> enums;
+    Map<String, int> type_params;   // each `T` of the function being checked
+    Map<String, int> function_params;   // and each function that it is given
+    List<Want> wants;
     List<Var> vars;
     List<Loan> loans;
     int calls;                  // numbers the calls, to tell the arguments of one from another
@@ -119,7 +126,8 @@ public Checker makeChecker(ref syntax.Tree p) {
     mut Checker c = Checker {
         types: typing.makeTypes(p.types.length), errors: messages.Errors { list: [], budget: 5_000_000 }, expr_type: [],
         expr_to: [], bad: Map {},
-        imports: Map {}, functions: Map {}, structs: Map {}, enums: Map {}, vars: [], loans: [], calls: 0,
+        imports: Map {}, functions: Map {}, structs: Map {}, enums: Map {},
+        type_params: Map {}, function_params: Map {}, wants: [], vars: [], loans: [], calls: 0,
         reached: true,
         in_contract: false, loops: [], current: -1, todos: [], acts: [], callees: [], trusted: 0, trusted_decls: 0
     };
@@ -138,7 +146,7 @@ public Checker makeChecker(ref syntax.Tree p) {
             if (!has(ref c.functions, ref name)) { put(mut ref c.functions, name, i); }
         } else if (p.decls[i].kind == "struct") {
             if (!has(ref c.structs, ref name)) { put(mut ref c.structs, name, i); }
-        } else if (!has(ref c.enums, ref name)) {
+        } else if (p.decls[i].kind == "enum" && !has(ref c.enums, ref name)) {
             put(mut ref c.enums, name, i);
         }
     }
@@ -229,6 +237,10 @@ void checkArgument(ref syntax.Tree p, mut ref messages.Errors errors, ref syntax
         code = "wrong-mark";
         message = "This function takes the value itself, and does not borrow it.";
         fix = "Remove the mark to give the value away, or pass `copy(ref ...)`.";
+    } else if (wanted == "f" && arg.mark != "") {
+        code = "ref-not-needed";
+        message = "A function is passed without a mark.";
+        fix = "Remove the mark.";
     } else {
         return;
     }
@@ -238,6 +250,7 @@ void checkArgument(ref syntax.Tree p, mut ref messages.Errors errors, ref syntax
 String letterOf(ref String mark) {
     if (mark == "ref") { return "r"; }
     if (mark == "mut ref") { return "m"; }
+    if (mark == "function") { return "f"; }
     return "v";
 }
 
@@ -283,6 +296,7 @@ public int rawType(ref String letter) {
 // The function of the program that a call means, or -1 for a built-in one. A program may replace a built-in
 // function, but only for itself and not for the runtime.
 public int calledFunction(ref syntax.Tree p, ref Checker c, int e) {
+    if (p.exprs[e].callee >= 0) { return p.exprs[e].callee; }
     if (e < c.trusted && slice(ref p.exprs[e].text, 0, 1) != "$") { return -1; }
     return lookUp(ref c, ref c.functions, p.exprs[e].at, ref p.exprs[e].prefix, ref p.exprs[e].text);
 }
@@ -364,6 +378,10 @@ public void declare(mut ref Checker c, ref String name, long at, int type, boole
     int old = findVar(ref c, ref name);
     if (c.current >= c.trusted_decls && has(ref c.imports, importKey(at, ref name))) {
         messages.report(mut ref c.errors, at, "repeated-name", "This is the name of an imported module.",
+                        "Choose another name.", ref name);
+    }
+    if (has(ref c.function_params, ref name)) {
+        messages.report(mut ref c.errors, at, "repeated-name", "This is the name of a function that was passed.",
                         "Choose another name.", ref name);
     }
     if (old >= 0) {
@@ -512,6 +530,30 @@ public void use(ref syntax.Tree p, mut ref Checker c, int e, ref String access, 
 
 // ---- Resolving and comparing types ----
 
+// From here on, function `of` is looked at, and these are its types and the functions that it is given.
+public void useTypeParams(ref syntax.Tree p, mut ref Checker c, int of) {
+    c.type_params = Map {};
+    c.function_params = Map {};
+    mut int f = of;
+    if (p.decls[of].kind == "parameter") { f = p.decls[of].parent; }
+    for (ref syntax.Param param : p.decls[f].params) {
+        if (param.decl >= 0) { put(mut ref c.function_params, copy(ref param.name), param.decl); }
+    }
+    for (int i = 0; i < p.decls[f].type_params.length; i++) {
+        mut int key = 0;
+        if (p.decls[f].type_params[i].key) { key = 1; }
+        int type = typing.makeType(mut ref c.types, "any", f, i, key);
+        put(mut ref c.type_params, copy(ref p.decls[f].type_params[i].name), type);
+    }
+}
+
+public void badKey(ref syntax.Tree p, mut ref Checker c, long at, int type) {
+    mut String fix = "Use `int`, `long`, `byte`, `boolean` or `String`.";
+    if (c.types.rows[type].kind == "any") { fix = "Write `<key T>` after the name of the function."; }
+    messages.reportTypes(mut ref c.errors, at, "bad-key-type", "This type cannot be the key of a map.", ref fix, "",
+                         typing.typeName(ref p, ref c.types, type));
+}
+
 // The number of a type written in the source, or 0 after reporting why there is none.
 public int resolve(ref syntax.Tree p, mut ref Checker c, int node) {
     if (node < 0) { return 0; }
@@ -546,15 +588,13 @@ int resolveNew(ref syntax.Tree p, mut ref Checker c, int node) {
         int b = resolve(ref p, mut ref c, p.types[node].second);
         boolean two = p.types[node].second >= 0;
         if (a == 0 || (two && b == 0)) { return 0; }
-        if (two && !(typing.isCopied(a) && a != 3) && a != 7) {
-            messages.reportTypes(mut ref c.errors, p.types[p.types[node].first].at, "bad-key-type",
-                                 "This type cannot be the key of a map.",
-                                 "Use `int`, `long`, `byte`, `boolean` or `String`.", "",
-                                 typing.typeName(ref p, ref c.types, a));
+        if (two && !typing.isKey(ref c.types, a)) {
+            badKey(ref p, mut ref c, p.types[p.types[node].first].at, a);
             return 0;
         }
         return typing.makeType(mut ref c.types, name, -1, a, b);
     }
+    if (prefix == "" && has(ref c.type_params, ref name)) { return orElse(get(ref c.type_params, ref name), 0); }
     if (fileMeant(ref c, at, ref prefix) < 0) { return 0; }
     int d = lookUp(ref c, ref c.structs, at, ref prefix, ref name);
     if (d >= 0) {
@@ -572,6 +612,9 @@ int resolveNew(ref syntax.Tree p, mut ref Checker c, int node) {
     if (prefix == "") { names = split("int long double byte boolean String List Map Option Result", " "); }
     for (String other : visible(ref p, ref c, "struct", at, ref prefix)) { add(mut ref names, other); }
     for (String other : visible(ref p, ref c, "enum", at, ref prefix)) { add(mut ref names, other); }
+    if (prefix == "") {
+        for (String other : keys(ref c.type_params)) { add(mut ref names, other); }
+    }
     messages.suggest(mut ref c.errors, at, ref name, ref names);
     return 0;
 }

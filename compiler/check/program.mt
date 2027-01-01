@@ -264,8 +264,9 @@ void checkEach(ref syntax.Tree p, mut ref checker.Checker c, ref syntax.Stmt s) 
     int vars = c.vars.length;
     int loans = c.loans.length;
     int item = checker.resolve(ref p, mut ref c, s.type);
+    boolean copied = typing.isCopied(item) && s.op != "take";
     mut int list = 0;
-    if (parser.isPlace(ref p, e) && (s.mark != "" || typing.isCopied(item))) {
+    if (parser.isPlace(ref p, e) && (s.mark != "" || copied)) {
         list = expressions.checkPlace(ref p, mut ref c, e, false);
         if (s.mark == "mut ref") {
             if (list > 0) { checker.use(ref p, mut ref c, e, "lend to change", 0); }
@@ -274,7 +275,7 @@ void checkEach(ref syntax.Tree p, mut ref checker.Checker c, ref syntax.Stmt s) 
             if (list > 0) { checker.use(ref p, mut ref c, e, "lend", 0); }
             checker.lend(ref p, mut ref c, e, "read", 0);
         }
-    } else if (s.mark == "ref" || typing.isCopied(item)) {
+    } else if (s.mark == "ref" || copied) {
         list = expressions.look(ref p, mut ref c, e, 0);
     } else {
         if (s.mark == "mut ref") {
@@ -425,13 +426,15 @@ void checkContract(ref syntax.Tree p, mut ref checker.Checker c, ref syntax.Cont
     c.in_contract = false;
 }
 
-void checkFunction(ref syntax.Tree p, mut ref checker.Checker c, int f) {
+public void checkFunction(ref syntax.Tree p, mut ref checker.Checker c, int f) {
     c.current = f;
+    checker.useTypeParams(ref p, mut ref c, f);
     c.vars = [];
     c.loans = [];
     c.loops = [];
     c.reached = true;
     for (ref syntax.Param param : p.decls[f].params) {
+        if (param.decl >= 0) { continue; }
         checker.declare(mut ref c, ref param.name, param.at, c.types.written[param.type],
                         param.mark == "mut" || param.mark == "mut ref", param.mark == "ref" || param.mark == "mut ref");
         checker.useLastVar(mut ref c);
@@ -493,46 +496,87 @@ void checkPublicType(ref syntax.Tree p, mut ref checker.Checker c, int node, int
     if (p.types[node].second >= 0) { checkPublicType(ref p, mut ref c, p.types[node].second, c.types.rows[type].b); }
 }
 
-void checkDeclarations(ref syntax.Tree p, mut ref checker.Checker c) {
-    mut Map<String, long> functions = Map {};
-    mut Map<String, long> types = Map {};
-    for (ref syntax.Decl d : p.decls) {
-        mut long old = 0;
-        String key = checker.declKey(messages.fileOf(d.at), ref d.name);
-        if (d.kind == "function") {
-            old = orElse(get(ref functions, ref key), 0);
-            if (old == 0) { put(mut ref functions, key, d.at); }
-        } else {
-            old = orElse(get(ref types, ref key), 0);
-            if (old == 0) { put(mut ref types, key, d.at); }
-        }
-        if (old > 0) {
-            messages.reportRelated(mut ref c.errors, d.at, "repeated-name", "This name is already declared.",
-                                   "Choose another name.", ref d.name, old);
-        }
-        for (ref syntax.Param param : d.params) {
-            int type = checker.resolve(ref p, mut ref c, param.type);
-            if (d.public_) { checkPublicType(ref p, mut ref c, param.type, type); }
-        }
-        int result = checker.resolve(ref p, mut ref c, d.result);
-        if (d.public_) { checkPublicType(ref p, mut ref c, d.result, result); }
-        if (d.kind == "struct") {
-            checkRepeated(mut ref c.errors, ref d.params, "This struct already has a field with this name.");
-        }
-        for (int i = 0; i < d.cases.length; i++) {
-            for (ref syntax.Param v : d.cases[i].values) {
-                int type = checker.resolve(ref p, mut ref c, v.type);
-                if (d.public_) { checkPublicType(ref p, mut ref c, v.type, type); }
-            }
-            checkRepeated(mut ref c.errors, ref d.cases[i].values, "This case already has a value with this name.");
-            for (int j = 0; j < i; j++) {
-                if (d.cases[i].name == d.cases[j].name) {
-                    messages.reportRelated(mut ref c.errors, d.cases[i].at, "repeated-name",
-                                           "This enum already has a case with this name.", "", ref d.cases[i].name,
-                                           d.cases[j].at);
+// Every `T` must occur where a call can show what it is.
+void checkTypeParams(ref syntax.Tree p, mut ref checker.Checker c, int n) {
+    checker.useTypeParams(ref p, mut ref c, n);
+    for (ref syntax.TypeParam t : p.decls[n].type_params) {
+        mut boolean used = usesType(ref p, p.decls[n].result, ref t.name);
+        for (ref syntax.Param param : p.decls[n].params) { used = used || usesType(ref p, param.type, ref t.name); }
+        for (ref syntax.Param param : p.decls[n].params) {
+            if (param.decl >= 0) {
+                for (ref syntax.Param inner : p.decls[param.decl].params) {
+                    used = used || usesType(ref p, inner.type, ref t.name);
                 }
             }
         }
+        if (!used) {
+            messages.report(mut ref c.errors, t.at, "needs-type", "No parameter and no result mentions this type.",
+                            "Remove it, because a call could not say what it is.", ref t.name);
+        }
+        int old = checker.lookUp(ref c, ref c.structs, t.at, "", ref t.name);
+        int other = checker.lookUp(ref c, ref c.enums, t.at, "", ref t.name);
+        if (old >= 0) { repeatedType(ref p, mut ref c, ref t, old); }
+        if (other >= 0) { repeatedType(ref p, mut ref c, ref t, other); }
+    }
+}
+
+void repeatedType(ref syntax.Tree p, mut ref checker.Checker c, ref syntax.TypeParam t, int old) {
+    messages.reportRelated(mut ref c.errors, t.at, "repeated-name", "This name is already declared.",
+                           "Choose another name.", ref t.name, p.decls[old].at);
+}
+
+boolean usesType(ref syntax.Tree p, int node, ref String name) {
+    if (node < 0) { return false; }
+    return (p.types[node].name == name && p.types[node].prefix == "") || usesType(ref p, p.types[node].first, ref name)
+        || usesType(ref p, p.types[node].second, ref name);
+}
+
+void checkDeclaration(ref syntax.Tree p, mut ref checker.Checker c, int n, ref syntax.Decl d,
+                      mut ref Map<String, long> functions, mut ref Map<String, long> types) {
+    checkTypeParams(ref p, mut ref c, n);
+    mut long old = 0;
+    String key = checker.declKey(messages.fileOf(d.at), ref d.name);
+    if (d.kind == "function") {
+        old = orElse(get(ref functions, ref key), 0);
+        if (old == 0) { put(mut ref functions, key, d.at); }
+    } else if (d.kind != "parameter") {
+        old = orElse(get(ref types, ref key), 0);
+        if (old == 0) { put(mut ref types, key, d.at); }
+    }
+    if (old > 0) {
+        messages.reportRelated(mut ref c.errors, d.at, "repeated-name", "This name is already declared.",
+                               "Choose another name.", ref d.name, old);
+    }
+    for (ref syntax.Param param : d.params) {
+        int type = checker.resolve(ref p, mut ref c, param.type);
+        if (d.public_) { checkPublicType(ref p, mut ref c, param.type, type); }
+    }
+    int result = checker.resolve(ref p, mut ref c, d.result);
+    if (d.public_) { checkPublicType(ref p, mut ref c, d.result, result); }
+    if (d.kind == "struct") {
+        checkRepeated(mut ref c.errors, ref d.params, "This struct already has a field with this name.");
+    }
+    for (int i = 0; i < d.cases.length; i++) {
+        for (ref syntax.Param v : d.cases[i].values) {
+            int type = checker.resolve(ref p, mut ref c, v.type);
+            if (d.public_) { checkPublicType(ref p, mut ref c, v.type, type); }
+        }
+        checkRepeated(mut ref c.errors, ref d.cases[i].values, "This case already has a value with this name.");
+        for (int j = 0; j < i; j++) {
+            if (d.cases[i].name == d.cases[j].name) {
+                messages.reportRelated(mut ref c.errors, d.cases[i].at, "repeated-name",
+                                       "This enum already has a case with this name.", "", ref d.cases[i].name,
+                                       d.cases[j].at);
+            }
+        }
+    }
+}
+
+void checkDeclarations(ref syntax.Tree p, mut ref checker.Checker c) {
+    mut Map<String, long> functions = Map {};
+    mut Map<String, long> types = Map {};
+    for (int n = 0; n < p.decls.length; n++) {
+        checkDeclaration(ref p, mut ref c, n, ref p.decls[n], mut ref functions, mut ref types);
     }
     for (int i = 0; i < p.decls.length; i++) {
         mut Map<int, boolean> seen = Map {};
@@ -571,7 +615,12 @@ public void check(ref syntax.Tree p, mut ref checker.Checker c, boolean needs_ma
             }
         }
     }
-    for (int i = c.todos.length - 1; i >= 0; i--) {
+    checkTodos(ref p, mut ref c, 0);
+}
+
+// Looks at the calls in contracts from number `first` on. What they call must not act.
+public void checkTodos(ref syntax.Tree p, mut ref checker.Checker c, int first) {
+    for (int i = c.todos.length - 1; i >= first; i--) {
         int e = c.todos[i].call;
         if (c.acts[c.todos[i].to]) {
             messages.reportRelated(mut ref c.errors, p.exprs[e].at, "contract-changes",

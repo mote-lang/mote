@@ -1,5 +1,5 @@
 enum lower { Red }                              //! name-small
-struct Pair<T> { int a; }                       //! unexpected
+struct Pair<T> { int a; }                       //! not-supported
 
 void main() {
     int Big = 1;                                //! name-capital
