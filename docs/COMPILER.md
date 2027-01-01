@@ -24,6 +24,7 @@ linker or system library. It makes files for macOS and Linux, on 64-bit Intel pr
 | `compiler/check/` | names, ownership, borrowing and contracts |
 | `compiler/native/` | machine code and executable files |
 | `runtime/runtime.mt` | the runtime in Mote: memory, text, lists, maps, numbers, input, output and limits. The compiler reads it before every program |
+| `runtime/start.mt` | the helper `mote-start`, which starts a program without a file. It is compiled as a part of the runtime |
 | `std/` | the library that programs can import, in ordinary Mote |
 | `bootstrap/mac`, `bootstrap/linux` | the compiler, compiled. It builds the next one |
 | `bin/mote` | the command that connects the compiler and the program |
@@ -165,5 +166,11 @@ Measured on 2026-12-30 with small programs, on a 64-bit Intel Mac:
 Now that there is no assembler, linker or C compiler, `bin/mote run` took 630 ms for a new small program
 and 60 ms for one that was run before (one measurement each, 2026-12-31).
 
-Most of the wait is the first run of a new file, probably because macOS checks it. The larger gain is to avoid creating a new
-executable each time, or to run on a system without this delay. Linux has not been measured.
+Most of the wait was the first run of a new file, probably because macOS checks it. **Since 2027-01-01 `bin/mote run` makes no file**,
+and starts the program from memory. From the start of `bin/mote` to the end of the program, the middle of 5 to 15 measurements:
+
+| | A small program | 1,000 functions |
+|---|---|---|
+| macOS, `mote build` and the first run of the file | 366 ms | 605 ms |
+| macOS, `mote run` | 78 ms | 298 ms |
+| Linux in Docker, `mote run` | 69 ms | 290 ms |

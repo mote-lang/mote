@@ -38,7 +38,7 @@ make
 bin/mote run tests/run/items.mt
 ```
 
-`make` takes a few seconds and creates `build/mote-compiler`. `bin/mote` finds it there.
+`make` takes a few seconds and creates `build/mote-compiler`, and `build/mote-start`, which starts programs without a file. `bin/mote` finds both there.
 
 The compiler is written in Mote, so an older Mote compiler has to build it. The repository contains one for each
 system, in `bootstrap/`:

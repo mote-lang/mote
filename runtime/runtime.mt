@@ -16,6 +16,7 @@
 //   4 output length       5 output buffer       6 queue               7 queue length
 //   8 queue capacity      9 freeing now        10 next free byte     11 end of the free bytes
 //  12 check memory       13 end of the input    14 names of the files
+//  15 the first stack, with the arguments and the settings
 //  16 to 95 lists of free blocks                128 to 143 the 128 ASCII characters
 
 // ---- Memory ----
@@ -1321,6 +1322,7 @@ long $setting(long settings, ref String name) {
 // Gets the stack that the system made, which starts with the arguments and the settings. Returns a
 // larger stack for the program.
 long $begin(long stack) {
+    $store8($global(15), stack);
     $store8($global(3), 9223372036854775807);
     $store8($global(5), $pages(65536));
     for (long i = 0; i < 128; i++) { $store1($global(128) + i, i); }

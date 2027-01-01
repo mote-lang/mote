@@ -13,8 +13,8 @@ COPY bootstrap /mote/bootstrap
 COPY compiler /mote/compiler
 COPY runtime /mote/runtime
 COPY std /mote/std
-# The layout of an installed package, so that the cache is not kept in this folder.
-RUN cd /mote && make && mkdir lib && mv build/mote-compiler lib/ && rm -rf build bootstrap compiler Makefile
+# The layout of an installed package.
+RUN cd /mote && make && mkdir lib && mv build/mote-compiler build/mote-start lib/ && rm -rf build bootstrap compiler Makefile
 COPY tests/ai/judge.py /judge.py
 USER 1000
 ENV HOME=/tmp XDG_CACHE_HOME=/tmp/cache

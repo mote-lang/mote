@@ -3,6 +3,7 @@
 usage: python3 tests/run.py
 
 tests/run/*.mt       must run. `//> text` marks each line that is printed.
+                     Each also runs without a file, as `mote run` does it, and must do the same.
 tests/stop/*.mt      must stop. `//! code` marks the line where that happens.
 tests/bad/*.mt       must be rejected. `//! code` marks each expected error, and there must be no others.
 tests/syntax/*.mt    the same, for mistakes in the syntax. Several in one file also test that parsing goes on.
@@ -89,7 +90,11 @@ def run_program(path):
     if code:
         return str(lines_and_codes(out) if isinstance(out, list) else out)
     with tempfile.TemporaryDirectory() as folder:
-        r = run_program_file(f"{folder}/a", out, {**os.environ, **LIMITS, "MOTE_JSON": "1"}, 60)
+        env = {**os.environ, **LIMITS, "MOTE_JSON": "1"}
+        r = run_program_file(f"{folder}/a", out, env, 60)
+    direct = subprocess.run([ROOT / "build/mote-start"], input=out, capture_output=True, timeout=60, env=env)
+    if (direct.returncode, direct.stdout, direct.stderr) != (r.returncode, r.stdout, r.stderr):
+        return f"is different when it runs without a file: {direct.returncode} {direct.stdout[:300]} {direct.stderr[:300]}"
     wanted = "".join(line + "\n" for line in re.findall(r"//> (.*)", source))
     expected = [("", *mark) for mark in marks(source)]
     for name, text in modules:

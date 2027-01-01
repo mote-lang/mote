@@ -35,7 +35,7 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
 | **Fast compiling** | Too short to notice | works: about 0.05 seconds for a small program, and 0.25 for 1,000 functions |
 | **Memory safe** | No program can read or write memory that is not its own, or that was freed | works, as far as the compiler has no mistakes |
 | **Servers and edge devices** | Networking, files, many tasks at once, and ARM processors | missing |
-| **No disk needed** | Write, compile and run a program in memory only. `mote build` still makes the same file as always | missing, see "Working without a disk" |
+| **No disk needed** | Write, compile and run a program in memory only. `mote build` still makes the same file as always | works: see "Working without a disk" |
 
 `MEASUREMENTS.md` compares Mote with Rust, Go and C.
 
@@ -244,17 +244,23 @@ scripts. As long as Mote has no files or networking, a library can only compute:
 reach anything.
 
 ### Working without a disk
-Proposed on 2027-01-01. Source, compiler, runtime and the running program all stay in memory, and nothing is written
-to a disk. This suits devices without one, and short cycles of changing and running.
+Decided and built on 2027-01-01. `mote run` keeps the program that it makes in memory, and writes nothing to a disk. With
+`mote run -` the source comes from the input too, so that no file is needed at all. This suits devices without a disk, and
+short cycles of changing and running.
 
-- **The program is the same.** The bytes that are run are those that `mote build` would save, so a program that works in
+- **The program is the same.** The bytes that are run are those that `mote build` saves, so a program that works in
   memory works as a file.
-- **The compiler is ready for it.** It already reads a stream and writes a stream. Only `bin/mote` uses files.
-- **Linux:** the system can run a program from memory, without a name in any folder.
-- **macOS:** it has no simple way to do that. A disk in memory is the first thing to try.
-- **The program still gets a process of its own**, with limits, and never runs inside the compiler.
+- **A helper starts it.** `mote-start` gets the program from the compiler, puts each part where it belongs, over its own
+  code, and jumps to the start. So the program has a process of its own, with its limits, and never runs inside the compiler.
+- **Nothing else can start programs.** The helper is built from the runtime and is a file of its own. Mote programs and the
+  compiler did not get a new power.
+- **The same way on macOS and Linux.** On macOS it is also much faster, because the system examines every new
+  executable file: a small program runs 78 ms after a change, instead of 366.
+- **Nothing is kept between runs.** Before, `mote run` saved each program to start it faster the next time. Now it always
+  compiles, which takes about 0.25 seconds for 1,000 functions.
 
-What exists only in memory is lost in a crash, so saving must be one short command.
+A system that forbids programs to make memory executable cannot use it, and needs `mote build`. None was tried. A source that exists only in
+memory is lost in a crash, so whoever works that way must save it: Mote does not.
 
 ### Permissions
 

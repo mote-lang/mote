@@ -14,6 +14,8 @@ compile = (for m in $(MODULES:compiler/%.mt=%); do \
 	echo "text $(2) $$(wc -c < $(RUNTIME) | tr -d ' ') compiler/mote.mt" && \
 	cat $(RUNTIME) $(MODULES) compiler/mote.mt) | $(LIMITS) $(1) > $(3) || { cat $(3) >&2; exit 1; }; chmod +x $(3)
 
+all: build/mote-compiler build/mote-start
+
 build/mote-compiler: compiler/mote.mt $(MODULES) $(RUNTIME) $(OLDER)
 	@mkdir -p build
 	@$(call compile,$(OLDER),$(TARGET),build/first)
@@ -23,8 +25,14 @@ build/mote-compiler: compiler/mote.mt $(MODULES) $(RUNTIME) $(OLDER)
 	@mv build/second $@
 	@echo 'the compiler was built, and reproduces itself'
 
-.PHONY: test fuzz linux bench chain hooks package freeze clean
-test: build/mote-compiler
+# The helper that starts a program without a file. All of it belongs to the runtime, so the program itself is empty.
+build/mote-start: build/mote-compiler $(RUNTIME) runtime/start.mt
+	@(echo "text $(TARGET) $$(cat $(RUNTIME) runtime/start.mt | wc -c | tr -d ' ') start" && \
+		cat $(RUNTIME) runtime/start.mt) | $(LIMITS) build/mote-compiler > $@ || { cat $@ >&2; rm $@; exit 1; }
+	@chmod +x $@
+
+.PHONY: all test fuzz linux bench chain hooks package freeze clean
+test: all
 	python3 tests/run.py
 	python3 tests/command.py
 	python3 tests/reals.py

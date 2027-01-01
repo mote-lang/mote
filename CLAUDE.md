@@ -19,7 +19,7 @@ make freeze     # test, then store the current compiler in bootstrap/ for both s
 make hooks      # once in each clone: turns on the git hooks
 
 python3 tests/fuzz.py 2000 88     # rounds, and the seed that a failed run printed; saves to build/fuzz-failure.mt
-bin/mote run|check|build [--json] file.mt [-o program]
+bin/mote run|check|build [--json] file.mt [-o program]      # `-` reads the source from the input
 bin/mote outline compiler/typing.mt     # what a module offers, without the bodies
 ```
 
@@ -57,7 +57,8 @@ broken. The C compiler that everything started from is in `bootstrap-1` (`7ce64e
 `bin/mote` (shell) does everything with files, because Mote programs can only read standard input and write standard
 output. It sends the compiler one job line, then the runtime's source, then the program. The compiler writes an executable
 or a list of errors. For imports, it first asks the compiler which files are missing, until none are. The protocol is at
-the top of `compiler/mote.mt`.
+the top of `compiler/mote.mt`. `mote run` writes no file: it pipes the program into `build/mote-start`, which is made from
+`runtime/start.mt` and becomes that program.
 
 **`compiler/`** is a Mote program of several modules. `mote.mt` reads the job and calls the others. Every other `.mt` file in
 the folder is given to the compiler, in the order of the paths: the Makefile and `tests/chain.py` must agree on that.

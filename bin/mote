@@ -8,6 +8,8 @@ usage='usage: mote check [--json] file.mt       only look for mistakes
        mote outline [--json] file.mt     show what other files can use of it, or of std/strings
        mote version
 
+With `-` instead of a file, the program itself comes from standard input, and has no input of its own.
+`run` writes nothing to a disk.
 --json gives mistakes, and the reason why a program stopped, as JSON.
 MOTE_SECONDS (10) and MOTE_MEGABYTES (512) limit a program that is run.
 
@@ -28,13 +30,12 @@ while [ -L "$self" ]; do # follow links, so that one in a folder of PATH works
     esac
 done
 root=$(cd "$(dirname "$self")/.." && pwd) || exit 4
-if [ -x "$root/lib/mote-compiler" ]; then # an installed package, whose folder may not be writable
-    compiler=$root/lib/mote-compiler
-    cache=${XDG_CACHE_HOME:-$HOME/.cache}/mote
+if [ -x "$root/lib/mote-compiler" ]; then # an installed package
+    lib=$root/lib
 else
-    compiler=$root/build/mote-compiler
-    cache=$root/build/cache
+    lib=$root/build
 fi
+compiler=$lib/mote-compiler
 action=${1:-}
 [ $# -gt 0 ] && shift
 case $action in
@@ -49,7 +50,7 @@ while [ $# -gt 0 ]; do
     case $1 in
     --json) format=json ;;
     -o) [ $# -gt 1 ] || fail 'a name is missing after -o'; output=$2; shift ;;
-    -*) echo "$usage" >&2; exit 4 ;;
+    -?*) echo "$usage" >&2; exit 4 ;;
     *) [ -z "$file" ] || fail 'give only one file'; file=$1 ;;
     esac
     shift
@@ -61,7 +62,15 @@ if [ "$action" = outline ] && [ ! -f "$file" ]; then
     std/*) file=$root/${file%.mt}.mt ;;
     esac
 fi
-[ -f "$file" ] && [ -r "$file" ] || fail 'the file cannot be read'
+if [ "$file" = - ]; then
+    source=$(cat && echo .) # the dot keeps the empty lines at the end, which the shell would take away
+    source=${source%.}
+    exec </dev/null
+    program() { printf %s "$source"; }
+else
+    [ -f "$file" ] && [ -r "$file" ] || fail 'the file cannot be read'
+    program() { cat "$file"; }
+fi
 [ "$action" != build ] || [ -n "$output" ] || fail 'say where to put the program, with -o'
 [ -x "$compiler" ] || fail 'the compiler has not been built: run make'
 
@@ -71,12 +80,13 @@ Darwin) target=mac ;;
 *) target=linux ;;
 esac
 name=$(printf %s "$file" | tr '\n' ' ')
+[ "$file" != - ] || name=input
 limited() {
     MOTE_JSON=0 MOTE_CHECK_MEMORY=0 MOTE_SECONDS=30 MOTE_MEGABYTES=2000 "$compiler"
 }
 
 if [ "$action" = outline ]; then
-    { printf '%s outline %s\n' "$format" "$name" && cat "$file"; } | limited
+    { printf '%s outline %s\n' "$format" "$name" && program; } | limited
     case $? in
     0) exit 0 ;;
     1) exit 3 ;;
@@ -109,14 +119,14 @@ sources() {
     done
     [ $# -eq 0 ] || cat "$@"
 }
-if grep -q import "$file"; then
+if program | grep import >/dev/null; then
     new=                # each round looks only into the files that the one before it found
     asked=              # what the compiler has to know about those
-    program=$file
-    while missing=$({ printf '%s%stext imports input\n' "$known" "$asked" && sources $new && cat "$program"; } |
+    last=program
+    while missing=$({ printf '%s%stext imports input\n' "$known" "$asked" && sources $new && $last; } |
         limited 2>/dev/null) && [ -n "$missing" ]; do
         for m in $new; do known="${known}module - $m$newline"; done
-        new= asked= program=/dev/null
+        new= asked= last=true
         for m in $missing; do
             locate "$m"
             if [ -f "$path" ] && [ -r "$path" ]; then
@@ -133,7 +143,7 @@ if grep -q import "$file"; then
 fi
 if [ "$action" = check ]; then
     compile() {
-        { printf '%s%s check %s\n' "$lines" "$format" "$name" && sources $modules && cat "$file"; } | limited
+        { printf '%s%s check %s\n' "$lines" "$format" "$name" && sources $modules && program; } | limited
     }
     result=$(compile 2>/dev/null)
     code=$?
@@ -146,45 +156,40 @@ if [ "$action" = check ]; then
     fail 'the compiler stopped, so this program cannot be compiled'
 fi
 
-# Writes the program to $1, in one step, in case something else uses that file now. The compiler looks for mistakes
-# at the same time, and then its output is the list of them, which must not pass for the output of the program.
-translate() {
-    compile() {
-        { printf '%s%s %s %s %s\n' "$lines" "$format" $target $(wc -c <"$runtime") "$name" && cat "$runtime" &&
-            sources $modules && cat "$file"; } | limited
-    }
-    new=$1.$$
+# Writes the program to its output. The compiler looks for mistakes at the same time, and then its output is the list
+# of them, which must not pass for the output of the program.
+compile() {
+    { printf '%s%s %s %s %s\n' "$lines" "$format" $target $(wc -c <"$runtime") "$name" && cat "$runtime" &&
+        sources $modules && program; } | limited
+}
+stopped() {
+    compile >/dev/null # again, to show why
+    fail 'the compiler stopped, so this program cannot be compiled'
+}
+if [ "$action" = build ]; then # in one step, in case something else uses that file now
+    new=$output.$$
     true 2>/dev/null >"$new" || fail 'the program cannot be written there'
     compile >"$new" 2>/dev/null
     code=$?
     if [ $code -eq 0 ]; then
-        chmod +x "$new" && mv "$new" "$1" || exit 4
-        return
+        chmod +x "$new" && mv "$new" "$output" || exit 4
+        exit 0
     fi
     [ $code -ne 1 ] || cat "$new" >&2
     rm -f "$new"
     [ $code -ne 1 ] || exit 3
-    compile >/dev/null # again, to show why
-    fail 'the compiler stopped, so this program cannot be compiled'
-}
-if [ "$action" = build ]; then
-    translate "$output"
-    exit 0
+    stopped
 fi
 
-# A program that was run before is kept, because macOS is slow to start a new one. It had no mistakes, so there is
-# nothing to compile.
-if command -v shasum >/dev/null; then hash='shasum -a 256'; else hash=sha256sum; fi
-key=$({ printf %s "$lines" && cat "$compiler" "$runtime" && sources $modules && cat "$file"; } | $hash | cut -c1-64)
-[ ${#key} -eq 64 ] || fail 'the program could not be given a name: is sha256sum installed?'
-mkdir -p "$cache" || exit 4
-program=$cache/$key
-[ -x "$program" ] || translate "$program"
-
+# The helper gets the program from the compiler, and becomes that program: see runtime/start.mt. File 3 keeps the
+# input for it.
+[ -x "$lib/mote-start" ] || fail 'the helper that starts programs has not been built: run make'
 MOTE_JSON=0
 [ "$format" = json ] && MOTE_JSON=1
 export MOTE_JSON MOTE_SECONDS="${MOTE_SECONDS:-10}" MOTE_MEGABYTES="${MOTE_MEGABYTES:-512}"
-"$program"
+exec 3<&0
+compile 2>/dev/null 3<&- | "$lib/mote-start"
 code=$?
-[ $code -le 2 ] || fail "the program ended with code $code, which no Mote program should"
+[ $code -ne 4 ] || stopped
+[ $code -le 3 ] || fail "the program ended with code $code, which no Mote program should"
 exit $code

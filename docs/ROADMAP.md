@@ -20,7 +20,7 @@ The compiler makes executable files itself, for macOS and Linux on 64-bit Intel.
 
 1. **Step 7, done:** the size of programs, their memory and the time to compile, against Rust, Go and C. `MEASUREMENTS.md` has
    the results. Mote is small and compiles fast, but its programs run slowly.
-2. **Step 8:** write, compile and run programs in memory only, on Linux first.
+2. **Step 8, done:** compile and run programs in memory only.
 3. **Step 5, the rest:** permissions, then networking, until a small HTTP server works.
 4. **Step 6:** tasks, so that a server can answer many requests at once.
 5. **Step 9:** ARM.
@@ -37,7 +37,7 @@ The test of contracts is paused, and can go on from its saved results. Step 2 is
 | 5 | Modules and permissions, then files and networking | modules work, with `import` and `public` |
 | 6 | Tasks | not started |
 | 7 | Measurements against other languages | done, `make bench` repeats them |
-| 8 | Working without a disk | next |
+| 8 | Working without a disk | done for programs of one file, and for running all others |
 | 9 | ARM processors | not started |
 
 ## 2. Steps
@@ -129,8 +129,8 @@ and the time to run. One command repeats them, so that a change that makes Mote 
 languages is measured with its usual settings and with those for small programs.
 
 ### Step 8: Working without a disk
-`DESIGN.md` has the idea. First `mote run` on Linux without writing any file, then a way to keep the source in memory too.
-To decide: how a program is changed in this mode, and what to do on macOS.
+**Done** on macOS and Linux: `mote run` writes no file, and `mote run -` reads the program from the input. `DESIGN.md` says how. Still open
+is whether several files can be given that way, since imports are always read from files.
 
 ### Step 9: ARM
 Many edge devices and servers use 64-bit ARM. The compiler needs a second part that writes machine code. Linux comes first.

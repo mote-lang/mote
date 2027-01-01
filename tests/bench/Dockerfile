@@ -12,7 +12,7 @@ COPY bootstrap /mote/bootstrap
 COPY compiler /mote/compiler
 COPY runtime /mote/runtime
 COPY std /mote/std
-RUN cd /mote && make && mkdir lib && mv build/mote-compiler lib/ && rm -rf build bootstrap compiler Makefile
+RUN cd /mote && make && mkdir lib && mv build/mote-compiler build/mote-start lib/ && rm -rf build bootstrap compiler Makefile
 COPY tests/bench /bench
 RUN musl-gcc -O2 -static -o /measure /bench/measure.c
 CMD ["python3", "/bench/bench.py", "--inside"]
