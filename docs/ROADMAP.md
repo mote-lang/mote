@@ -33,9 +33,9 @@ the compiler itself. Self-hosting was the one exception. It was meant to wait un
 that question, but was built first.
 
 ### Step 0: Test the idea
-Find out, before building a compiler, whether AIs can cope with ownership and an unfamiliar language,
-and whether contracts catch mistakes that ordinary tests miss. `STEP0.md` has the plan, the tasks and
-the pass marks.
+Find out whether AIs can cope with ownership and an unfamiliar language, and whether contracts catch
+mistakes that ordinary tests miss. This was meant to come before the compiler. `STEP0.md` has the plan,
+the tasks, the pass marks and the cost.
 
 **If ownership is the obstacle, change that decision before building on it.** The main alternative
 is to copy values by default, with the compiler removing copies it can prove unnecessary. That is
@@ -65,7 +65,7 @@ try deliberately to escape.
 ### Step 3: Contracts
 Start by checking them at run time. Proving them in advance is a much larger project.
 
-**Repeat step 0 with Mote here.** Step 0 tested contracts only for whole programs, and not whether they
+**Test with AIs again here.** Step 0 tests contracts only for whole programs, and not whether they
 help an agent correct itself. Contracts and better errors are main claims, so this is the point to
 decide whether Mote deserves the remaining steps.
 
@@ -115,8 +115,8 @@ Decide how many may run at once, and whether they share a pool of threads.
 - The tasks, pass marks, AI models and budget. See section 6 of `STEP0.md`.
 
 ### Built one way, but not final
-- **Is a borrow written `ref` or `&`?** The compiler uses `ref`. Section 4 shows both, and part B of
-  step 0 decides. The longer programs exist in one spelling, the more a change costs.
+- **Is a borrow written `ref` or `&`?** The compiler uses `ref`. Section 4 shows both. `&` is only
+  tested if step 0 shows that `ref` is a common obstacle. The longer programs exist in one spelling, the more a change costs.
 
 ### Before step 3
 - **Changing a value in a contract.** `ensures` needs a way to mention the value from before.
@@ -155,9 +155,9 @@ These come from `AGENTIC_AI.md`.
 ## 4. `ref` or `&`
 
 The documents write borrows as `ref` and `mut ref`. The other candidate is `&` and `&mut`, as in Rust.
-Only the spelling differs: every rule in section 8 of `SYNTAX.md` stays the same. Part B of `STEP0.md`
-compares them, and the language will keep only one. **Recommended:** `ref`, unless AIs do clearly
-better with `&`.
+Only the spelling differs: every rule in section 8 of `SYNTAX.md` stays the same. The
+language will keep only one. **Recommended:** `ref`, unless step 0 shows that AIs have trouble with it
+(`STEP0.md`, section 3).
 
 | | With `ref` (current) | With `&` |
 |---|---|---|

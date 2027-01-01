@@ -1,198 +1,154 @@
-# Step 0: can AIs write a language like this, and does it help?
+# Step 0: can AIs write Mote, and does it help them?
 
-Draft, written 2026-12-30. **Nothing has been run yet**, and the compiler was built without waiting for
-it. The test is still worth doing. Mote can now run its own programs, so parts A and B could use Mote
-itself instead of the prototype and a parser: revise this plan before running it.
+Draft 2, written 2026-12-31. **Nothing has been run yet.** The first draft was made before Mote could run, and used
+another language in its place. Mote can now be tested itself, so this plan replaces it.
 
-This is the test described as step 0 in
-`ROADMAP.md`. Its purpose is to find out, before a compiler is built, whether ownership and an
-unfamiliar language stop AIs from writing correct programs, and whether Mote's main promise is worth
-that trouble.
+## 1. What the test should answer
 
-## 1. Three parts
+| Part | Question | Compared with |
+|---|---|---|
+| **A. Writing programs** | Can AIs write correct Mote with only its description, and are fewer wrong programs accepted? | Rust, Python and TypeScript |
+| **B. Contracts** | Does a contract catch more wrong programs than tests written by the same AI? | The AI's own tests |
 
-This was planned when Mote could not run, so no single test answers everything.
+It does not test permissions, which do not exist yet, or large projects.
 
-| Part | Uses | Shows | Cannot show |
-|---|---|---|---|
-| **A. Ownership** | The prototype language, which has a working compiler and the same ownership model | Whether AIs can satisfy the ownership rules and get right answers | Anything about Mote's structs, enums, text or maps |
-| **B. Syntax** | `SYNTAX.md` and a parser built from its grammar | Whether AIs write Mote's syntax, and which old habits return | Whether the programs are correct |
-| **C. Contracts** | Contracts written in TypeScript, tried on wrong programs from part A | Whether contracts catch mistakes that an AI's own tests miss | Whether Mote's own contracts would be as easy to write, or help an agent correct itself |
+**The test is unequal on purpose.** AIs have seen a great deal of Rust, Python and TypeScript, and no Mote. They
+get the whole of `SYNTAX.md` with each Mote task, and nothing for the others. This is how Mote would really be used.
 
-Part A asks whether AIs can cope with Mote. Part C asks whether one of its main claims helps them.
-**Both must give a good answer before step 1.** Part B improves the syntax and the error messages.
-
-## 2. Part A: ownership
-
-The prototype is a small language built before Mote. Its compiler is kept outside this repository.
-
-**Languages:** the prototype, Rust, Python and TypeScript. Rust matters most, because AIs know it
-well and it also has ownership. Trouble in the prototype but not in Rust points to an unfamiliar
-language, which better descriptions and errors can improve. Trouble in both points to ownership itself.
+## 2. Part A: writing programs
 
 **Each run:**
-1. The AI gets the task. For the prototype, it also gets a short description of the language with
-   examples.
-2. It writes a program, which is compiled and run on the visible examples.
-3. If anything fails, it sees the error and tries again, up to 5 attempts in total.
-4. When it says it is done, the hidden tests decide whether it is right. It never sees them.
+1. The AI gets one task with three examples of input and output. It answers with a complete program in one file.
+2. The program is compiled and tried on the three examples.
+3. If anything fails, the AI sees the error and tries again, up to 5 attempts in total.
+4. When the examples pass, the program is **accepted**. Ten hidden tests then decide whether it is right. The AI never
+   sees them.
 
-**Size:** 30 tasks, 4 languages and 2 repeats make 240 runs for each AI model. Many tasks with few
-repeats say more than the reverse, because repeats of one task tend to succeed or fail together. Use
-the same model, settings and wording of the task throughout.
+**Size:** 30 tasks, 4 languages and 2 repeats make 240 runs for each AI model. Every run uses the same wording and
+settings. Each language may use its standard library and nothing else.
 
-**Safety:** all generated programs run in a container without network access, with limits on time
-and memory. This includes the prototype ones.
+**Models:** `claude-opus-5-5`, `claude-sonnet-5-5` and `claude-haiku-5-5`, all with `medium` effort. A strong model may
+solve nearly everything in every language, which shows nothing. The smaller ones leave more room for a difference.
+All three come from one company, so the result may not hold for other AIs.
+
+**Safety:** all generated programs run in a container without network access, with limits on time and memory.
 
 ### Tasks
 
-All of them use only whole numbers and lists, because the prototype has nothing else. Reading
-numbers from the input is provided in every language, so that it is not part of the test.
+All read text from the input and print text.
 
-| | Ownership matters little | | Ownership matters more |
-|---|---|---|---|
-| 1 | Sum of the even numbers | 16 | Sort a list, then print both the original and the sorted one |
-| 2 | Largest and second largest different values | 17 | Merge two sorted lists into a new one, then print all three |
-| 3 | Primes up to N | 18 | Reverse a list in place through a separate function |
-| 4 | Position of a value by binary search | 19 | Fill a table of counts through a function, then find the highest |
-| 5 | Longest run of increasing numbers | 20 | Multiply two matrices stored as lists, then reuse one of them |
-| 6 | Greatest common divisor of a list | 21 | Add up two halves of a list in two tasks, then combine them |
-| 7 | Days between two dates | 22 | Rotate a list by K places through a function, then print both |
-| 8 | Result of a postfix calculation coded as numbers | 23 | Remove repeated values through a function, then compare with the original |
-| 9 | Largest sum of neighbouring numbers | 24 | Apply a series of changes to a list, then undo the last K |
-| 10 | Fewest coins that make an amount | 25 | Keep a heap in a list, with functions for adding and removing |
-| 11 | Digits of a number in another base | 26 | Merge sort, with separate functions for splitting and merging |
-| 12 | Length of the longest common subsequence | 27 | Exchange the contents of two lists through a function |
-| 13 | Shortest path through a grid with walls | 28 | Build running totals once, then answer several questions from them |
-| 14 | Next state of a grid in the Game of Life | 29 | Add two very long numbers stored as digits, then print all three |
-| 15 | Final balance after deposits and withdrawals, counting refused ones | 30 | Sort four parts of a list in four tasks, then merge them |
+| | Calculation | | Lists that are shared and changed | | Text and records |
+|---|---|---|---|---|---|
+| 1 | Days between two dates | 11 | Apply changes to a list, then undo the last K | 21 | Total of an invoice, with the bad lines reported |
+| 2 | Fewest coins that make an amount | 12 | A queue by priority, kept as a heap | 22 | The most frequent words, ties in alphabetical order |
+| 3 | Shortest path through a grid with walls | 13 | Merge sort that also counts exchanged pairs | 23 | Read CSV with quoted fields |
+| 4 | Longest common part of two lists, and the part itself | 14 | Multiply two matrices, then use both again | 24 | Customers and their orders, with unknown customers reported |
+| 5 | Calculate `2 * (3 + 4)` with the usual order | 15 | Join groups, and answer which are connected | 25 | Sizes of folders in a tree, from a list of paths |
+| 6 | Solve a 9 by 9 sudoku | 16 | Game of Life for N steps | 26 | Stock levels after deliveries and sales, counting refused ones |
+| 7 | Place N queens | 17 | A cache that drops what was used longest ago | 27 | Break text into lines of a given width |
+| 8 | Add and multiply very long numbers | 18 | Order of jobs that depend on each other, or the circle | 28 | Run a small list of instructions with jumps |
+| 9 | Largest total within a weight limit | 19 | Sort records by two rules, keeping ties in order | 29 | Combine opening hours that overlap |
+| 10 | Sum and product that may not fit in 64 bits | 20 | Move items between several lists, then print all | 30 | Compare two versions of a text line by line |
 
-Each needs about three visible examples and ten hidden tests. The hidden ones should include an
-empty list, a single item, repeated values, negative numbers and values large enough to overflow,
-wherever the task allows them. The expected answer for each is written down in advance.
-
-**Overflow must mean the same in every language.** Left alone, Python never overflows, TypeScript
-loses precision, and Rust depends on its build settings. So:
-
-- Every task says: if the answer does not fit the prototype's whole-number type, stop with an error
-  instead of printing a number. The hidden tests accept any error exit.
-- Rust is built with overflow checks on.
-- No test has a step that overflows on the way to an answer that fits.
-
-**Try the tasks first.** Run each once in Python. If nearly all are solved at the first attempt, the
-tasks are too easy to show a difference, so replace some with harder ones. Do this before the real
-runs, never after seeing their results.
+- **Hidden tests** include empty input, one item, repeated values, negative numbers and bad lines, where the task allows
+  them. Two separate solutions, in different languages, must agree on every expected answer before the first run.
+- **Overflow:** task 10 says that a result outside 64 bits must stop the program with an error. In every other task, all
+  steps stay below 2^53, so that no language fails only because of the size of its numbers. Rust is built with overflow
+  checks.
+- **The exact wording and all tests are committed before the first paid run**, and not changed after it.
 
 ### What to record
 
-- **Solved:** correct on all hidden tests, within 5 attempts
-- **Attempts needed**
-- **Wrong but accepted:** the AI said it was done, but the hidden tests fail. Strictness is meant to
-  reduce this number.
-- **Cause of each failed attempt:** ownership, types, syntax, run-time check or wrong logic
-- **Text used**, in tokens, since each attempt costs money
+- **Solved:** accepted, and right on all hidden tests
+- **Silent mistakes:** accepted, but a hidden test got a wrong answer and no error. Strictness is meant to reduce these
+- **Stopped:** accepted, but a hidden test ended with an error
+- **Attempts** used, and **tokens**, since each attempt costs money
+- **Cause of each failed attempt:** syntax, unknown function, types, ownership, stopped while running, or wrong answer. For
+  Mote and Rust, the code of the error decides this, and not a person
 
-## 3. Part A: the pass mark
+## 3. Pass marks for part A
 
-Proposed, and to be agreed **before** the first run:
+Proposed, and to be agreed **before** the first run. They are applied to Opus and to Sonnet separately, and both must
+pass. Haiku is reported, but does not decide.
 
-1. The prototype is no more than **20 points** behind Rust.
-2. Ownership causes fewer than **half** of the prototype's failed attempts.
+1. Mote solves no more than **20 points** less than Rust.
+2. Ownership causes fewer than **half** of Mote's failed attempts.
 
-The prototype is judged against Rust and not against a fixed score, because a fixed score would mostly
-measure how hard the tasks are. Rust itself must solve at least 80%, or the tasks are unsuitable.
-Read the table from the top. **The first row that fits decides**, so two rows can never apply at once.
+**The first row that fits decides:**
 
 | | Result | What to do |
 |---|---|---|
-| 1 | Rust solves less than 80%, and ownership causes most failed attempts in both Rust and the prototype | Change the ownership decision before building |
-| 2 | Rust solves less than 80% for any other reason | The tasks are too hard. Replace some and repeat: fix the test, not the language |
-| 3 | The prototype misses either mark | Improve the description and errors, then repeat once. If it misses again, change the ownership decision if ownership is the main cause, and otherwise stop |
-| 4 | Both marks hold | AIs can cope. Part C decides whether to go on |
+| 1 | Rust solves less than 80% | The tasks are too hard. Replace some and repeat |
+| 2 | Mark 2 is missed | Improve the errors and the description, and repeat Mote once. If it is missed again, copy values by default instead of moving them |
+| 3 | Only mark 1 is missed | Improve the errors, the description and the library, and repeat Mote once. If it is missed again, stop adding features and decide whether Mote should go on |
+| 4 | Both hold | AIs can write Mote. Go on |
 
-Python or TypeScript may do as well as the prototype, with as few wrong but accepted programs. That
-does not fail part A, but it means strictness alone has not helped. Mote's case then rests on
-contracts and permissions, which makes part C matter more.
+**Whether Mote is better** is a different question from whether it passes. That needs fewer silent mistakes than Python and
+TypeScript. If there is no difference, the strict rules have not shown their value, and Mote's case rests on contracts and
+permissions. We then say so in the README.
 
-**Do not read too much into it.** Compare languages task by task, and count tasks and not runs: there
-are 30 independent results for each language, not 60. A difference of less than about 20 points
-could be chance. If the prototype lands close to a mark, add tasks before deciding. Simple tasks also
-say little about large projects.
+**Do not read too much into it.** Two runs of one task tend to succeed or fail together, so there are 30 independent
+results for each language and not 60. A difference of less than about 20 points could be chance.
 
-## 4. Part B: syntax
+**`ref` or `&`?** The first draft tested both. That needs a second compiler, so `ref` stays for now. If a missing or wrong
+`ref` is the most common cause of failed attempts, and the error does not repair it in the next attempt, test `&` then.
 
-Give the AI `SYNTAX.md` and six tasks that need the rest of the language:
+## 4. Part B: contracts
 
-1. Total the price of a list of items (structs, lists)
-2. Count how often each word occurs (maps, text)
-3. Area of several kinds of shape (enums, `switch`, `double`)
-4. Read lines such as `pen,250,2` and report the bad ones (`Result`, `split`)
-5. Look up customers and their orders (maps, structs, `Option`)
-6. Walk a tree of folders and add up the sizes (a struct holding a list of itself)
-
-A parser checks each program and returns its errors, for up to 3 attempts. It also compares each call
-with the function's declaration, to see that `ref` and `mut ref` are where they belong. Forgetting one
-is probably the most common mistake, and it still parses. `print` is left out, because whether it needs
-`ref` depends on the type. Calling a
-function that does not exist is reported too. Below, a program is **accepted** if none of this is wrong.
-
-**Two spellings of a borrow.** Run every task with `ref` / `mut ref` and with `&` / `&mut`, 5 times each,
-which makes 60 runs. Each AI gets a version of `SYNTAX.md` in one spelling, and a parser that accepts
-only that one.
-
-- **Goal:** at least 90% are accepted within 2 attempts, with the spelling that is chosen. The third attempt
-  only shows whether the errors help.
-- **Choosing the spelling:** `&` replaces `ref` only if at least 15 points more of its programs are
-  accepted at the first attempt. Anything closer could be chance, and then `ref` stays. This mark is
-  proposed, and to be agreed before the first run.
-- **Record every habit** from another language that appears. A common one deserves its own error
-  message, or a change to the syntax.
-- **Read a sample by hand** for type mistakes and use after a move, which the parser cannot see.
-
-## 5. Part C: contracts
-
-Contracts are one of Mote's main claims, and they can be tested without Mote. The question is: **does a
-contract catch more wrong programs than tests written by the same AI?**
-
-1. **Collect programs.** Take every wrong but accepted program from part A, in any language, and as many
-   correct ones for the same tasks. At least 100 wrong ones are needed, from at least 15 tasks. If there
-   are fewer, make more by changing one detail in correct programs, such as `<` to `<=`. Report those
-   separately, because they may be easier to catch than real mistakes.
-2. **Write the checks.** The AI sees only the task, never a program. In separate runs it writes either
-   ten tests, each an input with its expected answer, or a contract in TypeScript: what must be true of
-   the input, and of the answer for that input. With 30 tasks and 2 repeats, this makes 120 short runs.
-3. **Try every check on every program for its task**, and count what is caught:
+1. **Collect programs.** Take every program from part A with a silent mistake, in any language. Add wrong ones made by
+   changing one detail in correct programs, such as `<` to `<=`, until there are 100 from at least 15 tasks. Add 100
+   correct ones. Report real and made mistakes separately, because made ones may be easier to catch.
+2. **Write the checks.** The AI sees only the task, never a program. In separate runs it writes either ten tests, each an
+   input with its expected answer, or a contract in Mote: `requires` and `ensures` lines, and any functions they need,
+   for a `solve` function whose parameters and result are given. It may repair what does not compile, as in part A.
+   30 tasks, 2 kinds and 2 repeats make 120 runs for each model.
+3. **Try each check on every program of its task.** The test program puts the answer of the collected program into `solve`,
+   so a contract can judge programs in any language. A small trial showed that this works.
 
 | | Inputs | Shows |
 |---|---|---|
-| **Own tests** | The ten the AI wrote | What agents can already do in any language |
+| **Own tests** | The ten that the AI wrote | What agents can already do in any language |
 | **Contract, same inputs** | The same ten | Whether stating a rule beats stating an answer |
 | **Contract, random inputs** | 100 random ones that the task allows | What contracts add, since tests need an expected answer for each input |
 
-A check also fails if it rejects a correct program, so record how often that happens.
+**Proposed pass mark:** contracts with random inputs catch at least **15 points** more of the wrong programs than own
+tests, and reject no more than **5%** of the correct ones. The lead must remain without the three tasks that help
+contracts most. If the mark is missed, permissions and the sandbox become Mote's main case, and come next.
 
-**Proposed pass mark**, also to be agreed before the first run: contracts with random inputs catch at
-least **15 points** more of the wrong programs than own tests, and reject no more than **5%** of the
-correct ones. The lead must remain when the three tasks that help contracts most are left out.
-Otherwise it rests on too few tasks, so add more.
+This does not show whether contracts help an agent correct itself while it works. That needs a later test.
 
-| Result | What to do |
-|---|---|
-| The mark is met | If part A passed too, go on to step 1 |
-| It is missed | Mote's case rests on permissions and the sandbox. Compare it honestly with sandboxed TypeScript before building anything. If Mote goes on, permissions come before self-hosting |
+## 5. Order and cost
 
-Also read a sample of the contracts by hand. Some will be true but say nothing, and how many do is
-worth knowing. This part does not show whether contracts help an agent correct itself while it works.
-Step 3 tests that with Mote.
+| | Runs | Opus | Sonnet | Haiku | Together |
+|---|---|---|---|---|---|
+| **Trial:** 8 other tasks, once in each language | 96 | $8 | $4 | $0.20 | **$12** |
+| **Part A** | 720 | $60 | $30 | $1.60 | **$92** |
+| **Part B** | 360 | $18 | $9 | $0.50 | **$28** |
+| Together | 1176 | $86 | $43 | $2.30 | **about $132** |
+
+Repeating Mote once after improvements would add about $23.
+
+**The trial comes first**, because the numbers above are guesses: 5,000 tokens of output for each attempt, two attempts
+for each run of part A, and fewer for part B. The trial measures them. It also shows whether the tasks are too easy, and
+finds mistakes in the test program. Its tasks are not used again, so Mote's description may be improved after it. Real
+costs could be twice the guess.
+
+**Limits:** the program that performs the runs counts what it spends. It stops at **$20** for the trial and **$200** in
+total. After the trial, the new estimate is agreed before part A starts.
+
+Prices for a million tokens, as listed on 2026-11-03: Opus $4 in and $20 out, Sonnet $2 and $10, Haiku $0.10 and $0.50.
+`SYNTAX.md` is about 13,000 tokens, but reading it again from the cache costs less than one cent for each attempt.
 
 ## 6. Before it can run
 
-- Agree the tasks, both pass marks and the mark for choosing `ref` or `&`
-- Choose the AI models, and a limit on what the test may cost
-- Write the description of the prototype, the examples and the hidden tests
-- Write the random inputs for part C, and the program that tries contracts and tests on programs
-- Write the two versions of `SYNTAX.md` for part B
-- Write the program that performs the runs
+**To agree:**
+- the tasks, the pass marks and the decisions in sections 3 and 4
+- the models and the limits on cost
 
-The parser for part B was written, in the C compiler that is now deleted. Commit `7ce64eb` still has it:
-`build/mote-seed --check --syntax-only`, with `--ampersand` for the other spelling.
+**To build, without cost:**
+- the wording, examples, hidden tests and two solutions for 30 tasks, and for 8 in the trial
+- the container with Mote, Rust, Python and TypeScript
+- the program that performs the runs, tried first with fixed answers in place of an AI
+- for part B, the `solve` functions and the random inputs
+
+All of it goes into this repository, with every program that the AIs write, so that others can check the result.
