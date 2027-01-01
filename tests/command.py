@@ -118,6 +118,59 @@ check("main with a requirement", r[0] == 2 and "stopped at line 1 [broken-requir
 write("std.mt", 'void main() { print("a".startsWith("a")); print(toUpperCase("a")); }')
 r = mote("check", "std.mt")
 check("errors point to the library", "call `strings.startsWith(...)`" in r[1] and "call `strings.upper(...)`" in r[1], r)
+write("part.mt", '''// About the file.
+// More about it.
+
+import a/used;
+import a/other;
+
+// Of the struct.
+public struct S {
+    int x;      // inside
+}
+
+// Not shown: nobody else can use it.
+int hidden() { return other.f(); }
+// Of f.
+public Option<used.T> f(ref String s,
+                        int n)
+    requires n > 0          // a note
+    requires s != "{"
+{
+    return None;
+}
+public enum E { A, B }      // behind
+''')
+r = mote("outline", "part.mt")
+check("outline", r == (0, '''// About the file.
+// More about it.
+
+import a/used;
+
+// Of the struct.
+public struct S {
+    int x;      // inside
+}
+
+// Of f.
+public Option<used.T> f(ref String s,
+                        int n)
+    requires n > 0          // a note
+    requires s != "{";
+
+public enum E { A, B }      // behind
+''', ""), r)
+r = mote("outline", "std/strings.mt")      # this folder has one too, which is not Mote
+check("outline of a file with mistakes", r[0] == 3 and "std/strings.mt:1:" in r[1], r)
+os.remove("std/strings.mt")
+r = mote("outline", "std/strings")
+check("outline of the library", r[0] == 0 and "public int count(ref String s, ref String part)\n    requires part" in r[1]
+      and "padding" not in r[1], r)
+r = mote("outline", "std/../../VERSION")
+check("outline of nothing", r[0] == 4, r)
+write("empty.mt", "")
+r = mote("outline", "empty.mt")
+check("outline of an empty file", r == (0, "// Nothing in this file is public.\n", ""), r)
 r = mote("version")
 check("version", r == (0, f"mote {(ROOT / 'VERSION').read_text()}", ""), r)
 os.symlink(ROOT / "bin/mote", "link")

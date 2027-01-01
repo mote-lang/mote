@@ -231,3 +231,8 @@ public void lex(mut ref Lexer l) {
         add(mut ref l.tokens, Token { kind: kind, text: textFrom(ref l, begin), at: at });
     }
 }
+
+public boolean startsWith(ref String text, ref String start) {
+    int size = countChars(ref start);
+    return countChars(ref text) >= size && slice(ref text, 0, size) == start;
+}
