@@ -14,7 +14,17 @@ checked at run time. Steps 0 and 2 were passed over, so two things are missing:
 
 The compiler makes executable files itself, for macOS and Linux on 64-bit Intel. The C that it started from is gone.
 
-**Next, recommended:** test contracts with AIs, then make Mote cheaper to write. Then step 2, on Linux.
+**The purpose changed on 2027-01-01:** servers and edge devices come first, and AI agents second. `DESIGN.md` has the goals.
+
+**Next, in this order:**
+
+1. **Step 7:** measure the size of programs, their memory and the time to compile, against Rust, Go and C.
+2. **Step 8:** write, compile and run programs in memory only, on Linux first.
+3. **Step 5, the rest:** permissions, then networking, until a small HTTP server works.
+4. **Step 6:** tasks, so that a server can answer many requests at once.
+5. **Step 9:** ARM.
+
+The test of contracts is paused, and can go on from its saved results. Step 2 is still needed before code that nobody reviewed is run.
 
 | Step | Builds | State |
 |---|---|---|
@@ -25,13 +35,15 @@ The compiler makes executable files itself, for macOS and Linux on 64-bit Intel.
 | 4 | Self-hosting | done |
 | 5 | Modules and permissions, then files and networking | modules work, with `import` and `public` |
 | 6 | Tasks | not started |
+| 7 | Measurements against other languages | next |
+| 8 | Working without a disk | not started |
+| 9 | ARM processors | not started |
 
 ## 2. Steps
 
-These are proposals, not commitments. The order follows one principle: **build next whatever
-teaches us most about whether agents benefit**, and not whatever is most useful for
-the compiler itself. Self-hosting was the one exception. It was meant to wait until step 3 had answered
-that question, but was built first.
+These are proposals, not commitments. The numbers are names and not the order, which is in section 1. Steps 0 to 6 were
+written when AI agents were the main purpose, and their order followed from what would teach us most about agents. Now
+the goals in `DESIGN.md` decide.
 
 ### Step 0: Test the idea
 Find out whether AIs can cope with ownership and an unfamiliar language, and whether contracts catch
@@ -110,6 +122,18 @@ adding files or networking, so that neither ever exists without them.
 ### Step 6: Tasks
 Decide how many may run at once, and whether they share a pool of threads.
 
+### Step 7: Measurements
+The same few programs in Mote, Rust, Go and C: the size of the executable, the most memory used, the time to compile
+and the time to run. One command repeats them, so that a change that makes Mote larger or slower is seen. Each of the other
+languages is measured with its usual settings and with those for small programs.
+
+### Step 8: Working without a disk
+`DESIGN.md` has the idea. First `mote run` on Linux without writing any file, then a way to keep the source in memory too.
+To decide: how a program is changed in this mode, and what to do on macOS.
+
+### Step 9: ARM
+Many edge devices and servers use 64-bit ARM. The compiler needs a second part that writes machine code. Linux comes first.
+
 ## 3. Open questions
 
 ### Before step 0
@@ -139,9 +163,8 @@ Decide how many may run at once, and whether they share a pool of threads.
 These come from `AGENTIC_AI.md`.
 
 **Purpose**
-- Is Mote for short programs that are run once, or for lasting projects that agents maintain?
-  Recommended: short programs that nobody reviews, first. Limits and strictness matter most there,
-  and the missing libraries matter least. This is not decided.
+- Decided on 2027-01-01: programs for servers and edge devices first, and code by AI agents second.
+- How small is small enough? Set marks for size, memory and time to compile after step 7.
 
 **Trust**
 - Who writes the contracts: a person, a second AI, or the same one with a person's approval?

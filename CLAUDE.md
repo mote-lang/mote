@@ -2,8 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Mote is a programming language for code written by AI agents: Java-like syntax, Rust-like ownership, no garbage
-collector. The compiler is written in Mote, compiles itself, and writes x86-64 executables for macOS and Linux directly,
+Mote is a simple, memory-safe programming language for servers and edge devices: small executables, little memory, fast
+compiling. Code written by AI agents comes second. Java-like syntax, Rust-like ownership, no garbage collector. The compiler is written in Mote, compiles itself, and writes x86-64 executables for macOS and Linux directly,
 with no C compiler, assembler, linker or system library. ARM is not supported.
 
 ## Commands

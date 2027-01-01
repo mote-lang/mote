@@ -2,11 +2,11 @@
 
 [![test](https://github.com/mote-lang/mote/actions/workflows/test.yml/badge.svg)](https://github.com/mote-lang/mote/actions/workflows/test.yml)
 
-A programming language for code written by AI agents: strict enough to catch many mistakes
-before running, and limited enough that unreviewed code can do little harm.
+A simple, memory-safe programming language for servers and edge devices. It aims for small programs that need little memory
+and compile fast, without a garbage collector. It is also meant for code written by AI agents.
 
 **Status: early, but it works.** The compiler is written in Mote and compiles itself. Programs can
-have several files, but can only print and read their input. In a [first small test](docs/STEP0.md), AIs
+have several files, but can only print and read their input: **networking, files, tasks and ARM are still missing**. In a [first small test](docs/STEP0.md), AIs
 wrote correct Mote from its description alone, but needed more tokens than for Rust. Whether Mote really helps them is still open.
 
 ```java

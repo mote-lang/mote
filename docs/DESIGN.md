@@ -4,14 +4,14 @@ Written 2026-12-30, updated 2026-12-31. The language of `SYNTAX.md` works, and i
 in Mote. Permissions, tasks and the sandbox do not exist yet. This document records what has been
 decided about the language, what is proposed, and why.
 
-Mote is a language for code written by AI agents: strict enough to catch many mistakes
-before running, and limited enough that unreviewed code can do little harm. `AGENTIC_AI.md` explains
-that purpose and its risks, `SYNTAX.md` describes how programs are written, `COMPILER.md` how the
+Mote is a simple, memory-safe language for servers and edge devices. Its programs should be small, need little memory
+and compile fast. Code written by AI agents is its second purpose: `AGENTIC_AI.md` explains that one and its risks, `SYNTAX.md` describes how programs are written, `COMPILER.md` how the
 compiler should work, and `ROADMAP.md` the order of work and what is still open.
 
 ## 1. What is decided
 
-1. **Purpose.** Mote is for code written by AI agents. When goals conflict, this one wins.
+1. **Purpose.** Mote is a simple language for server and edge programs. The goals are in the table below. Serving
+   AI agents comes second: when the two conflict, the goals in the table win. Changed on 2027-01-01. Before, AI agents came first.
 2. **Syntax similar to Java and JavaScript.** It is familiar to people and to AIs.
 3. **Ideas from Rust and Java.** Ownership and borrowing come from Rust, so there is no garbage
    collector. Number types come from Java.
@@ -24,6 +24,20 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
 8. **Simple ideas first.** There is one way to write each thing. Calls are always `add(mut ref
    items, x)`, never `items.add(x)`, and variables always state their type.
 9. **Linux is the first place where unreviewed code runs.** Development happens on a Mac.
+
+### The goals
+
+| Goal | Means | State |
+|---|---|---|
+| **Simple** | Few rules, and one way to write each thing | small, but ownership must be learned |
+| **Small programs** | A small executable file that needs nothing else | works: about 25 KB for the smallest on macOS |
+| **Little memory** | No garbage collector, and no large runtime | works for small programs, larger ones are not measured |
+| **Fast compiling** | Too short to notice | works: about 0.1 seconds for a small program |
+| **Memory safe** | No program can read or write memory that is not its own, or that was freed | works, as far as the compiler has no mistakes |
+| **Servers and edge devices** | Networking, files, many tasks at once, and ARM processors | missing |
+| **No disk needed** | Write, compile and run a program in memory only. `mote build` still makes the same file as always | missing, see "Working without a disk" |
+
+These figures are from two small programs on one Mac. A fair comparison with other languages is the next step in `ROADMAP.md`.
 
 ### What the purpose rules out
 
@@ -228,6 +242,19 @@ must not take them for instructions, just as when it reads the file itself.
 **Libraries of others**, when they come, are copied into the project as source, with checksums. There are no install
 scripts. As long as Mote has no files or networking, a library can only compute: it can be wrong or slow, but it cannot
 reach anything.
+
+### Working without a disk
+Proposed on 2027-01-01. Source, compiler, runtime and the running program all stay in memory, and nothing is written
+to a disk. This suits devices without one, and short cycles of changing and running.
+
+- **The program is the same.** The bytes that are run are those that `mote build` would save, so a program that works in
+  memory works as a file.
+- **The compiler is ready for it.** It already reads a stream and writes a stream. Only `bin/mote` uses files.
+- **Linux:** the system can run a program from memory, without a name in any folder.
+- **macOS:** it has no simple way to do that. A disk in memory is the first thing to try.
+- **The program still gets a process of its own**, with limits, and never runs inside the compiler.
+
+What exists only in memory is lost in a crash, so saving must be one short command.
 
 ### Permissions
 

@@ -2,7 +2,8 @@
 
 Written 2026-12-31. The plan was agreed before the first run. **Two trials have been run**, and section
 6 has their results: AIs write correct Mote, but need more tokens for it than for other languages. Section 7 says what should
-change because of that. The programs and all results are in `tests/ai/`.
+change because of that. **Part B was paused on 2027-01-01**, because Mote's main purpose is now another one: see
+`DESIGN.md`. Its results so far are saved, and it can go on. The programs and all results are in `tests/ai/`.
 
 ## 1. What the test should answer
 
