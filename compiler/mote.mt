@@ -251,7 +251,7 @@ Result<void> main() {
         tokens: [], i: 0, imports: Map {}, words: lexer.languageWords(),
         tree: syntax.Tree { paths: [""], imports: [], decls: [], exprs: [], types: [], calls: [] },
         errors: messages.Errors { list: [], budget: 5_000_000 }, nest: 0, loops: 0, in_switch: false, no_struct: false,
-        counters: []
+        counters: [], functions: []
     };
     if (native) { parseSource(mut ref p, 0, ref job.runtime, true)?; }
     int trusted = p.tree.exprs.length;

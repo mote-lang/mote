@@ -48,6 +48,11 @@ public int checkPlace(ref syntax.Tree p, mut ref checker.Checker c, int e, boole
     long at = p.exprs[e].at;
     int left = p.exprs[e].left;
     if (p.exprs[e].kind == "name") {
+        if (p.exprs[e].prefix != "" || has(ref c.function_params, ref p.exprs[e].text)) {
+            messages.report(mut ref c.errors, at, "function-as-value", "A function is not a value.",
+                            "Call it, or give its name to a function that takes one.", ref p.exprs[e].text);
+            return 0;
+        }
         int v = checker.findVar(ref c, ref p.exprs[e].text);
         if (v < 0) {
             messages.report(mut ref c.errors, at, "unknown-name", "There is no variable with this name here.",
@@ -551,7 +556,108 @@ int checkArgument(ref syntax.Tree p, mut ref checker.Checker c, int e, int f, in
     return checkPlace(ref p, mut ref c, value, false);
 }
 
-// A call to a function for any type. Each `T` is what the first argument that mentions it says, or else what the
+// The function that an argument names, or -1 after an error.
+int namedFunction(ref syntax.Tree p, mut ref checker.Checker c, int value) {
+    long at = p.exprs[value].at;
+    String name = copy(ref p.exprs[value].text);
+    String prefix = copy(ref p.exprs[value].prefix);
+    if (p.exprs[value].kind != "name") {
+        messages.report(mut ref c.errors, at, "needs-function", "The name of a function was expected here.",
+                        "Declare a function and pass its name, without `(`.", "");
+        return -1;
+    }
+    if (p.exprs[value].callee >= 0) { return p.exprs[value].callee; }
+    if (prefix == "" && has(ref c.function_params, ref name)) {
+        return orElse(get(ref c.function_params, ref name), -1);
+    }
+    int g = checker.lookUp(ref c, ref c.functions, at, ref prefix, ref name);
+    if (g < 0) {
+        messages.report(mut ref c.errors, at, "unknown-function", "There is no function with this name to pass.",
+                        "Declare it. A built-in function cannot be passed, but one of your own can call it.", ref name);
+        messages.suggest(mut ref c.errors, at, ref name,
+                         checker.visible(ref p, ref c, "function", at, ref prefix));
+        return -1;
+    }
+    checker.checkPublic(ref p, mut ref c.errors, at, ref prefix, g);
+    mut boolean open = p.decls[g].type_params.length > 0;
+    for (ref syntax.Param param : p.decls[g].params) { open = open || param.decl >= 0; }
+    for (ref syntax.Contract k : p.decls[g].contracts) { open = open || !k.ensures_; }
+    if (open) {
+        messages.reportRelated(mut ref c.errors, at, "cannot-pass",
+                               "A function with a `requires`, a `<T>` or functions of its own cannot be passed.",
+                               "Pass one that calls it.", ref name, p.decls[g].at);
+        return -1;
+    }
+    return g;
+}
+
+// The form of a function for an error, such as `boolean (ref Item, ref Item)`, with the types that are known.
+String formOf(ref syntax.Tree p, mut ref checker.Checker c, int g, int f, ref List<int> known) {
+    mut List<String> parts = [];
+    for (ref syntax.Param param : p.decls[g].params) {
+        String type = formType(ref p, mut ref c, param.type, f, ref known);
+        if (param.mark == "" || param.mark == "mut") {
+            add(mut ref parts, type);
+        } else {
+            add(mut ref parts, param.mark + " " + type);
+        }
+    }
+    return formType(ref p, mut ref c, p.decls[g].result, f, ref known) + " (" + join(ref parts, ", ") + ")";
+}
+
+String formType(ref syntax.Tree p, mut ref checker.Checker c, int node, int f, ref List<int> known) {
+    int pattern = c.types.written[node];
+    int type = typing.fill(mut ref c.types, pattern, f, ref known);
+    if (type == 0) { return typing.typeName(ref p, ref c.types, pattern); }
+    return typing.typeName(ref p, ref c.types, type);
+}
+
+boolean sameMark(ref String a, ref String b) {
+    return a == b || ((a == "" || a == "mut") && (b == "" || b == "mut"));
+}
+
+// Checks argument `n`, which must name a function of the form that `f` asks for. Returns the function, or -1.
+int checkPassed(ref syntax.Tree p, mut ref checker.Checker c, int e, int f, int n, mut ref List<int> known) {
+    int value = p.exprs[e].items[n].value;
+    int wanted = p.decls[f].params[n].decl;
+    int g = namedFunction(ref p, mut ref c, value);
+    if (g < 0) { return -1; }
+    mut boolean same = p.decls[g].params.length == p.decls[wanted].params.length;
+    for (int k = 0; same && k < p.decls[g].params.length; k++) {
+        int pattern = c.types.written[p.decls[wanted].params[k].type];
+        int found = c.types.written[p.decls[g].params[k].type];
+        if (pattern == 0 || found == 0) { return -1; }          // this was reported already
+        same = sameMark(ref p.decls[wanted].params[k].mark, ref p.decls[g].params[k].mark)
+            && typing.learn(ref c.types, pattern, found, f, mut ref known);
+    }
+    int pattern = c.types.written[p.decls[wanted].result];
+    int found = c.types.written[p.decls[g].result];
+    if (pattern == 0 || found == 0) { return -1; }
+    if (!same || !typing.learn(ref c.types, pattern, found, f, mut ref known)) {
+        String asked = formOf(ref p, mut ref c, wanted, f, ref known);
+        String given = formOf(ref p, mut ref c, g, f, ref known);
+        messages.reportTypes(mut ref c.errors, p.exprs[value].at, "wrong-function",
+                             "This function does not have the form that is asked for.",
+                             "The types and the marks must be exactly the same.", ref asked, ref given);
+        return -1;
+    }
+    if (c.in_contract) {
+        add(mut ref c.todos, checker.Todo { call: e, to: g });
+    } else {                                // whoever passes a function may as well call it
+        add(mut ref c.callees[c.current], g);
+    }
+    return g;
+}
+
+boolean isOpen(ref syntax.Tree p, int f) {
+    if (p.decls[f].type_params.length > 0) { return true; }
+    for (ref syntax.Param param : p.decls[f].params) {
+        if (param.decl >= 0) { return true; }
+    }
+    return false;
+}
+
+// A call to a function for any type, or one that is given functions. Each `T` is what the first argument that mentions it says, or else what the
 // wanted type says. Returns the type of the result, or 0 after an error.
 int checkOpenCall(ref syntax.Tree p, mut ref checker.Checker c, int e, int f, int want, int call) {
     long at = p.exprs[e].at;
@@ -559,7 +665,13 @@ int checkOpenCall(ref syntax.Tree p, mut ref checker.Checker c, int e, int f, in
     mut List<int> known = [];
     for (int k = 0; k < params; k++) { add(mut ref known, 0); }
     mut boolean good = true;
+    mut List<int> passed = [];
     for (int n = 0; n < p.decls[f].params.length; n++) {
+        if (p.decls[f].params[n].decl >= 0) {
+            int g = checkPassed(ref p, mut ref c, e, f, n, mut ref known);
+            if (g < 0) { good = false; } else { add(mut ref passed, g); }
+            continue;
+        }
         int pattern = c.types.written[p.decls[f].params[n].type];
         int type = typing.fill(mut ref c.types, pattern, f, ref known);
         int found = checkArgument(ref p, mut ref c, e, f, n, type, call);
@@ -589,8 +701,10 @@ int checkOpenCall(ref syntax.Tree p, mut ref checker.Checker c, int e, int f, in
             return 0;
         }
     }
-    // Inside another function for any type, the types are known only once that one is copied.
-    if (c.type_params.length == 0) { add(mut ref c.wants, checker.Want { call: e, to: f, types: copy(ref known) }); }
+    // Inside another function of this kind, all this is known only once that one is copied.
+    if (!isOpen(ref p, c.current)) {
+        add(mut ref c.wants, checker.Want { call: e, to: f, types: copy(ref known), functions: passed });
+    }
     return typing.fill(mut ref c.types, result, f, ref known);
 }
 
@@ -608,9 +722,9 @@ int checkCall(ref syntax.Tree p, mut ref checker.Checker c, int e, int want) {
                 checkValue(ref p, mut ref c, a.value, 0);
             }
         }
-        if (f >= 0 && p.decls[f].type_params.length == 0) { result = c.types.written[p.decls[f].result]; }
+        if (f >= 0 && !isOpen(ref p, f)) { result = c.types.written[p.decls[f].result]; }
     } else if (f >= 0) {
-        if (p.decls[f].type_params.length > 0) {
+        if (isOpen(ref p, f)) {
             result = checkOpenCall(ref p, mut ref c, e, f, want, call);
         } else {
             for (int n = 0; n < p.decls[f].params.length; n++) {

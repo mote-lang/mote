@@ -94,12 +94,13 @@ deleted. `COMPILER.md` section 3 says where to find it.
    design. The rule against circles cost nothing: only two small functions had to move. Of 440 declarations, 184
    became public. The price of always writing the module's name is long lines, above all in lists of parameters.
 2. **Started:** a small standard library in ordinary Mote, without raw memory. `std/strings` has the text functions that
-   were missing. Calls to functions and methods that other languages have, such as `toUpperCase`, get an error that
+   were missing, and `std/lists` a few for lists. Calls to functions and methods that other languages have, such as `toUpperCase`, get an error that
    names the right one.
 3. **Done:** `mote outline file.mt` shows only the public declarations, contracts and comments, so that an agent need
    not read a whole library.
-4. **Started:** functions and types that take a type. Functions work: `void reverse<T>(mut ref List<T> items)`. Without them a library cannot offer `Set<T>`, or sort any list by a rule. The
-   second also needs a way to pass a function. `GENERICS.md` has the stages.
+4. **Started:** functions that take a type, such as `void reverse<T>(mut ref List<T> items)`, and functions that are
+   given to functions both work, and `std/lists` can sort by any rule. Structs and enums that take a type, such as
+   `Set<T>`, wait for a test with AIs. `GENERICS.md` has the stages and the reasons.
 5. Libraries of others, together with permissions.
 
 Permissions belong to modules, so programs of several files come first. Design permissions before
@@ -124,7 +125,6 @@ Decide how many may run at once, and whether they share a pool of threads.
 - **Text.** `String` has no `length`, because languages disagree on what it counts. The two counting
   functions say it plainly. What people see as one character, such as some emoji, can be several to
   `countChars`. Changing between capital and small letters, and replacing text, are not covered.
-- **Sorting structs** needs a way to say which comes first, and functions cannot be passed as values.
 - **Named constants.** There are none, because there are no globals. The compiler writes the numbers of
   its types as plain `7`, which is hard to read. A constant could be allowed without allowing globals.
 - **Syntax for later features.** Permissions, tasks and bitwise operators have none yet.

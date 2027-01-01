@@ -21,8 +21,8 @@ public String fixFor(ref String name, ref String other) {
         "includes:contains lastIndexOf:findLast replaceAll:replace toUpperCase:upper toUpper:upper "
             + "toLowerCase:lower toLower:lower padLeft:padStart padRight:padEnd splitlines:lines lstrip:trimStart "
             + "rstrip:trimEnd");
-    String lists = "reverse indexOf contains unique";
-    String list = inLibrary(ref name, ref lists, "reversed:reverse includes:contains distinct:unique dedup:unique");
+    String lists = "reverse indexOf contains unique sortBy";
+    String list = inLibrary(ref name, ref lists, "reversed:reverse includes:contains distinct:unique dedup:unique sorted:sortBy sortWith:sortBy");
     mut String fix = "";
     if (text != "") {
         fix = "For text, write `import std/strings;` at the top, and call `strings." + text + "(...)`.";

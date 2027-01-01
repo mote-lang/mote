@@ -1,7 +1,7 @@
 # Mote: functions and types for any type
 
 Written 2026-12-31 and decided the same day. This is item 4 of step 5 in `ROADMAP.md`. Section 5 says what works so
-far, and section 20 of `SYNTAX.md` has the rules of that. The examples of the rest are marked as plain text, because the
+far, and sections 20 and 21 of `SYNTAX.md` have the rules of that. The examples of the rest are marked as plain text, because the
 compiler rejects them today.
 
 ## 1. The problem
@@ -134,16 +134,19 @@ Three stages, each useful alone. After any of them the work can stop:
 | Stage | Brings | State |
 |---|---|---|
 | 1 | Functions with `<T>` and `<key T>`, and `std/lists` with `reverse`, `indexOf`, `contains` and `unique` | done |
-| 2 | Functions as arguments, and then `lists.sortBy` | next |
+| 2 | Functions as arguments, and then `lists.sortBy` | done |
 | 3 | Structs and enums with `<T>`, and then `std/sets` | after a test with AIs |
 
-**Each type gets its own copy of the function.** `reverse` for `List<int>` and for `List<Item>` are two functions in the
+**Each type, and each function that is given, gets its own copy.** `reverse` for `List<int>` and for `List<Item>` are two functions in the
 program. They are as fast as if they were written by hand, and the cost is a larger file.
 
 **The copies are made in the tree, not in the generator.** The first plan was that the generator replaces `T` wherever
 it reads a type. One forgotten place would have given wrong machine code and no error. Instead, `check/instances.mt` copies
 the function with the type in place of `T`, and the copy is checked like any other function. Every expression then has one
 fixed type, as before, and the generator hardly changed.
+
+**A function that is given is filled in the same way.** In the copy of `sortBy` for `cheaper`, `before(...)` simply calls
+`cheaper`. So no addresses are passed or called, and the checker knows exactly what a contract calls.
 
 - **Checking twice is also a safety net.** If the copy has an error that the function did not have, the compiler stops.
 - **Numbers in place of `T`.** `T` is owned, but an `int` is copied. So `for (T x : items)` takes the list, while the same

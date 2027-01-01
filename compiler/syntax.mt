@@ -21,6 +21,7 @@ public struct Expr {
     int right;
     List<Item> items;
     int depth;
+    int callee;                 // the function that it means, if its name does not say it, or -1
 }
 
 public struct Item {                   // an argument, a field with its value, or a list item
@@ -58,10 +59,11 @@ public struct Arm {
 }
 
 public struct Param {                  // also a struct field, or a value carried by an enum case
-    String mark;
+    String mark;                // or `function`
     long at;
-    int type;
+    int type;                   // of a function: what it returns
     String name;
+    int decl;                   // of a function: the declaration with its parameters, or -1
 }
 
 public struct Contract {
@@ -77,7 +79,7 @@ public struct EnumCase { long at; String name; List<Param> values; }
 public struct TypeParam { long at; String name; boolean key; }      // `T` or `key T` after the name of a function
 
 public struct Decl {
-    String kind;                // struct, enum, function
+    String kind;                // struct, enum, function; or parameter, for a function that is given to another
     boolean public_;            // other files can use it
     long at;
     String name;
@@ -91,6 +93,7 @@ public struct Decl {
     int end_expr;
     int first_type;
     int end_type;
+    int parent;                 // of a parameter: the function that it is given to
 }
 
 public struct Import { long at; String path; String name; }        // `shop/prices` is used as `prices`

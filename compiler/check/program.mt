@@ -434,6 +434,7 @@ public void checkFunction(ref syntax.Tree p, mut ref checker.Checker c, int f) {
     c.loops = [];
     c.reached = true;
     for (ref syntax.Param param : p.decls[f].params) {
+        if (param.decl >= 0) { continue; }
         checker.declare(mut ref c, ref param.name, param.at, c.types.written[param.type],
                         param.mark == "mut" || param.mark == "mut ref", param.mark == "ref" || param.mark == "mut ref");
         checker.useLastVar(mut ref c);
@@ -501,6 +502,13 @@ void checkTypeParams(ref syntax.Tree p, mut ref checker.Checker c, int n) {
     for (ref syntax.TypeParam t : p.decls[n].type_params) {
         mut boolean used = usesType(ref p, p.decls[n].result, ref t.name);
         for (ref syntax.Param param : p.decls[n].params) { used = used || usesType(ref p, param.type, ref t.name); }
+        for (ref syntax.Param param : p.decls[n].params) {
+            if (param.decl >= 0) {
+                for (ref syntax.Param inner : p.decls[param.decl].params) {
+                    used = used || usesType(ref p, inner.type, ref t.name);
+                }
+            }
+        }
         if (!used) {
             messages.report(mut ref c.errors, t.at, "needs-type", "No parameter and no result mentions this type.",
                             "Remove it, because a call could not say what it is.", ref t.name);
@@ -531,7 +539,7 @@ void checkDeclaration(ref syntax.Tree p, mut ref checker.Checker c, int n, ref s
     if (d.kind == "function") {
         old = orElse(get(ref functions, ref key), 0);
         if (old == 0) { put(mut ref functions, key, d.at); }
-    } else {
+    } else if (d.kind != "parameter") {
         old = orElse(get(ref types, ref key), 0);
         if (old == 0) { put(mut ref types, key, d.at); }
     }
@@ -607,7 +615,12 @@ public void check(ref syntax.Tree p, mut ref checker.Checker c, boolean needs_ma
             }
         }
     }
-    for (int i = c.todos.length - 1; i >= 0; i--) {
+    checkTodos(ref p, mut ref c, 0);
+}
+
+// Looks at the calls in contracts from number `first` on. What they call must not act.
+public void checkTodos(ref syntax.Tree p, mut ref checker.Checker c, int first) {
+    for (int i = c.todos.length - 1; i >= first; i--) {
         int e = c.todos[i].call;
         if (c.acts[c.todos[i].to]) {
             messages.reportRelated(mut ref c.errors, p.exprs[e].at, "contract-changes",
