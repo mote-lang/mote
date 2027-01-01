@@ -93,6 +93,10 @@ have to be believed: from that commit on, each one can be rebuilt with the one b
   `bootstrap/`. That finds new mistakes, but not ones that both have.
 - **It is not optimised much.** Up to five much-used values of a function are kept in registers. A test with
   calls, lists and maps took about twice as long as through `cc -O2`.
+- **Jumps are written in their long form first**, and `shorten` in `executable.mt` makes them shorter once a function is
+  complete. So the distance between two places is not known while instructions are written: use a label, and never count bytes.
+- **Addresses of texts and globals are filled in at the end**, from `data_fixes`. On Linux the texts start inside a page,
+  right after the code. Each text also holds its own address, which has to be moved with it.
 - **The files are static**, at fixed addresses, and call the system directly. Apple does not promise that
   such calls stay the same between versions of macOS. Linux does.
 

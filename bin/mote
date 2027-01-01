@@ -131,37 +131,49 @@ if grep -q import "$file"; then
         modules="$modules $new"
     done
 fi
-compile() {
-    { printf '%s%s %s %s\n' "$lines" "$format" check "$name" && sources $modules && cat "$file"; } | limited
-}
-result=$(compile 2>/dev/null)
-code=$?
-if [ $code -eq 1 ]; then
-    # Only `check` writes mistakes as its output. Elsewhere they must not pass for the output of the program.
-    if [ "$action" = check ]; then printf '%s\n' "$result"; else printf '%s\n' "$result" >&2; fi
-    exit 3
-elif [ $code -ne 0 ]; then
+if [ "$action" = check ]; then
+    compile() {
+        { printf '%s%s check %s\n' "$lines" "$format" "$name" && sources $modules && cat "$file"; } | limited
+    }
+    result=$(compile 2>/dev/null)
+    code=$?
+    [ -z "$result" ] || [ $code -gt 1 ] || printf '%s\n' "$result"
+    case $code in
+    0) exit 0 ;;
+    1) exit 3 ;;
+    esac
     compile >/dev/null # again, to show why
     fail 'the compiler stopped, so this program cannot be compiled'
 fi
-if [ "$action" = check ]; then
-    [ -z "$result" ] || printf '%s\n' "$result"
-    exit 0
-fi
 
-# Writes the program to $1, in one step, in case something else uses that file now.
+# Writes the program to $1, in one step, in case something else uses that file now. The compiler looks for mistakes
+# at the same time, and then its output is the list of them, which must not pass for the output of the program.
 translate() {
-    { printf '%stext %s %s input\n' "$lines" $target $(wc -c <"$runtime") && cat "$runtime" && sources $modules && cat "$file"; } |
-        limited >"$1.$$" ||
-        fail 'the compiler stopped, so this program cannot be compiled'
-    chmod +x "$1.$$" && mv "$1.$$" "$1" || exit 4
+    compile() {
+        { printf '%s%s %s %s %s\n' "$lines" "$format" $target $(wc -c <"$runtime") "$name" && cat "$runtime" &&
+            sources $modules && cat "$file"; } | limited
+    }
+    new=$1.$$
+    true 2>/dev/null >"$new" || fail 'the program cannot be written there'
+    compile >"$new" 2>/dev/null
+    code=$?
+    if [ $code -eq 0 ]; then
+        chmod +x "$new" && mv "$new" "$1" || exit 4
+        return
+    fi
+    [ $code -ne 1 ] || cat "$new" >&2
+    rm -f "$new"
+    [ $code -ne 1 ] || exit 3
+    compile >/dev/null # again, to show why
+    fail 'the compiler stopped, so this program cannot be compiled'
 }
 if [ "$action" = build ]; then
     translate "$output"
     exit 0
 fi
 
-# A program that was run before is kept, because macOS is slow to start a new one.
+# A program that was run before is kept, because macOS is slow to start a new one. It had no mistakes, so there is
+# nothing to compile.
 if command -v shasum >/dev/null; then hash='shasum -a 256'; else hash=sha256sum; fi
 key=$({ printf %s "$lines" && cat "$compiler" "$runtime" && sources $modules && cat "$file"; } | $hash | cut -c1-64)
 [ ${#key} -eq 64 ] || fail 'the program could not be given a name: is sha256sum installed?'

@@ -30,9 +30,9 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
 | Goal | Means | State |
 |---|---|---|
 | **Simple** | Few rules, and one way to write each thing | small, but ownership must be learned |
-| **Small programs** | A small executable file that needs nothing else | works: 24 KB for the smallest. Larger programs have about three times the machine code of C |
+| **Small programs** | A small executable file that needs nothing else | works: 14 KB for the smallest on Linux. Larger programs take about twice as much as in C |
 | **Little memory** | No garbage collector, and no large runtime | works for small programs, but text and growing lists need more than in C or Rust |
-| **Fast compiling** | Too short to notice | works: about 0.05 seconds for a small program, and 0.5 for 1,000 functions |
+| **Fast compiling** | Too short to notice | works: about 0.05 seconds for a small program, and 0.25 for 1,000 functions |
 | **Memory safe** | No program can read or write memory that is not its own, or that was freed | works, as far as the compiler has no mistakes |
 | **Servers and edge devices** | Networking, files, many tasks at once, and ARM processors | missing |
 | **No disk needed** | Write, compile and run a program in memory only. `mote build` still makes the same file as always | missing, see "Working without a disk" |

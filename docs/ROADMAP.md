@@ -19,7 +19,7 @@ The compiler makes executable files itself, for macOS and Linux on 64-bit Intel.
 **Next, in this order:**
 
 1. **Step 7, done:** the size of programs, their memory and the time to compile, against Rust, Go and C. `MEASUREMENTS.md` has
-   the results. Mote is small and compiles fast, but its machine code is long and slow.
+   the results. Mote is small and compiles fast, but its programs run slowly.
 2. **Step 8:** write, compile and run programs in memory only, on Linux first.
 3. **Step 5, the rest:** permissions, then networking, until a small HTTP server works.
 4. **Step 6:** tasks, so that a server can answer many requests at once.

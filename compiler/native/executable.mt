@@ -52,6 +52,96 @@ void chooseRegisters(ref emit.Native n, mut ref x86.Code o) {
     }
 }
 
+// How many of the jumps, which are in order, start before `at`.
+int jumpsBefore(ref List<int> starts, int at) {
+    mut int low = 0;
+    mut int high = starts.length;
+    while (low < high) {
+        int middle = (low + high) / 2;
+        if (starts[middle] < at) { low = middle + 1; } else { high = middle; }
+    }
+    return low;
+}
+
+// Moves the fixes from number `first` on to where their bytes are now.
+void moveFixes(mut ref List<x86.Fix> fixes, int first, ref List<int> starts, ref List<int> gone) {
+    for (int k = first; k < fixes.length; k++) { fixes[k].at -= gone[jumpsBefore(ref starts, fixes[k].at)]; }
+}
+
+// Fills in the jumps of a function, which is the last one so far. A jump over less than 128 bytes needs only 2, and
+// one to the next instruction is left out. That can bring others near enough, so it is tried until nothing changes.
+// Every step makes all distances shorter or leaves them, so what was short enough once stays so.
+void shorten(mut ref x86.Code o, ref List<int> stub_at, int first_unit_fix, int first_data_fix) {
+    int count = o.label_fixes.length;
+    if (count == 0) { return; }
+    mut List<int> starts = [];
+    mut List<int> full = [];                // the size of the long form
+    mut List<int> sizes = [];
+    for (ref x86.Fix f : o.label_fixes) {
+        mut int size = 6;
+        if (o.bytes[f.at - 1] == 233) { size = 5; }
+        add(mut ref starts, f.at + 4 - size);
+        add(mut ref full, size);
+        add(mut ref sizes, size);
+    }
+    mut List<int> goals = [];
+    mut List<int> passed = [];              // how many jumps start before the goal
+    for (ref x86.Fix f : o.label_fixes) {
+        mut int goal = 0;
+        if (f.target < 0) { goal = stub_at[-1 - f.target]; } else { goal = o.labels[f.target]; }
+        add(mut ref goals, goal);
+        add(mut ref passed, jumpsBefore(ref starts, goal));
+    }
+    mut List<int> gone = [0];               // how many bytes the jumps before each one have lost
+    for (int k = 0; k < count; k++) { add(mut ref gone, 0); }
+    mut boolean again = true;
+    while (again) {
+        again = false;
+        for (int k = 0; k < count; k++) {
+            int distance = goals[k] - gone[passed[k]] - (starts[k] - gone[k] + sizes[k]);
+            mut int size = sizes[k];
+            if (distance >= -128 && distance < 128) { size = 2; }
+            if (goals[k] > starts[k] && distance == 0) { size = 0; }
+            if (size < sizes[k]) {
+                sizes[k] = size;
+                again = true;
+            }
+        }
+        for (int k = 0; k < count; k++) { gone[k + 1] = gone[k] + full[k] - sizes[k]; }
+    }
+    mut int to = starts[0];
+    mut int from = starts[0];
+    for (int k = 0; k <= count; k++) {
+        mut int until = o.bytes.length;
+        if (k < count) { until = starts[k]; }
+        while (from < until) {
+            o.bytes[to] = o.bytes[from];
+            to += 1;
+            from += 1;
+        }
+        if (k < count) {
+            int distance = goals[k] - gone[passed[k]] - (to + sizes[k]);
+            if (sizes[k] == 2) {
+                if (full[k] == 5) { o.bytes[to] = 235; } else { o.bytes[to] = toByte(o.bytes[from + 1] - 16); }
+                o.bytes[to + 1] = toByte((distance + 256) % 256);
+            }
+            if (sizes[k] > 2) {
+                for (int i = 0; i < sizes[k] - 4; i++) { o.bytes[to + i] = o.bytes[from + i]; }
+                x86.putNumber(mut ref o.bytes, to + sizes[k] - 4, distance);
+            }
+            to += sizes[k];
+            from += full[k];
+        }
+    }
+    while (o.bytes.length > to) { removeLast(mut ref o.bytes); }
+    moveFixes(mut ref o.unit_fixes, first_unit_fix, ref starts, ref gone);
+    moveFixes(mut ref o.data_fixes, first_data_fix, ref starts, ref gone);
+}
+
+void growStack(mut ref x86.Code o, int by) {
+    if (by > 0) { x86.withNumber(mut ref o, true, 129, 5, 4, by); }
+}
+
 void assemble(ref emit.Native n, mut ref x86.Code o, int unit, int too_deep, ref List<int> stop_units) {
     o.labels = [];
     for (int i = 0; i <= n.labels; i++) { add(mut ref o.labels, -1); }
@@ -67,18 +157,23 @@ void assemble(ref emit.Native n, mut ref x86.Code o, int unit, int too_deep, ref
     o.saved_at = -n.most - 8;
     int size = emit.roundUp(n.most + 8 * o.saved.length + 8 * most_args, 16);
     o.units[unit] = o.bytes.length;
+    int first_unit_fix = o.unit_fixes.length;
+    int first_data_fix = o.data_fixes.length;
     x86.emitBytes(mut ref o, [85, 72, 137, 229]);
     if (!n.quiet) {
         x86.onMemory(mut ref o, 0, true, 141, 0, 4, -size);
-        x86.number(mut ref o, 1, x86.globalBase(o.linux));
+        x86.addressOf(mut ref o, 1, -1);
         x86.onMemory(mut ref o, 0, true, 59, 0, 1, 0);
         x86.stopIf(mut ref o, 2, 3, too_deep, -1, -1);
     }
-    if (size > 0) {
-        x86.onRegister(mut ref o, 0, true, 129, 5, 4);
-        x86.addNumber(mut ref o.bytes, size, 4);
+    if (x86.pushes(ref o)) {
+        growStack(mut ref o, n.most);
+        for (int reg : copy(ref o.saved)) { x86.pushOrPop(mut ref o, 80, reg); }
+        growStack(mut ref o, size - n.most - 8 * o.saved.length);
+    } else {
+        growStack(mut ref o, size);
+        for (int k = 0; k < o.saved.length; k++) { x86.storeTo(mut ref o, o.saved[k], 5, o.saved_at - 8 * k, 8); }
     }
-    for (int k = 0; k < o.saved.length; k++) { x86.storeTo(mut ref o, o.saved[k], 5, o.saved_at - 8 * k, 8); }
     for (ref emit.Cell c : n.cells) {
         if (c.offset > 0 && has(ref o.registers, c.offset)) {
             x86.loadFrom(mut ref o, orElse(get(ref o.registers, c.offset), 0), 5, c.offset, c.width);
@@ -89,6 +184,7 @@ void assemble(ref emit.Native n, mut ref x86.Code o, int unit, int too_deep, ref
     // The stubs, which push what the runtime needs to know and call it.
     List<x86.Stub> stubs = copy(ref o.stubs);
     mut List<int> stub_at = [];
+    mut List<int> calls = [-1, -1, -1, -1];     // the label of the call for each kind, which the later ones jump to
     for (ref x86.Stub s : stubs) {
         add(mut ref stub_at, o.bytes.length);
         if (s.kind == 2) {
@@ -98,17 +194,15 @@ void assemble(ref emit.Native n, mut ref x86.Code o, int unit, int too_deep, ref
         }
         x86.one(mut ref o, 104);
         x86.addNumber(mut ref o.bytes, s.line, 4);
-        x86.callTo(mut ref o, stop_units[s.kind]);
-    }
-    for (int k = 0; k < o.label_fixes.length; k++) {
-        int at = o.label_fixes[k].at;
-        int target = o.label_fixes[k].target;
-        if (target < 0) {
-            x86.putNumber(mut ref o.bytes, at, stub_at[-1 - target] - at - 4);
+        if (calls[s.kind] < 0) {
+            calls[s.kind] = x86.newLabel(mut ref o);
+            x86.putLabel(mut ref o, calls[s.kind]);
+            x86.callTo(mut ref o, stop_units[s.kind]);
         } else {
-            x86.putNumber(mut ref o.bytes, at, o.labels[target] - at - 4);
+            x86.jumpTo(mut ref o, -1, calls[s.kind]);
         }
     }
+    shorten(mut ref o, ref stub_at, first_unit_fix, first_data_fix);
 }
 
 // Returns a complete executable file.
@@ -122,7 +216,7 @@ public List<byte> generateNative(ref syntax.Tree p, checker.Checker c, boolean l
         if (typing.caseCount(ref p, ref n.c.types, type) > 0) { emit.nativeBoxed(ref p, mut ref n, type); }
     }
     mut x86.Code o = x86.Code {
-        linux: linux, bytes: [], units: [], unit_fixes: [], labels: [], label_fixes: [], stubs: [], registers: Map {},
+        linux: linux, bytes: [], units: [], unit_fixes: [], data_fixes: [], labels: [], label_fixes: [], stubs: [], registers: Map {},
         saved: [], saved_at: 0
     };
     int begin = emit.runtimeUnit(mut ref n, "$begin");
@@ -147,12 +241,31 @@ public List<byte> generateNative(ref syntax.Tree p, checker.Checker c, boolean l
         int at = o.unit_fixes[k].at;
         x86.putNumber(mut ref o.bytes, at, o.units[o.unit_fixes[k].target] - at - 4);
     }
+    // On Linux the texts follow the code in the file, so they start somewhere inside a page. Each holds its own address.
+    mut int inside = 0;
+    if (linux) { inside = linuxCodeEnd(o.bytes.length) % 4096; }
+    for (ref String text : keys(ref n.texts)) {
+        int at = orElse(get(ref n.texts, ref text), 0);
+        if (linux) { x86.putNumber(mut ref n.data, at, x86.dataBase(linux) + inside + at + 16); }
+    }
+    for (int k = 0; k < o.data_fixes.length; k++) {
+        int at = o.data_fixes[k].at;
+        int target = o.data_fixes[k].target;
+        mut long address = x86.dataBase(linux) + inside + target;
+        if (target < 0) { address = x86.globalBase(linux) + 8 * toLong(-1 - target); }
+        if (!linux) { address -= x86.codeBase(linux) + 4096 + at + 4; }
+        x86.putNumber(mut ref o.bytes, at, address);
+    }
     if (linux) { return linuxFile(ref o.bytes, ref n.data); }
     return macFile(ref o.bytes, ref n.data);
 }
 
 // ---- Executable files ----
-// Both have a page with headers, then the code, then the texts. The globals take no room in the file.
+// Both have headers, then the code, then the texts. The globals take no room in the file. On macOS each part starts
+// at a new page. Linux can load parts that do not, so nothing is between them.
+
+int linuxHeader() { return 64 + 4 * 56; }
+int linuxCodeEnd(int size) { return emit.roundUp(linuxHeader() + size, 8); }
 
 void addText(mut ref List<byte> out, ref String text, int size) {
     List<byte> bytes = toBytes(ref text);
@@ -207,18 +320,21 @@ void linuxSegment(mut ref List<byte> out, int access, long from, long address, l
 }
 
 List<byte> linuxFile(ref List<byte> code, ref List<byte> data) {
-    int code_size = emit.roundUp(code.length + 4096, 4096);
-    int data_size = emit.roundUp(data.length, 4096);
+    int code_size = linuxCodeEnd(code.length);
+    int data_size = data.length;
     mut List<byte> h = [127, 69, 76, 70, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     addNumbers(mut ref h, [2, 62], 2);
     x86.addNumber(mut ref h, 1, 4);
-    addNumbers(mut ref h, [x86.codeBase(true) + 4096, 64, 0], 8);
+    addNumbers(mut ref h, [x86.codeBase(true) + linuxHeader(), 64, 0], 8);
     x86.addNumber(mut ref h, 0, 4);
     addNumbers(mut ref h, [64, 56, 4, 64, 0, 0], 2);
     linuxSegment(mut ref h, 5, 0, x86.codeBase(true), code_size, code_size);
-    linuxSegment(mut ref h, 4, code_size, x86.dataBase(true), data_size, data_size);
+    linuxSegment(mut ref h, 4, code_size, x86.dataBase(true) + code_size % 4096, data_size, data_size);
     linuxSegment(mut ref h, 6, 0, x86.globalBase(true), 0, 4096);
     addNumbers(mut ref h, [1685382481, 6], 4);              // the stack need not be executable
     addNumbers(mut ref h, [0, 0, 0, 0, 0, 16], 8);
-    return joinParts(h, ref code, ref data);
+    for (byte b : code) { add(mut ref h, b); }
+    while (h.length < code_size) { add(mut ref h, 0); }
+    for (byte b : data) { add(mut ref h, b); }
+    return h;
 }

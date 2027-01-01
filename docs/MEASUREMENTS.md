@@ -7,30 +7,37 @@ has the programs. They show how near Mote is to its goals in `DESIGN.md`: small 
 
 | Goal | Result |
 |---|---|
-| **Small programs** | **Reached for small ones.** 24 to 36 KB with nothing else needed. Only C is as small. The smallest Rust is about 10 times larger and the smallest Go about 40 to 60 times. But 1,000 functions take 308 KB, and only 97 KB in C: **Mote's machine code is about three times as long as it could be** |
-| **Little memory** | **Mixed.** 44 KB for the smallest program, close to C. But `words` needs 2.5 times the memory of the small Rust program and 6 times that of the small C one |
-| **Fast compiling** | **Reached.** About as fast as C for small programs, and faster than Rust and Go. 1,000 functions take 0.5 seconds, as in Go, and the compiler needs much less memory than all others: 28 MB there, where Go needs 93 |
+| **Small programs** | **Reached for small ones.** 14 to 26 KB with nothing else needed, which is less than the smallest C. The smallest Rust is 15 to 25 times larger, and the smallest Go 60 to 105 times. But 1,000 functions take 217 KB, and only 97 KB in C: **Mote's machine code is still about twice as long as it could be** |
+| **Little memory** | **Mixed.** 48 KB for the smallest program, close to C. But `words` needs 2.5 times the memory of the small Rust program and 6 times that of the small C one |
+| **Fast compiling** | **Reached.** About as fast as C for small programs, and faster than Rust and Go. 1,000 functions take 0.25 seconds, half of what Go needs, and the compiler needs much less memory than all others: 25 MB there, where Go needs 90 |
 | **Fast programs** | **The weakest point**, though not one of the goals. Mote is 2 to 5 times slower than the fastest in the three programs that do real work |
 
 ## 2. What should get better
 
-1. **Shorter machine code.** One function of `large` was taken apart, and much of it is easy to avoid:
-   - jumps to the very next instruction, which do nothing
-   - 4 bytes for every small number and every distance, where 1 would do. `cmp rbx, 50` takes 7 bytes instead of 4
-   - zero put into a register with 5 bytes instead of 2
-   - a number made 64 bits wide again after each calculation, needed or not
-   - copies from one register to another that could be left out
-
-   **Faster** code is a larger task. Only five values of a function are kept in registers, and small functions
-   are never copied into their callers. Which of these costs most is not measured.
+1. **Faster and shorter machine code.** Only five values of a function are kept in registers, small functions are never
+   copied into their callers, many values are copied once more than needed, and numbers of 32 bits are made 64 bits wide after
+   each calculation. Which of these costs most is not measured.
 2. **Memory for text.** `words` keeps all its input, then a list of its lines and a copy of every word. A `split` that lends its
    parts, or reading line by line, would avoid most of that. A server needs the second one anyway.
 3. **Lists that grow.** `primes` needs 35 MB instead of 20, because a full list doubles its space. A way to
    ask for the space at once would avoid it.
-4. **Compiling twice.** `bin/mote build` starts the compiler once to look for mistakes and again to make the program. One
-   start could do both, and should save up to half of the time.
 
 The causes come from reading the code, and how much each one costs was not measured.
+
+### What was changed since the first measurement
+Both on 2027-01-01, a few hours apart:
+
+| | `hello` | 1,000 functions |
+|---|---|---|
+| Size on Linux, before and after | 24 and 14 KB | 308 and 217 KB |
+| Time to compile, before and after | 51 and 43 ms | 473 and 249 ms |
+
+- Jumps over a short distance take 2 bytes instead of 5 or 6, and those to the next instruction are left out.
+- Registers are saved with `push` and `pop`, and the code that stops a program is shared within a function.
+- On Linux, nothing is between the parts of the file. On macOS each part still starts at a new page of 4 KB.
+- `bin/mote` starts the compiler once, which looks for mistakes and makes the program. Before, it did so twice.
+
+The programs did not become faster.
 
 ## 3. How it was measured
 
@@ -66,7 +73,7 @@ The causes come from reading the code, and how much each one costs was not measu
 
 | | hello | primes | words | trees | large |
 |---|---|---|---|---|---|
-| Mote | 24 | 24 | 36 | 24 | 308 |
+| Mote | 14 | 15 | 26 | 15 | 217 |
 | C | 16* | 16* | 16* | 20* | 196* |
 | C, small | 17 | 33 | 58 | 33 | 97 |
 | Rust | 4,499* | 4,500* | 4,541* | 4,501* | 4,499* |
@@ -78,46 +85,46 @@ The causes come from reading the code, and how much each one costs was not measu
 
 | | hello | primes | words | trees | large |
 |---|---|---|---|---|---|
-| Mote | 44 | 34,824 | 23,488 | 10,280 | 332 |
-| C | 1,248 | 20,792 | 5,940 | 9,564 | 1,512 |
-| C, small | 36 | 19,456 | 3,644 | 8,812 | 116 |
-| Rust | 1,808 | 21,288 | 10,916 | 18,220 | 1,908 |
-| Rust, small | 256 | 19,624 | 9,300 | 17,704 | 264 |
-| Go | 1,968 | 23,412 | 8,428 | 14,716 | 2,224 |
-| Go, small | 2,044 | 23,388 | 8,484 | 12,828 | 2,236 |
+| Mote | 48 | 34,832 | 23,668 | 8,236 | 244 |
+| C | 1,244 | 20,884 | 5,888 | 9,560 | 1,568 |
+| C, small | 32 | 19,456 | 3,652 | 8,800 | 116 |
+| Rust | 1,836 | 21,232 | 10,920 | 18,196 | 1,920 |
+| Rust, small | 280 | 19,624 | 9,412 | 17,832 | 292 |
+| Go | 2,028 | 21,888 | 8,504 | 11,800 | 2,240 |
+| Go, small | 1,968 | 21,784 | 8,620 | 11,848 | 2,244 |
 
 **Time to compile, in milliseconds**
 
 | | hello | primes | words | trees | large |
 |---|---|---|---|---|---|
-| Mote | 51 | 55 | 69 | 47 | 473 |
-| C | 45 | 53 | 71 | 155 | 9,460 |
-| C, small | 27 | 40 | 58 | 38 | 3,763 |
-| Rust | 96 | 116 | 318 | 94 | 2,641 |
-| Rust, small | 2,877 | 2,827 | 2,878 | 2,451 | 4,315 |
-| Go | 282 | 225 | 256 | 250 | 503 |
-| Go, small | 226 | 193 | 203 | 172 | 534 |
+| Mote | 43 | 43 | 56 | 44 | 249 |
+| C | 38 | 46 | 66 | 157 | 9,342 |
+| C, small | 26 | 33 | 51 | 37 | 3,638 |
+| Rust | 76 | 101 | 324 | 95 | 2,609 |
+| Rust, small | 2,518 | 2,569 | 2,859 | 2,653 | 4,300 |
+| Go | 247 | 213 | 226 | 255 | 566 |
+| Go, small | 176 | 183 | 191 | 190 | 485 |
 
 **Most memory of one process while compiling, in MB**
 
 | | hello | primes | words | trees | large |
 |---|---|---|---|---|---|
-| Mote | 5.2 | 5.6 | 5.8 | 7.4 | 28 |
-| C | 26 | 29 | 31 | 34 | 201 |
-| C, small | 25 | 28 | 30 | 27 | 106 |
-| Rust | 80 | 99 | 123 | 95 | 194 |
-| Rust, small | 176 | 182 | 186 | 184 | 196 |
-| Go | 61 | 62 | 64 | 63 | 93 |
-| Go, small | 53 | 54 | 56 | 54 | 94 |
+| Mote | 5.0 | 5.0 | 5.3 | 5.0 | 25 |
+| C | 26 | 29 | 30 | 33 | 201 |
+| C, small | 25 | 28 | 29 | 27 | 106 |
+| Rust | 86 | 102 | 124 | 96 | 182 |
+| Rust, small | 177 | 182 | 182 | 181 | 187 |
+| Go | 62 | 63 | 64 | 61 | 91 |
+| Go, small | 54 | 54 | 55 | 54 | 90 |
 
 **Time to run, in milliseconds**
 
 | | hello | primes | words | trees | large |
 |---|---|---|---|---|---|
-| Mote | 0.7 | 322 | 368 | 595 | 0.6 |
-| C | 1.3 | 126 | 121 | 152 | 0.9 |
-| C, small | 0.5 | 146 | 125 | 299 | 0.4 |
-| Rust | 1.4 | 140 | 67 | 362 | 1.1 |
-| Rust, small | 0.7 | 154 | 75 | 679 | 0.5 |
-| Go | 3.4 | 146 | 168 | 227 | 1.7 |
-| Go, small | 3.2 | 156 | 175 | 204 | 1.8 |
+| Mote | 0.4 | 319 | 381 | 609 | 0.5 |
+| C | 0.8 | 141 | 136 | 170 | 1.0 |
+| C, small | 0.3 | 145 | 142 | 310 | 0.4 |
+| Rust | 1.1 | 135 | 76 | 359 | 1.1 |
+| Rust, small | 0.4 | 148 | 84 | 687 | 0.5 |
+| Go | 1.7 | 161 | 153 | 237 | 2.3 |
+| Go, small | 1.6 | 167 | 147 | 208 | 2.0 |

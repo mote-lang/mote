@@ -19,6 +19,7 @@ public struct Code {
     List<byte> bytes;
     List<int> units;                        // where each unit starts, or -1
     List<Fix> unit_fixes;
+    List<Fix> data_fixes;                   // the target is a place in the texts, or -1 - the number of a global
     List<int> labels;
     List<Fix> label_fixes;
     List<Stub> stubs;
@@ -61,7 +62,9 @@ void start(mut ref Code o, int prefix, boolean wide, int opcode, int reg, int ba
     if (prefix > 0) { one(mut ref o, prefix); }
     mut int rex = 64 + reg / 8 * 4 + base / 8;
     if (wide) { rex += 8; }
-    one(mut ref o, rex);
+    // 64 alone says nothing, except that the registers 4 to 7 are meant where an instruction works on one byte.
+    boolean small = opcode == 136 || opcode == 256 + 182 || (opcode >= 256 + 144 && opcode < 256 + 160);
+    if (rex != 64 || (small && (reg >= 4 || base >= 4))) { one(mut ref o, rex); }
     if (opcode >= 256) { one(mut ref o, 15); }
     one(mut ref o, opcode % 256);
 }
@@ -84,8 +87,11 @@ public void onRegister(mut ref Code o, int prefix, boolean wide, int opcode, int
     one(mut ref o, 192 + reg % 8 * 8 + other % 8);
 }
 
+// Puts a number into a register. This may change the flags.
 public void number(mut ref Code o, int reg, long value) {
-    if (value >= 0 && value < 4294967296) {
+    if (value == 0) {
+        onRegister(mut ref o, 0, false, 49, reg, reg);
+    } else if (value >= 0 && value < 4294967296) {
         if (reg >= 8) { one(mut ref o, 65); }
         one(mut ref o, 184 + reg % 8);
         addNumber(mut ref o.bytes, value, 4);
@@ -97,6 +103,37 @@ public void number(mut ref Code o, int reg, long value) {
         one(mut ref o, 184 + reg % 8);
         addNumber(mut ref o.bytes, value, 8);
     }
+}
+
+// Puts the address of a text or a global into a register. `target` is as in `data_fixes`.
+public void addressOf(mut ref Code o, int reg, int target) {
+    if (o.linux) {
+        if (reg >= 8) { one(mut ref o, 65); }
+        one(mut ref o, 184 + reg % 8);
+    } else {                                // the addresses of macOS are too long for that, but the distance is not
+        start(mut ref o, 0, true, 141, reg, 0);
+        one(mut ref o, reg % 8 * 8 + 5);
+    }
+    add(mut ref o.data_fixes, Fix { at: o.bytes.length, target: target });
+    addNumber(mut ref o.bytes, 0, 4);
+}
+
+// An instruction on a register and a number: `opcode` for a number of 4 bytes, and `opcode` + 2 for one of 1 byte.
+public void withNumber(mut ref Code o, boolean wide, int opcode, int reg, int other, long value) {
+    if (value >= -128 && value < 128) {
+        onRegister(mut ref o, 0, wide, opcode + 2, reg, other);
+        addNumber(mut ref o.bytes, value, 1);
+    } else {
+        onRegister(mut ref o, 0, wide, opcode, reg, other);
+        addNumber(mut ref o.bytes, value, 4);
+    }
+}
+
+// `push` and `pop` are shorter than writing registers to the frame, but need two more instructions around them.
+public boolean pushes(ref Code o) { return o.saved.length > 1; }
+public void pushOrPop(mut ref Code o, int opcode, int reg) {    // 80 is push, and 88 pop
+    if (reg >= 8) { one(mut ref o, 65); }
+    one(mut ref o, opcode + reg % 8);
 }
 
 // ---- Operands ----
@@ -165,12 +202,10 @@ int workplace(ref emit.Native n, ref Code o, int d, int b) {
 void combine(ref emit.Native n, mut ref Code o, int kind, boolean wide, int reg, int b) {
     if (isShort(ref n, b)) {
         long value = constantOf(ref n, b);
-        if (value >= -128 && value < 128) {
-            onRegister(mut ref o, 0, wide, 131, kind, reg);
-            addNumber(mut ref o.bytes, value, 1);
+        if (kind == 7 && value == 0) {
+            onRegister(mut ref o, 0, wide, 133, reg, reg);      // sets the same flags, and is shorter
         } else {
-            onRegister(mut ref o, 0, wide, 129, kind, reg);
-            addNumber(mut ref o.bytes, value, 4);
+            withNumber(mut ref o, wide, 129, kind, reg, value);
         }
         return;
     }
@@ -195,7 +230,15 @@ int offsetOf(ref emit.Native n, ref emit.Spot s) {
 // ---- Jumps. Conditions by number: 0 overflow, 1 none, 2 below, 3 not below, 4 equal, 5 not equal, 6 not
 // above, 7 above, 10 parity, 11 no parity, 12 less, 13 not less, 14 not greater, 15 greater ----
 
-void jumpTo(mut ref Code o, int condition, int label) {     // condition -1 is always
+// A new label inside one operation, and the place where it is.
+public int newLabel(mut ref Code o) {
+    add(mut ref o.labels, -1);
+    return o.labels.length - 1;
+}
+public void putLabel(mut ref Code o, int label) { o.labels[label] = o.bytes.length; }
+
+// Every jump is written in its long form. `shorten` in executable.mt makes it shorter where it can.
+public void jumpTo(mut ref Code o, int condition, int label) {     // condition -1 is always
     if (condition < 0) {
         one(mut ref o, 233);
     } else {
@@ -244,6 +287,18 @@ void compareCells(ref emit.Native n, mut ref Code o, int a, int b) {
     combine(ref n, mut ref o, 7, true, reg, b);
 }
 
+void compareZero(ref emit.Native n, mut ref Code o, int a) {
+    if (a < 0 || registerOf(ref n, ref o, a) >= 0) {
+        int reg = inRegister(ref n, mut ref o, a, 0);
+        onRegister(mut ref o, 0, true, 133, reg, reg);
+        return;
+    }
+    mut int opcode = 131;
+    if (n.cells[a].width == 1) { opcode = 128; }
+    onMemory(mut ref o, 0, n.cells[a].width == 8, opcode, 7, 5, n.cells[a].offset);
+    one(mut ref o, 0);
+}
+
 void keepCondition(ref emit.Native n, mut ref Code o, int d, int condition) {
     onRegister(mut ref o, 0, false, 256 + 144 + condition, 0, 0);
     onRegister(mut ref o, 0, false, 256 + 182, 0, 0);
@@ -255,13 +310,14 @@ void keepCondition(ref emit.Native n, mut ref Code o, int d, int condition) {
 void checkedMath(ref emit.Native n, mut ref Code o, ref emit.Ins i, int kind) {
     boolean wide = i.x == 8;
     int reg = workplace(ref n, ref o, i.d, i.b);
-    fetch(ref n, mut ref o, reg, i.a);
     if (kind >= 0) {
+        fetch(ref n, mut ref o, reg, i.a);
         combine(ref n, mut ref o, kind, wide, reg, i.b);
     } else if (isShort(ref n, i.b)) {
-        onRegister(mut ref o, 0, wide, 105, reg, reg);
-        addNumber(mut ref o.bytes, constantOf(ref n, i.b), 4);
+        int from = inRegister(ref n, mut ref o, i.a, reg);
+        withNumber(mut ref o, wide, 105, reg, from, constantOf(ref n, i.b));
     } else {
+        fetch(ref n, mut ref o, reg, i.a);
         int other = inRegister(ref n, mut ref o, i.b, 1);
         onRegister(mut ref o, 0, wide, 256 + 175, reg, other);
     }
@@ -283,33 +339,35 @@ void divide(ref emit.Native n, mut ref Code o, ref emit.Ins i, boolean remainder
     boolean known = isShort(ref n, i.b) && constantOf(ref n, i.b) != 0 && constantOf(ref n, i.b) != -1;
     fetch(ref n, mut ref o, 0, i.a);
     fetch(ref n, mut ref o, 1, i.b);
-    mut int skip = 0;
+    int normal = newLabel(mut ref o);
+    int after = newLabel(mut ref o);
     if (!known) {
         onRegister(mut ref o, 0, true, 133, 1, 1);
         stopIf(mut ref o, 4, 1, i.line, -1, -1);
         // The processor itself would stop at the least number divided by -1.
         onRegister(mut ref o, 0, true, 131, 7, 1);
         one(mut ref o, 255);
-        one(mut ref o, 117);                                // over the next instructions if it is not -1
+        jumpTo(mut ref o, 5, normal);
         if (remainder) {
-            one(mut ref o, 7);
             onRegister(mut ref o, 0, false, 49, 2, 2);
-            emitBytes(mut ref o, [102, 144]);               // does nothing, for 2 bytes
         } else {
-            one(mut ref o, 11);
             onRegister(mut ref o, 0, wide, 247, 3, 0);
             stopIf(mut ref o, 0, 0, i.line, -1, -1);
         }
-        one(mut ref o, 235);
-        one(mut ref o, 0);
-        skip = o.bytes.length;
+        jumpTo(mut ref o, -1, after);
     }
+    putLabel(mut ref o, normal);
     if (wide) { one(mut ref o, 72); }
     one(mut ref o, 153);
     onRegister(mut ref o, 0, wide, 247, 7, 1);
-    if (skip > 0) { o.bytes[skip - 1] = toByte(o.bytes.length - skip); }
+    putLabel(mut ref o, after);
     mut int reg = 0;
     if (remainder) { reg = 2; }
+    int holder = registerOf(ref n, ref o, i.d);
+    if (!wide && holder >= 0) {
+        onRegister(mut ref o, 0, true, 99, holder, reg);
+        return;
+    }
     if (!wide) { onRegister(mut ref o, 0, true, 99, reg, reg); }
     keep(ref n, mut ref o, i.d, reg);
 }
@@ -370,13 +428,13 @@ void toWhole(ref emit.Native n, mut ref Code o, ref emit.Ins i) {
     // The least `long` also means that the number did not fit, unless it was exactly that.
     onRegister(mut ref o, 0, true, 131, 7, 0);
     one(mut ref o, 1);
-    emitBytes(mut ref o, [113, 24]);
+    int fine = newLabel(mut ref o);
+    jumpTo(mut ref o, 1, fine);
     number(mut ref o, 1, -4332462841530417152);
     onRegister(mut ref o, 102, true, 256 + 126, 0, 2);
     onRegister(mut ref o, 0, true, 57, 1, 2);
-    int before = o.bytes.length;
     stopIf(mut ref o, 5, 0, i.line, -1, -1);
-    if (o.bytes.length - before + 18 != 24) { stop("the jump above is not as long as it should be"); }
+    putLabel(mut ref o, fine);
     fits(ref n, mut ref o, ref i);
 }
 
@@ -492,8 +550,7 @@ void itemAddress(ref emit.Native n, mut ref Code o, ref emit.Ins i) {
         onRegister(mut ref o, 0, true, 193, 4, reg);
         one(mut ref o, shift);
     } else if (shift < 0) {
-        onRegister(mut ref o, 0, true, 105, reg, reg);
-        addNumber(mut ref o.bytes, i.x, 4);
+        withNumber(mut ref o, true, 105, reg, reg, i.x);
     }
     combine(ref n, mut ref o, 0, true, reg, i.b);
     keep(ref n, mut ref o, i.d, reg);
@@ -537,12 +594,12 @@ public void oneOperation(ref emit.Native n, mut ref Code o, ref emit.Ins i) {
         }
         case Global -> {
             int reg = workplace(ref n, ref o, i.d, -1);
-            number(mut ref o, reg, globalBase(o.linux) + i.x * 8);
+            addressOf(mut ref o, reg, -1 - toInt(i.x));
             keep(ref n, mut ref o, i.d, reg);
         }
         case Text -> {
             int reg = workplace(ref n, ref o, i.d, -1);
-            number(mut ref o, reg, dataBase(o.linux) + i.x);
+            addressOf(mut ref o, reg, toInt(i.x));
             keep(ref n, mut ref o, i.d, reg);
         }
         case UnitAddress -> {
@@ -607,16 +664,14 @@ public void oneOperation(ref emit.Native n, mut ref Code o, ref emit.Ins i) {
             fetch(ref n, mut ref o, 0, i.a);
             fits(ref n, mut ref o, ref i);
         }
-        case Label -> { o.labels[toInt(i.x)] = o.bytes.length; }
+        case Label -> { putLabel(mut ref o, toInt(i.x)); }
         case Jump -> { jumpTo(mut ref o, -1, toInt(i.x)); }
         case JumpIf -> {
-            int reg = inRegister(ref n, mut ref o, i.a, 0);
-            onRegister(mut ref o, 0, true, 133, reg, reg);
+            compareZero(ref n, mut ref o, i.a);
             jumpTo(mut ref o, 5, toInt(i.x));
         }
         case JumpUnless -> {
-            int reg = inRegister(ref n, mut ref o, i.a, 0);
-            onRegister(mut ref o, 0, true, 133, reg, reg);
+            compareZero(ref n, mut ref o, i.a);
             jumpTo(mut ref o, 4, toInt(i.x));
         }
         case JumpCompare -> {
@@ -648,7 +703,13 @@ public void oneOperation(ref emit.Native n, mut ref Code o, ref emit.Ins i) {
         }
         case Return -> {
             if (i.a >= 0) { fetch(ref n, mut ref o, 0, i.a); }
-            for (int k = 0; k < o.saved.length; k++) { loadFrom(mut ref o, o.saved[k], 5, o.saved_at - 8 * k, 8); }
+            int count = o.saved.length;
+            if (pushes(ref o)) {
+                onMemory(mut ref o, 0, true, 141, 4, 5, o.saved_at - 8 * (count - 1));
+                for (int k = count - 1; k >= 0; k--) { pushOrPop(mut ref o, 88, o.saved[k]); }
+            } else {
+                for (int k = 0; k < count; k++) { loadFrom(mut ref o, o.saved[k], 5, o.saved_at - 8 * k, 8); }
+            }
             emitBytes(mut ref o, [201, 195]);
         }
     }
