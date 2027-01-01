@@ -84,6 +84,7 @@ public struct Unit { String kind; int id; int which; }
 public struct Native {
     checker.Checker c;
     boolean linux;
+    boolean arm;
     List<NativeVar> vars;
     List<NativeOwned> owned;
     List<Cell> cells;

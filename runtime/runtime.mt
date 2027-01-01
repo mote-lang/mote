@@ -19,16 +19,21 @@
 //  15 the first stack, with the arguments and the settings
 //  16 to 95 lists of free blocks                128 to 143 the 128 ASCII characters
 
+// ---- Calls of the system ----
+
+// The number of a call, which every system has its own of.
+long $number(long mac, long linux, long arm) {
+    if ($arm()) { return arm; }
+    if ($linux()) { return linux; }
+    return mac;
+}
+
 // ---- Memory ----
 
 long $pages(long size) {
     mut long flags = 4098;                  // private, and not from a file
-    mut long call = 197;
-    if ($linux()) {
-        flags = 34;
-        call = 9;
-    }
-    long p = $system(call, 0, size, 3, flags, -1, 0);
+    if ($linux()) { flags = 34; }
+    long p = $system($number(197, 9, 222), 0, size, 3, flags, -1, 0);
     if (p < 4096 && p > -4096) {
         $stopWith(0, "out-of-memory", "There is no more memory.", 0);
     }
@@ -87,8 +92,7 @@ void $free(long p, long wanted) {
     $store8($global(2), $load8($global(2)) - size);
     long block = $blockSize(size);
     if (block > 1048576) {
-        mut long call = 73;
-        if ($linux()) { call = 11; }
+        long call = $number(73, 11, 215);
         $system(call, p, block, 0, 0, 0, 0);
         return;
     }
@@ -136,8 +140,7 @@ void $dropBlock(long p, long count, long size, long bytes, long drop) {
         long queue = $pages(bigger * 40);
         $copy(queue, $load8($global(6)), length * 40);
         if (capacity > 0) {
-            mut long call = 73;
-            if ($linux()) { call = 11; }
+            long call = $number(73, 11, 215);
             $system(call, $load8($global(6)), capacity * 40, 0, 0, 0, 0);
         }
         $store8($global(6), queue);
@@ -172,8 +175,7 @@ void $dropBlock(long p, long count, long size, long bytes, long drop) {
 void $writeTo(int file, long start, long size) {
     mut long p = start;
     mut long left = size;
-    mut long call = 4;
-    if ($linux()) { call = 1; }
+    long call = $number(4, 1, 64);
     while (left > 0) {
         long n = $system(call, file, p, left, 0, 0, 0);
         if (n == -4) { continue; }          // a signal came first
@@ -211,8 +213,7 @@ void $output(long p, long n) {
 }
 
 void $exit(int code) {
-    mut long call = 1;
-    if ($linux()) { call = 231; }
+    long call = $number(1, 231, 94);
     $system(call, code, 0, 0, 0, 0, 0);
 }
 
@@ -1257,8 +1258,7 @@ Result<String> $readAll() {
     $flush();
     mut String s = "";
     long a = $address(ref s);
-    mut long call = 3;
-    if ($linux()) { call = 0; }
+    long call = $number(3, 0, 63);
     mut long length = 0;
     mut long capacity = 0;
     while ($load8($global(13)) == 0) {
@@ -1323,8 +1323,7 @@ void $option(int socket, long level, long name, long value, long size) {
     long p = $allocate(16);
     $store8(p, value);
     $store8(p + 8, 0);
-    mut long call = 105;
-    if ($linux()) { call = 54; }
+    long call = $number(105, 54, 208);
     $system(call, socket, level, name, p, size, 0);
     $free(p, 16);
 }
@@ -1334,31 +1333,27 @@ void $ignoreLeaving() {
     long p = $allocate(32);
     $fill(p, 0, 32);
     $store8(p, 1);
-    if ($linux()) { $system(13, 13, p, 0, 8, 0, 0); } else { $system(46, 13, p, 0, 0, 0, 0); }
+    $system($number(46, 13, 134), 13, p, 0, 8, 0, 0);
     $free(p, 32);
 }
 
 // From now on, a call for this socket returns at once, even if there is nothing to do.
 void $neverWait(int socket) {
-    if ($linux()) { $system(72, socket, 4, 2048, 0, 0, 0); } else { $system(92, socket, 4, 4, 0, 0, 0); }
+    mut long flags = 4;
+    if ($linux()) { flags = 2048; }
+    $system($number(92, 72, 25), socket, 4, flags, 0, 0, 0);
 }
 
 // macOS allows only 256 open files and sockets at first. Asks for 4,096, or as many as it may have.
 void $moreFiles() {
     long p = $allocate(16);
     mut long which = 8;
-    mut long get = 194;
-    mut long set = 195;
-    if ($linux()) {
-        which = 7;
-        get = 97;
-        set = 160;
-    }
-    if ($system(get, which, p, 0, 0, 0, 0) == 0 && $load8(p) >= 0 && $load8(p) < 4096) {
+    if ($linux()) { which = 7; }
+    if ($system($number(194, 97, 163), which, p, 0, 0, 0, 0) == 0 && $load8(p) >= 0 && $load8(p) < 4096) {
         mut long most = $load8(p + 8);
         if (most < 0 || most > 4096) { most = 4096; }
         $store8(p, most);
-        $system(set, which, p, 0, 0, 0, 0);
+        $system($number(195, 160, 164), which, p, 0, 0, 0, 0);
     }
     $free(p, 16);
 }
@@ -1370,15 +1365,7 @@ Result<int> $netListen(int port) {
         return Fail("the program may not listen on port " + $fromLong(port) + ". Whoever starts it can allow it: --allow " + words);
     }
     if (port < 1 || port > 65535) { return Fail("there is no port " + $fromLong(port)); }
-    mut long open = 97;
-    mut long bind = 104;
-    mut long listen = 106;
-    if ($linux()) {
-        open = 41;
-        bind = 49;
-        listen = 50;
-    }
-    long socket = $system(open, 2, 1, 0, 0, 0, 0);
+    long socket = $system($number(97, 41, 198), 2, 1, 0, 0, 0, 0);
     if (socket < 0) { return Fail("the system gives no socket"); }
     $ignoreLeaving();
     // After a restart, the port can be used again at once.
@@ -1397,9 +1384,9 @@ Result<int> $netListen(int port) {
         $store1(p + 4, 127);
         $store1(p + 7, 1);
     }
-    mut long result = $system(bind, socket, p, 16, 0, 0, 0);
+    mut long result = $system($number(104, 49, 200), socket, p, 16, 0, 0, 0);
     $free(p, 16);
-    if (result == 0) { result = $system(listen, socket, 128, 0, 0, 0, 0); }
+    if (result == 0) { result = $system($number(106, 50, 201), socket, 128, 0, 0, 0, 0); }
     $neverWait(toInt(socket));
     $moreFiles();
     if (result != 0) {
@@ -1417,13 +1404,9 @@ boolean $later(long result) {
 
 // The next connection that waits, or none. -1 if the system cannot give one, such as when too many files are open.
 Option<int> $netAccept(int listener) {
-    mut long call = 30;
     mut long gone = -53;                    // the other side left before we came to it
-    if ($linux()) {
-        call = 43;
-        gone = -103;
-    }
-    long socket = $system(call, listener, 0, 0, 0, 0, 0);
+    if ($linux()) { gone = -103; }
+    long socket = $system($number(30, 43, 202), listener, 0, 0, 0, 0, 0);
     if ($later(socket) || socket == gone) { return None; }
     if (socket < 0) { return Some(-1); }
     $neverWait(toInt(socket));
@@ -1433,27 +1416,32 @@ Option<int> $netAccept(int listener) {
 // Waits until something can be done, or for so many milliseconds, or without an end for -1. Each item of `wanted` is a
 // socket times 2, plus 1 to write to it instead of reading. Returns the positions in `wanted` of those that are ready.
 Result<List<int>> $netReady(ref List<int> wanted, int milliseconds) {
-    mut long call = 230;
-    if ($linux()) { call = 7; }
     long size = 8 * toLong(wanted.length);
-    long p = $allocate(size);
+    long p = $allocate(size + 16);
     for (int i = 0; i < wanted.length; i++) {
         $store8(p + 8 * i, toLong(wanted[i]) / 2 + 4294967296 * (1 + 3 * toLong(wanted[i] % 2)));
     }
-    long n = $system(call, p, wanted.length, milliseconds, 0, 0, 0);
+    mut long wait = milliseconds;
+    if ($arm() && milliseconds >= 0) {      // it takes the address of the time, in seconds and billionths
+        $store8(p + size, wait / 1000);
+        $store8(p + size + 8, wait % 1000 * 1000000);
+        wait = p + size;
+    } else if ($arm()) {
+        wait = 0;
+    }
+    long n = $system($number(230, 7, 73), p, wanted.length, wait, 0, 0, 0);
     mut List<int> ready = [];
     for (int i = 0; i < wanted.length && n > 0; i++) {
         if ($load1(p + 8 * i + 6) != 0) { add(mut ref ready, i); }
     }
-    $free(p, size);
+    $free(p, size + 16);
     if (n < 0 && !$later(n)) { return Fail("the system cannot wait for connections"); }
     return Ok(ready);
 }
 
 // Up to `most` bytes that have come, or none if there is nothing yet. An empty list means that nothing more will come.
 Option<List<byte>> $netRead(int socket, int most) {
-    mut long call = 29;
-    if ($linux()) { call = 45; }
+    long call = $number(29, 45, 207);
     long p = $allocate(most);
     long n = $system(call, socket, p, most, 0, 0, 0);
     mut List<byte> bytes = [];
@@ -1470,8 +1458,7 @@ Option<List<byte>> $netRead(int socket, int most) {
 
 // Sends what comes after the first `from` bytes, and returns how many could be sent now, or -1 if the other side has left.
 int $netWrite(int socket, ref List<byte> bytes, int from) {
-    mut long call = 133;
-    if ($linux()) { call = 44; }
+    long call = $number(133, 44, 206);
     if (from < 0 || from >= bytes.length) { return 0; }
     long n = $system(call, socket, $load8($address(ref bytes)) + from, bytes.length - from, 0, 0, 0);
     if ($later(n)) { return 0; }
@@ -1481,8 +1468,7 @@ int $netWrite(int socket, ref List<byte> bytes, int from) {
 
 // Says that nothing more will be sent. The other side can still send.
 void $netFinish(int socket) {
-    mut long call = 134;
-    if ($linux()) { call = 48; }
+    long call = $number(134, 48, 210);
     $system(call, socket, 1, 0, 0, 0, 0);
 }
 
@@ -1492,7 +1478,7 @@ long $netTime() {
     $fill(p, 0, 16);
     mut long part = 1000;
     if ($linux()) {
-        $system(228, 1, p, 0, 0, 0, 0);
+        $system($number(0, 228, 113), 1, p, 0, 0, 0, 0);
         part = 1000000;
     } else {
         $system(116, p, 0, 0, 0, 0, 0);
@@ -1503,8 +1489,7 @@ long $netTime() {
 }
 
 void $netClose(int socket) {
-    mut long call = 6;
-    if ($linux()) { call = 3; }
+    long call = $number(6, 3, 57);
     $system(call, socket, 0, 0, 0, 0, 0);
 }
 
@@ -1560,15 +1545,14 @@ void $limitTime(long seconds) {
     if ($linux()) {
         $store8(p + 8, 67108864);
         $store8(p + 16, $handler());
-        $system(13, 14, p, 0, 8, 0, 0);
+        $system($number(0, 13, 134), 14, p, 0, 8, 0, 0);
     } else {
         $store8(p + 8, $handler());         // macOS starts this one, which never returns
         $system(46, 14, p, 0, 0, 0, 0);
     }
     $fill(p, 0, 32);
     $store8(p + 16, seconds);
-    mut long call = 83;
-    if ($linux()) { call = 38; }
+    long call = $number(83, 38, 103);
     $system(call, 0, p, 0, 0, 0, 0);
     $free(p, 32);
 }

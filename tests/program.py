@@ -2,8 +2,13 @@
 import errno
 import os
 import pathlib
+import platform
 import subprocess
+import sys
 import time
+
+# The name that the compiler has for this system.
+TARGET = "mac" if sys.platform == "darwin" else "arm" if platform.machine() in ("aarch64", "arm64") else "linux"
 
 
 def run_program_file(path, data, env, timeout):

@@ -4,13 +4,14 @@
 
 usage='usage: mote check [--json] file.mt       only look for mistakes
        mote run   [--json] [--allow power] file.mt   compile and run; the program reads standard input
-       mote build [--json] file.mt -o program
+       mote build [--json] [--for system] file.mt -o program
        mote outline [--json] file.mt     show what other files can use of it, or of std/strings
        mote session [--json] [--done word]   keep files in memory, and work with them: `help` lists what it can do
        mote version
 
 With `-` instead of a file, the program itself comes from standard input, and has no input of its own.
 `run` writes nothing to a disk.
+--for makes a program for another system: mac, linux, or arm for Linux on 64-bit ARM.
 --json gives mistakes, and the reason why a program stopped, as JSON.
 --allow lets a program do what it otherwise may not. It can be given several times:
   listen:8080          be a server on this port, for programs on this computer only
@@ -53,10 +54,19 @@ file=
 output=
 allow=
 done_word=done
+target=
 while [ $# -gt 0 ]; do
     case $1 in
     --json) format=json ;;
     -o) [ $# -gt 1 ] || fail 'a name is missing after -o'; output=$2; shift ;;
+    --for)
+        [ "$action" = build ] || fail 'only `mote build` takes --for'
+        case ${2:-} in
+        mac | linux | arm) target=$2 ;;
+        *) fail 'after --for comes mac, linux or arm' ;;
+        esac
+        shift
+        ;;
     --done)
         [ "$action" = session ] || fail 'only `mote session` takes --done'
         case ${2:-} in
@@ -114,8 +124,9 @@ work() {
     [ "$action" != build ] || [ -n "$output" ] || fail 'say where to put the program, with -o'
 
     runtime=$root/runtime/runtime.mt
-    case $(uname -s) in
-    Darwin) target=mac ;;
+    [ -n "$target" ] || case $(uname -s)-$(uname -m) in
+    Darwin-*) target=mac ;;
+    *-aarch64 | *-arm64) target=arm ;;
     *) target=linux ;;
     esac
     name=$(printf %s "$file" | tr '\n' ' ')

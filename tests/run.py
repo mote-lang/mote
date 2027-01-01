@@ -21,13 +21,12 @@ import subprocess
 import sys
 import tempfile
 
-from program import run_program_file
+from program import TARGET, run_program_file
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LIMITS = {"MOTE_SECONDS": "60", "MOTE_MEGABYTES": "2000", "MOTE_CHECK_MEMORY": "1"}
 failures = 0
 passed = 0
-TARGET = "mac" if sys.platform == "darwin" else "linux"
 RUNTIME = (ROOT / "runtime/runtime.mt").read_bytes()
 
 
@@ -147,6 +146,17 @@ for part in "strings", "lists", "http":
     listed = set(re.findall(rf"^\| `{part}\.(\w+)\(", (ROOT / "docs/SYNTAX.md").read_text(), re.M))
     check(f"the names of std/{part}", public == known == listed,
           f"std/{part}.mt {sorted(public)}, compiler/library.mt {sorted(known)}, docs/SYNTAX.md {sorted(listed)}")
+
+# On ARM, some jumps reach only 1 MB, so a function that is larger needs others.
+steps, t = [], 0
+for i in range(17_000):
+    steps.append(f"if (t % 3 == {i % 3}) {{ t += {i} * x; }} else {{ t = t / x; }}\n")
+    t = t + i * 7 if t % 3 == i % 3 else t // 7
+code, program = compile_mote("int f(int n, int x) { mut int t = 0; for (int k = 0; k < n; k++) { if (k == 1) { break; }\n" + "".join(steps)
+                             + "} return t; }\nvoid main() { print(f(5, 7)); print(f(0, 7)); }")
+with tempfile.TemporaryDirectory() as folder:
+    r = None if code else run_program_file(f"{folder}/a", program, {**os.environ, **LIMITS}, 60)
+check("a very large function", r and len(program) > 1_100_000 and r.stdout.decode() == f"{t}\n0\n", (code, len(program), r))
 
 blocks = skipped = 0
 for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:

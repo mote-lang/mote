@@ -1,6 +1,7 @@
 # The compiler is written in Mote and makes executable files itself. So a stored copy of it, in bootstrap/,
 # builds the new one, which then compiles itself twice.
-TARGET = $(if $(filter Darwin,$(shell uname -s)),mac,linux)
+# `arm` is Linux on 64-bit ARM.
+TARGET = $(if $(filter Darwin,$(shell uname -s)),mac,$(if $(filter aarch64 arm64,$(shell uname -m)),arm,linux))
 # Another compiler can take the place of the stored one: make -B OLDER=path/to/mote-compiler
 OLDER = bootstrap/$(TARGET)
 RUNTIME = runtime/runtime.mt
@@ -31,7 +32,7 @@ build/mote-start: build/mote-compiler $(RUNTIME) runtime/start.mt
 		cat $(RUNTIME) runtime/start.mt) | $(LIMITS) build/mote-compiler > $@ || { cat $@ >&2; rm $@; exit 1; }
 	@chmod +x $@
 
-.PHONY: all test fuzz linux bench chain hooks package freeze clean
+.PHONY: all test fuzz linux arm bench chain hooks package freeze clean
 test: all
 	python3 tests/run.py
 	python3 tests/command.py
@@ -46,6 +47,17 @@ linux:
 	docker run --rm --network none -v "$(CURDIR)":/mote:ro python:3 sh -c 'mkdir /w && cd /mote && \
 		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime std tests /w && cd /w && \
 		make test && python3 tests/fuzz.py 1000'
+
+# The same for Linux on ARM. Docker emulates the processor if this one is another, which is slow. The second container
+# runs damaged programs for both processors, which must do the same.
+arm: build/mote-compiler
+	@$(call compile,build/mote-compiler,arm,build/for-arm)
+	docker run --rm --network none --platform linux/arm64 -v "$(CURDIR)":/mote:ro python:3 sh -c 'mkdir /w && cd /mote && \
+		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime std tests /w && cd /w && \
+		make OLDER=/mote/build/for-arm test'
+	docker run --rm --network none --platform linux/amd64 -v "$(CURDIR)":/mote:ro python:3 sh -c 'mkdir /w && cd /mote && \
+		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime std tests /w && cd /w && \
+		make && python3 tests/fuzz.py 1000 --also-arm'
 
 # Measures the compiler and its programs against Rust, Go and C, in a container.
 bench:
@@ -69,8 +81,10 @@ package: test chain
 freeze: test hooks
 	@$(call compile,build/mote-compiler,mac,build/for-mac)
 	@$(call compile,build/mote-compiler,linux,build/for-linux)
+	@$(call compile,build/mote-compiler,arm,build/for-arm)
 	cp build/for-mac bootstrap/mac
 	cp build/for-linux bootstrap/linux
+	cp build/for-arm bootstrap/arm
 
 clean:
 	rm -rf build

@@ -9,12 +9,13 @@ To only use Mote, download it. To change it or to have the newest version, build
 | To change the compiler | [Change the compiler](#3-change-the-compiler) |
 | To trust no compiled file | [Build from C](#4-build-from-c) |
 
-Mote runs on macOS and Linux, on 64-bit Intel processors. ARM processors are not supported yet.
+Mote runs on macOS with a 64-bit Intel processor, and on Linux with 64-bit Intel or ARM. Macs with Apple's own processors can run
+the version for Intel with Rosetta, but this was not tried.
 
 ## 1. Download a release
 
 The [releases page](https://github.com/mote-lang/mote/releases) has a package for each system. It needs nothing else.
-For Linux, write `linux` instead of `mac`:
+For Linux, write `linux` instead of `mac`. From the next release on, there is also a package `linux-arm64`:
 
 ```sh
 curl -LO https://github.com/mote-lang/mote/releases/download/v0.4.0/mote-0.4.0-mac-x86_64.tar.gz
@@ -111,7 +112,7 @@ takes about a minute.
 | Message | Reason |
 |---|---|
 | `the compiler has not been built: run make` | Run `make` in the folder of the repository first |
-| `cannot execute binary file`, `Exec format error` or `Bad CPU type` | The processor is not 64-bit Intel, or the package is for another system |
+| `cannot execute binary file`, `Exec format error` or `Bad CPU type` | The program or the package is for another system or processor |
 | Errors in files of `compiler/` during `make` | The source uses something that the older compiler does not understand. Use the file in `bootstrap/` of the same commit |
 | `the compiler does not reproduce itself` | A mistake in a change to the compiler: it compiles itself wrongly |
 | `tags are missing` | Run `git fetch --tags` |

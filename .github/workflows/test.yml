@@ -15,8 +15,8 @@ jobs:
   test:
     strategy:
       fail-fast: false
-      matrix:               # Mote needs an Intel processor, which `macos-latest` does not have
-        system: [ubuntu-24.04, macos-15-intel, macos-26-intel]
+      matrix:               # on macOS, Mote needs an Intel processor, which `macos-latest` does not have
+        system: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-26-intel]
     runs-on: ${{ matrix.system }}
     timeout-minutes: 30
     steps:

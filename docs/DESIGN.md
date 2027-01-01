@@ -34,7 +34,7 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
 | **Little memory** | No garbage collector, and no large runtime | works for small programs, but text and growing lists need more than in C or Rust |
 | **Fast compiling** | Too short to notice | works: about 0.05 seconds for a small program, and 0.25 for 1,000 functions |
 | **Memory safe** | No program can read or write memory that is not its own, or that was freed | works, as far as the compiler has no mistakes |
-| **Servers and edge devices** | Networking, files, many tasks at once, and ARM processors | a small web server works: see "Permissions". The rest is missing |
+| **Servers and edge devices** | Networking, files, many tasks at once, and ARM processors | a small web server and Linux on ARM work: see "Permissions". Files and tasks are missing |
 | **No disk needed** | Write, compile and run a program in memory only. `mote build` still makes the same file as always | works: see "Working without a disk" |
 
 `MEASUREMENTS.md` compares Mote with Rust, Go and C.

@@ -7,7 +7,7 @@ import typing;
 import check/checker;
 import check/expressions;
 import native/emit;
-import native/x86;
+import native/machine;
 
 // ---- Expressions ----
 
@@ -75,8 +75,8 @@ public int textAddress(mut ref emit.Native n, ref String source) {
         List<byte> bytes = literalBytes(ref source);
         at = n.data.length;
         put(mut ref n.texts, copy(ref source), at);
-        x86.addNumber(mut ref n.data, x86.dataBase(n.linux) + at + 16, 8);
-        x86.addNumber(mut ref n.data, bytes.length, 8);
+        machine.addNumber(mut ref n.data, machine.dataBase(n.linux) + at + 16, 8);
+        machine.addNumber(mut ref n.data, bytes.length, 8);
         for (byte b : bytes) { add(mut ref n.data, b); }
         while (n.data.length % 8 != 0) { add(mut ref n.data, 0); }
     }
@@ -512,7 +512,10 @@ int nativeOptionCall(ref syntax.Tree p, mut ref emit.Native n, int e, ref String
 // The operations that only the runtime can name.
 int nativeRaw(ref syntax.Tree p, mut ref emit.Native n, int e, ref String f, ref List<int> args) {
     if (f == "$address") { return nativeRef(ref p, mut ref n, args[0]); }
-    if (f == "$arm") { return emit.constant(mut ref n, 0); }       // no ARM processor is supported yet
+    if (f == "$arm") {
+        if (n.arm) { return emit.constant(mut ref n, 1); }
+        return emit.constant(mut ref n, 0);
+    }
     if (f == "$linux") {
         if (n.linux) { return emit.constant(mut ref n, 1); }
         return emit.constant(mut ref n, 0);

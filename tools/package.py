@@ -28,7 +28,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = ["bin/mote", "runtime/runtime.mt", "runtime/start.mt", "docs/SYNTAX.md", "LICENSE", "NOTICE", "VERSION"]
 FILES += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "std").rglob("*.mt"))
 version = (ROOT / "VERSION").read_text().strip()
-target = "mac" if sys.platform == "darwin" else "linux"
+sys.path.append(str(ROOT / "tests"))
+from program import TARGET as target
 if (ROOT / "build/mote-compiler").read_bytes() != (ROOT / f"bootstrap/{target}").read_bytes():
     sys.exit("bootstrap/ does not hold the current compiler: run `make freeze` and commit it first")
 if subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, check=True).stdout:
@@ -45,8 +46,8 @@ def start_for(system):
 out = ROOT / "build/release"
 out.mkdir(parents=True, exist_ok=True)
 sums = ""
-for system in "mac", "linux":
-    folder = f"mote-{version}-{system}-x86_64"
+for system in "mac", "linux", "arm":
+    folder = f"mote-{version}-" + ("linux-arm64" if system == "arm" else f"{system}-x86_64")
     contents = {name: (ROOT / name).read_bytes() for name in FILES}
     contents["lib/mote-compiler"] = (ROOT / "bootstrap" / system).read_bytes()
     contents["lib/mote-start"] = start_for(system)

@@ -12,7 +12,7 @@ checked at run time. Steps 0 and 2 were passed over, so two things are missing:
 - **There is no sandbox.** Programs have limits on time and memory. The language gives them no way to
   use files, or to be a server without permission, but nothing stops them if the compiler has a mistake.
 
-The compiler makes executable files itself, for macOS and Linux on 64-bit Intel. The C that it started from is gone.
+The compiler makes executable files itself, for macOS and Linux on 64-bit Intel, and for Linux on 64-bit ARM. The C that it started from is gone.
 
 **The purpose changed on 2027-01-01:** servers and edge devices come first, and AI agents second. `DESIGN.md` has the goals.
 
@@ -23,7 +23,7 @@ The compiler makes executable files itself, for macOS and Linux on 64-bit Intel.
 2. **Step 8, done:** compile and run programs in memory only.
 3. **Step 5, first part done:** a small HTTP server works, and needs permission. Next are files, and connecting to others.
 4. **Step 6:** tasks, so that a server can answer many requests at once.
-5. **Step 9:** ARM.
+5. **Step 9, done for Linux:** ARM.
 
 The test of contracts is paused, and can go on from its saved results. Step 2 is still needed before code that nobody reviewed is run.
 
@@ -38,7 +38,7 @@ The test of contracts is paused, and can go on from its saved results. Step 2 is
 | 6 | Tasks | not started |
 | 7 | Measurements against other languages | done, `make bench` repeats them |
 | 8 | Working without a disk | done for programs of one file, and for running all others |
-| 9 | ARM processors | not started |
+| 9 | ARM processors | Linux works, but was only tried on an emulated processor |
 
 ## 2. Steps
 
@@ -133,7 +133,13 @@ languages is measured with its usual settings and with those for small programs.
 programs of several files in memory. `DESIGN.md` says how.
 
 ### Step 9: ARM
-Many edge devices and servers use 64-bit ARM. The compiler needs a second part that writes machine code. Linux comes first.
+**Done for Linux.** `mote build --for arm` makes a program for 64-bit ARM on any system, and the compiler itself runs there. All tests
+pass, and the compilers made on ARM and on a Mac are the same byte for byte.
+
+- **It was only tried on an emulated processor.** A real one is stricter about code that was just written to memory, which `mote run`
+  depends on, and may use larger pages.
+- Arguments are still passed in memory, as on Intel. Registers would be faster.
+- macOS on ARM is missing. It starts only programs that are signed and use its system library, and Mote does neither.
 
 ## 3. Open questions
 

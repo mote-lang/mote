@@ -12,7 +12,7 @@ runtime, program -> lexer -> parser -> tree -> checker -> typed tree -> operatio
 ```
 
 The compiler writes the machine code and the executable file itself. It needs no C compiler, assembler,
-linker or system library. It makes files for macOS and Linux, on 64-bit Intel processors only.
+linker or system library. It makes files for macOS and Linux on 64-bit Intel, and for Linux on 64-bit ARM. Each system can make them for all three.
 
 **What exists:**
 
@@ -22,11 +22,11 @@ linker or system library. It makes files for macOS and Linux, on 64-bit Intel pr
 | `compiler/lexer.mt`, `parser.mt` | from text to tokens, and from tokens to the tree in `syntax.mt` |
 | `compiler/messages.mt`, `typing.mt` | errors and positions, and the table of types |
 | `compiler/check/` | names, ownership, borrowing and contracts |
-| `compiler/native/` | machine code and executable files |
+| `compiler/native/` | machine code and executable files. `x86.mt` and `arm64.mt` write the instructions, and everything before them is the same for both |
 | `runtime/runtime.mt` | the runtime in Mote: memory, text, lists, maps, numbers, input, output and limits. The compiler reads it before every program |
 | `runtime/start.mt` | the helper `mote-start`, which starts a program without a file. It is compiled as a part of the runtime |
 | `std/` | the library that programs can import, in ordinary Mote |
-| `bootstrap/mac`, `bootstrap/linux` | the compiler, compiled. It builds the next one |
+| `bootstrap/mac`, `bootstrap/linux`, `bootstrap/arm` | the compiler, compiled. It builds the next one |
 | `bin/mote` | the command that connects the compiler and the program |
 | `tests/` | see the top of `run.py` |
 
@@ -35,6 +35,7 @@ linker or system library. It makes files for macOS and Linux, on 64-bit Intel pr
 | `make` | builds the compiler with the copy in `bootstrap/`, then twice with itself, and checks that it reproduces itself |
 | `make test` | runs the tests, which include the complete examples in the documents |
 | `make linux` | builds and tests on Linux, in a Docker container |
+| `make arm` | the same on ARM, emulated if it must be. It also runs damaged programs for both processors, which must do the same |
 | `make fuzz` | feeds the compiler damaged programs, runs the ones that it accepts, and compares them with what the compiler in `bootstrap/` makes |
 | `make chain` | rebuilds every stored compiler with the one before it, from the git history |
 | `make hooks` | lets git check each commit, as section 5 says. Run it once in a new copy of the repository |

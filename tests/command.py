@@ -88,6 +88,13 @@ r = mote("run", large)
 check("too large", r[0] == 4 and "1 MB" in r[2], r)
 r = mote("build", good, "-o", "other", PATH="/usr/bin:/bin", CC="false")
 check("no C compiler is needed", r == (0, "", "") and os.access("other", os.X_OK), r)
+for target, start in ("mac", b"\xcf\xfa\xed\xfe"), ("linux", b"\x7fELF"), ("arm", b"\x7fELF"):
+    r = mote("build", "--for", target, good, "-o", "other")
+    data = pathlib.Path("other").read_bytes()
+    check(f"build --for {target}", r == (0, "", "") and data.startswith(start) and (data[18] == 183) == (target == "arm"), r)
+for args in ["build", "--for", "windows", good, "-o", "x"], ["build", good, "-o", "x", "--for"], ["run", "--for", "arm", good]:
+    r = mote(*args)
+    check("wrong --for", r[0] == 4 and "--for" in r[2] and not os.path.exists("x"), r)
 r = mote("build", bad, "-o", "none")
 check("mistakes leave no file", r[0] == 3 and not [f for f in os.listdir() if f.startswith("none")], r)
 open("no-main.mt", "w").write("int f() { return 1; }\n")
