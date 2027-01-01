@@ -176,27 +176,29 @@ def perform(group, model, task, language, repeat, options):
     return record
 
 
-def main():
+def options_of(names):
     p = argparse.ArgumentParser()
-    p.add_argument('group')
+    for name in names:
+        p.add_argument(name)
     p.add_argument('--repeats', type=int, default=1)
     p.add_argument('--spend', type=float, default=20)
     p.add_argument('--five-hours', type=float, default=0.8)
     p.add_argument('--week', type=float, default=0.8)
     p.add_argument('--only', default='')
     p.add_argument('--fake', action='store_true')
-    options = p.parse_args()
-    folder = os.path.join(HERE, 'results', options.group) if not options.fake else tempfile.mkdtemp()
+    return p.parse_args()
+
+
+def run_all(folder, jobs, do, options):
+    """Does each job that is not saved yet, and saves what `do` returns: a record, and a few words about it."""
+    if options.fake:
+        folder = tempfile.mkdtemp()
+        jobs = [j for j in jobs if j[0] == MODELS[0]]
     os.makedirs(folder, exist_ok=True)
-    for name in [n for n in os.listdir(folder) if n.endswith(".json")]:
+    for name in [n for n in os.listdir(folder) if n.endswith('.json')]:
         for a in json.load(open(os.path.join(folder, name)))['attempts']:
             state['spent'] += a['used']['cost']
-    # All languages of a task come together, so that an early end leaves complete comparisons.
-    jobs = [(m, t, l, n) for n in range(1, options.repeats + 1) for m in reversed(MODELS) for t in tasks(options.group)
-            for l in LANGUAGES]
-    if options.fake:
-        jobs = [j for j in jobs if j[0] == MODELS[0]]
-    jobs = [(j, os.path.join(folder, f'{j[0]}.{j[1]}.{j[2]}.{j[3]}.json')) for j in jobs]
+    jobs = [(j, os.path.join(folder, '.'.join(map(str, j)) + '.json')) for j in jobs]
     jobs = [(j, f) for j, f in jobs if options.only in f and not os.path.exists(f)]
     print(f'{len(jobs)} runs to do', flush=True)
 
@@ -204,7 +206,7 @@ def main():
         if stop.is_set():
             return
         try:
-            record = perform(options.group, *job, options)
+            record, words = do(*job)
         except Failed as e:
             print('not saved:', *job, e, flush=True)
             return
@@ -212,14 +214,25 @@ def main():
             json.dump(record, f, indent=1, ensure_ascii=False)
             f.write('\n')
         os.rename(path + '.part', path)
-        good = record['hidden'].count('right')
-        print(*job, f'attempts {len(record["attempts"])}', f'hidden {good}/10' if record['accepted'] else 'not accepted',
-              f'| ${state["spent"]:.2f}, 5 hours {state.get("five_hour", 0):.0%}, week {state.get("seven_day", 0):.0%}', flush=True)
+        print(*job, f'attempts {len(record["attempts"])}', words, f'| ${state["spent"]:.2f}, 5 hours '
+              f'{state.get("five_hour", 0):.0%}, week {state.get("seven_day", 0):.0%}', flush=True)
 
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for f in [pool.submit(one, *j) for j in jobs]:
             f.result()
     print('stopped: ' + state['why'] if state['why'] else 'done', flush=True)
+
+
+def main():
+    options = options_of(['group'])
+    # All languages of a task come together, so that an early end leaves complete comparisons.
+    jobs = [(m, t, l, n) for n in range(1, options.repeats + 1) for m in reversed(MODELS) for t in tasks(options.group)
+            for l in LANGUAGES]
+
+    def do(*job):
+        record = perform(options.group, *job, options)
+        return record, f'hidden {record["hidden"].count("right")}/10' if record['accepted'] else 'not accepted'
+    run_all(os.path.join(HERE, 'results', options.group), jobs, do, options)
 
 
 if __name__ == '__main__':

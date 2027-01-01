@@ -105,7 +105,8 @@ Changed after the trials, and **written down before its first run**.
    changed in their correct Python programs, such as `<` to `<=`, or a line is taken out. The changes are tried in a random
    order, and the first five for each task are kept that
    - pass the three visible examples,
-   - give a wrong answer on at least one of 310 other inputs, and never an error, and
+   - give a wrong answer on at least one of 310 other inputs, and never an error,
+   - always print something in the form of an answer, since `solve` could not return anything else, and
    - differ from each other in their answers.
 
    This makes 100 wrong programs. **Real mistakes** of the AIs are collected too, and reported separately.
@@ -157,6 +158,10 @@ python3 tests/ai/agree.py trial --check            # both solutions of each task
 python3 tests/ai/perform.py trial --fake           # try the program without an AI
 python3 tests/ai/perform.py trial                  # the real runs, which use the subscription
 python3 tests/ai/report.py trial                   # the results as tables
+
+python3 tests/ai/mistakes.py                       # part B: make the wrong programs
+python3 tests/ai/checks.py                         # the AIs write tests and contracts, with the subscription
+python3 tests/ai/judge_checks.py                   # try them on the wrong programs, and show the results
 ```
 
 ## 6. Results of the trials
