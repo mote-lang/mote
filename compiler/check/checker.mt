@@ -292,6 +292,7 @@ public String rawForm(ref String name) {
         case "$bits" -> { return "d>l"; }
         case "$real" -> { return "l>d"; }
         case "$linux" -> { return ">b"; }
+        case "$arm" -> { return ">b"; }
         case "$handler" -> { return ">l"; }
         default -> { return ""; }
     }

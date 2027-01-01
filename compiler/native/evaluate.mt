@@ -512,6 +512,7 @@ int nativeOptionCall(ref syntax.Tree p, mut ref emit.Native n, int e, ref String
 // The operations that only the runtime can name.
 int nativeRaw(ref syntax.Tree p, mut ref emit.Native n, int e, ref String f, ref List<int> args) {
     if (f == "$address") { return nativeRef(ref p, mut ref n, args[0]); }
+    if (f == "$arm") { return emit.constant(mut ref n, 0); }       // no ARM processor is supported yet
     if (f == "$linux") {
         if (n.linux) { return emit.constant(mut ref n, 1); }
         return emit.constant(mut ref n, 0);
