@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::{BTreeMap, BTreeSet};\nuse std::io::{self, Read, Write};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut lines = input.lines();\n\n    let mut jobs: Vec<String> = lines\n        .next()\n        .unwrap_or(\"\")\n        .split_whitespace()\n        .map(|s| s.to_string())\n        .collect();\n    jobs.sort();\n    jobs.dedup();\n    let n = jobs.len();\n\n    let idx: BTreeMap<String, usize> = jobs\n        .iter()\n        .enumerate()\n        .map(|(i, s)| (s.clone(), i))\n        .collect();\n\n    // Distinct edges (a, b): a must finish before b starts.\n    let mut edges: BTreeSet<(usize, usize)> = BTreeSet::new();\n    for line in lines {\n        let t: Vec<&str> = line.split_whitespace().collect();\n        if t.len() < 2 {\n            continue;\n        }\n        if let (Some(&a), Some(&b)) = (idx.get(t[0]), idx.get(t[1])) {\n            edges.insert((a, b));\n        }\n    }\n\n    let mut succ: Vec<Vec<usize>> = vec![Vec::new(); n];\n    let mut indeg: Vec<usize> = vec![0; n];\n    for &(a, b) in &edges {\n        succ[a].push(b);\n        indeg[b] += 1;\n    }\n\n    // Indices are in alphabetical order, so the smallest index is the\n    // alphabetically first available job.\n    let mut available: BTreeSet<usize> = BTreeSet::new();\n    for i in 0..n {\n        if indeg[i] == 0 {\n            available.insert(i);\n        }\n    }\n\n    let mut done = vec![false; n];\n    let mut order: Vec<usize> = Vec::new();\n    while let Some(&u) = available.iter().next() {\n        available.remove(&u);\n        done[u] = true;\n        order.push(u);\n        for &s in &succ[u] {\n            indeg[s] -= 1;\n            if indeg[s] == 0 && !done[s] {\n                available.insert(s);\n            }\n        }\n    }\n\n    let mut out = String::new();\n    out.push_str(\"order:\");\n    for &u in &order {\n        out.push(' ');\n        out.push_str(&jobs[u]);\n    }\n    out.push('\\n');\n\n    let never: Vec<usize> = (0..n).filter(|&i| !done[i]).collect();\n    if !never.is_empty() {\n        out.push_str(\"never:\");\n        for &u in &never {\n            out.push(' ');\n            out.push_str(&jobs[u]);\n        }\n        out.push('\\n');\n    }\n\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001605,
+    "input": 2,
+    "cache_write": 1104,
+    "cache_read": 0,
+    "output": 2768,
+    "thinking": 1699
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

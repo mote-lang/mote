@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> ls = strings.lines(ref input);\n    mut List<String> names = strings.words(ref ls[0]);\n    sort(mut ref names);\n    int n = names.length;\n    mut Map<String, int> idx = Map {};\n    for (int i = 0; i < n; i++) {\n        put(mut ref idx, copy(ref names[i]), i);\n    }\n    mut List<List<int>> adj = [];\n    mut List<int> indeg = [];\n    mut List<boolean> done = [];\n    for (int i = 0; i < n; i++) {\n        List<int> e = [];\n        add(mut ref adj, e);\n        add(mut ref indeg, 0);\n        add(mut ref done, false);\n    }\n    for (int l = 1; l < ls.length; l++) {\n        List<String> w = strings.words(ref ls[l]);\n        if (w.length < 2) {\n            continue;\n        }\n        int a = orStop(get(ref idx, ref w[0]), \"unknown job\");\n        int b = orStop(get(ref idx, ref w[1]), \"unknown job\");\n        add(mut ref adj[a], b);\n        indeg[b] += 1;\n    }\n    mut String out = \"order:\";\n    mut boolean going = true;\n    while (going) {\n        mut int k = -1;\n        for (int i = 0; i < n; i++) {\n            if (k < 0 && !done[i] && indeg[i] == 0) {\n                k = i;\n            }\n        }\n        if (k < 0) {\n            going = false;\n        } else {\n            done[k] = true;\n            out += \" \" + names[k];\n            for (int t = 0; t < adj[k].length; t++) {\n                int j = adj[k][t];\n                indeg[j] -= 1;\n            }\n        }\n    }\n    print(ref out);\n    mut String nev = \"never:\";\n    mut boolean any = false;\n    for (int i = 0; i < n; i++) {\n        if (!done[i]) {\n            any = true;\n            nev += \" \" + names[i];\n        }\n    }\n    if (any) {\n        print(ref nev);\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.046232,
+    "input": 2,
+    "cache_write": 891,
+    "cache_read": 15280,
+    "output": 1802,
+    "thinking": 872
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

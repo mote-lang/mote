@@ -1,0 +1,54 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nvoid main() {\n    String text = orStop(readInput(), \"bad input\");\n    List<String> lines = strings.lines(ref text);\n    if (lines.length == 0) {\n        return;\n    }\n    int width = orStop(parseInt(trim(ref lines[0])), \"bad width\");\n    mut String cur = \"\";\n    mut int curLen = 0;\n    mut boolean inPara = false;\n    mut boolean anyPrinted = false;\n    for (int i = 1; i < lines.length; i++) {\n        List<String> ws = strings.words(ref lines[i]);\n        if (ws.length == 0) {\n            if (inPara) {\n                if (curLen > 0) {\n                    print(ref cur);\n                    cur = \"\";\n                    curLen = 0;\n                }\n                inPara = false;\n            }\n        } else {\n            if (!inPara) {\n                if (anyPrinted) {\n                    print(\"\");\n                }\n                inPara = true;\n                anyPrinted = true;\n            }\n            for (ref String w : ws) {\n                int n = countChars(ref w);\n                if (n > width) {\n                    if (curLen > 0) {\n                        print(ref cur);\n                        cur = \"\";\n                        curLen = 0;\n                    }\n                    List<String> cs = chars(ref w);\n                    mut String piece = \"\";\n                    mut int pl = 0;\n                    for (ref String c : cs) {\n                        piece += c;\n                        pl += 1;\n                        if (pl == width) {\n                            print(ref piece);\n                            piece = \"\";\n                            pl = 0;\n                        }\n                    }\n                    cur = piece;\n                    curLen = pl;\n                } else if (curLen == 0) {\n                    cur = copy(ref w);\n                    curLen = n;\n                } else if (curLen + 1 + n <= width) {\n                    cur += \" \";\n                    cur += w;\n                    curLen += 1 + n;\n                } else {\n                    print(ref cur);\n                    cur = copy(ref w);\n                    curLen = n;\n                }\n            }\n        }\n    }\n    if (curLen > 0) {\n        print(ref cur);\n    }\n}\n",
+   "result": "not-built",
+   "errors": "It does not compile:\n```\nmain.mt:4:26: error [type-mismatch]: This function does not work on values of this type.\n  expected: \"an Option\"\n  found: \"Result<String>\"\nmain.mt:9:24: error [type-mismatch]: This function does not work on values of this type.\n  expected: \"an Option\"\n  found: \"Result<int>\"\n\n```",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.084374,
+    "input": 2,
+    "cache_write": 16280,
+    "cache_read": 0,
+    "output": 1925,
+    "thinking": 1214
+   }
+  },
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = strings.lines(ref text);\n    if (lines.length == 0) {\n        return Ok();\n    }\n    int width = parseInt(trim(ref lines[0]))?;\n    mut String cur = \"\";\n    mut int curLen = 0;\n    mut boolean inPara = false;\n    mut boolean anyPrinted = false;\n    for (int i = 1; i < lines.length; i++) {\n        List<String> ws = strings.words(ref lines[i]);\n        if (ws.length == 0) {\n            if (inPara) {\n                if (curLen > 0) {\n                    print(ref cur);\n                    cur = \"\";\n                    curLen = 0;\n                }\n                inPara = false;\n            }\n        } else {\n            if (!inPara) {\n                if (anyPrinted) {\n                    print(\"\");\n                }\n                inPara = true;\n                anyPrinted = true;\n            }\n            for (ref String w : ws) {\n                int n = countChars(ref w);\n                if (n > width) {\n                    if (curLen > 0) {\n                        print(ref cur);\n                        cur = \"\";\n                        curLen = 0;\n                    }\n                    List<String> cs = chars(ref w);\n                    mut String piece = \"\";\n                    mut int pl = 0;\n                    for (ref String c : cs) {\n                        piece += c;\n                        pl += 1;\n                        if (pl == width) {\n                            print(ref piece);\n                            piece = \"\";\n                            pl = 0;\n                        }\n                    }\n                    cur = piece;\n                    curLen = pl;\n                } else if (curLen == 0) {\n                    cur = copy(ref w);\n                    curLen = n;\n                } else if (curLen + 1 + n <= width) {\n                    cur += \" \";\n                    cur += w;\n                    curLen += 1 + n;\n                } else {\n                    print(ref cur);\n                    cur = copy(ref w);\n                    curLen = n;\n                }\n            }\n        }\n    }\n    if (curLen > 0) {\n        print(ref cur);\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.019132,
+    "input": 4,
+    "cache_write": 2054,
+    "cache_read": 16280,
+    "output": 928,
+    "thinking": 167
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nint firstReady(ref List<boolean> done, ref List<int> indeg) {\n    for (int i = 0; i < done.length; i++) {\n        if (!done[i] && indeg[i] == 0) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> rows = strings.lines(ref text);\n\n    mut List<String> jobs = [];\n    mut Map<String, int> index = Map {};\n    mut boolean haveJobs = false;\n    mut List<int> fromJob = [];\n    mut List<int> toJob = [];\n\n    for (ref String row : rows) {\n        List<String> words = strings.words(ref row);\n        if (words.length == 0) {\n            continue;\n        }\n        if (!haveJobs) {\n            jobs = words;\n            sort(mut ref jobs);\n            haveJobs = true;\n            for (int i = 0; i < jobs.length; i++) {\n                put(mut ref index, copy(ref jobs[i]), i);\n            }\n        } else {\n            int a = orStop(get(ref index, ref words[0]), \"unknown job\");\n            int b = orStop(get(ref index, ref words[1]), \"unknown job\");\n            add(mut ref fromJob, a);\n            add(mut ref toJob, b);\n        }\n    }\n\n    int n = jobs.length;\n    mut List<int> indeg = [];\n    mut List<boolean> done = [];\n    for (int i = 0; i < n; i++) {\n        add(mut ref indeg, 0);\n        add(mut ref done, false);\n    }\n    for (int e = 0; e < fromJob.length; e++) {\n        indeg[toJob[e]] += 1;\n    }\n\n    mut String out = \"order:\";\n    while (true) {\n        int best = firstReady(ref done, ref indeg);\n        if (best == -1) {\n            break;\n        }\n        done[best] = true;\n        String picked = copy(ref jobs[best]);\n        out += \" \" + picked;\n        for (int e = 0; e < fromJob.length; e++) {\n            if (fromJob[e] == best) {\n                indeg[toJob[e]] -= 1;\n            }\n        }\n    }\n\n    mut String never = \"never:\";\n    mut boolean anyNever = false;\n    for (int i = 0; i < n; i++) {\n        if (!done[i]) {\n            String stuck = copy(ref jobs[i]);\n            never += \" \" + stuck;\n            anyNever = true;\n        }\n    }\n\n    print(ref out);\n    if (anyNever) {\n        print(ref never);\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.005048,
+    "input": 2,
+    "cache_write": 915,
+    "cache_read": 15280,
+    "output": 9425,
+    "thinking": 8548
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

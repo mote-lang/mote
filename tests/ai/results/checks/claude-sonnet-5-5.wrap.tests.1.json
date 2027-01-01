@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "1\na b\nc",
+   "output": "a\nb\nc"
+  },
+  {
+   "input": "5\nab cd ef",
+   "output": "ab cd\nef"
+  },
+  {
+   "input": "5\nab abcdefghijkl x",
+   "output": "ab\nabcde\nfghij\nkl x"
+  },
+  {
+   "input": "3\nabcdef g",
+   "output": "abc\ndef\ng"
+  },
+  {
+   "input": "6\n\n   \nhello world\n  \n\n  foo   bar  \nbaz\n\n",
+   "output": "hello\nworld\n\nfoo\nbar baz"
+  },
+  {
+   "input": "100",
+   "output": ""
+  },
+  {
+   "input": "10\nabcdefghij k",
+   "output": "abcdefghij\nk"
+  },
+  {
+   "input": "3\nab cd efg hijkl m",
+   "output": "ab\ncd\nefg\nhij\nkl m"
+  },
+  {
+   "input": "8\none  \n two\nthree four  ",
+   "output": "one two\nthree\nfour"
+  },
+  {
+   "input": "5\nab\n \ncd",
+   "output": "ab\n\ncd"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"1\\na b\\nc\",\"output\":\"a\\nb\\nc\"},\n{\"input\":\"5\\nab cd ef\",\"output\":\"ab cd\\nef\"},\n{\"input\":\"5\\nab abcdefghijkl x\",\"output\":\"ab\\nabcde\\nfghij\\nkl x\"},\n{\"input\":\"3\\nabcdef g\",\"output\":\"abc\\ndef\\ng\"},\n{\"input\":\"6\\n\\n   \\nhello world\\n  \\n\\n  foo   bar  \\nbaz\\n\\n\",\"output\":\"hello\\nworld\\n\\nfoo\\nbar baz\"},\n{\"input\":\"100\",\"output\":\"\"},\n{\"input\":\"10\\nabcdefghij k\",\"output\":\"abcdefghij\\nk\"},\n{\"input\":\"3\\nab cd efg hijkl m\",\"output\":\"ab\\ncd\\nefg\\nhij\\nkl m\"},\n{\"input\":\"8\\none  \\n two\\nthree four  \",\"output\":\"one two\\nthree\\nfour\"},\n{\"input\":\"5\\nab\\n \\ncd\",\"output\":\"ab\\n\\ncd\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.017752,
+    "input": 2,
+    "cache_write": 1212,
+    "cache_read": 0,
+    "output": 1290,
+    "thinking": 938
+   }
+  }
+ ]
+}

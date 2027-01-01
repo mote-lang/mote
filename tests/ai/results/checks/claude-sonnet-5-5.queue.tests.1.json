@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "",
+   "output": "waiting 0"
+  },
+  {
+   "input": "add a 1\nadd b 1\nchange a 1\nnext\nnext",
+   "output": "a\nb\nwaiting 0"
+  },
+  {
+   "input": "add a 5\nadd b 5\nleave a\nadd a 5\nnext\nnext\nnext",
+   "output": "b\na\nnobody\nwaiting 0"
+  },
+  {
+   "input": "add x -5\nadd y -1000\nadd z 1000\nnext\nnext\nchange y 1000\nnext",
+   "output": "z\nx\ny\nwaiting 0"
+  },
+  {
+   "input": "add a 10\nadd b 5\nchange a 1\nnext\nnext\nchange a 3\nleave a",
+   "output": "b\na\nrefused\nrefused\nwaiting 0"
+  },
+  {
+   "input": "add a 1\nadd b 2\nadd c 3\nleave c\nnext\nleave b\nadd b 2\nnext",
+   "output": "b\nrefused\nb\nwaiting 1"
+  },
+  {
+   "input": "add a 1\nadd b 2\nadd a 5\nnext\nnext",
+   "output": "refused\nb\na\nwaiting 0"
+  },
+  {
+   "input": "add a 3\nadd b 4\nadd c 4\nchange a 4\nnext\nnext\nnext",
+   "output": "a\nb\nc\nwaiting 0"
+  },
+  {
+   "input": "add a 1\nadd b 1\nnext\nadd a 1\nnext\nnext",
+   "output": "a\nb\na\nwaiting 0"
+  },
+  {
+   "input": "add a 1\nadd b 2\nchange a 2\nleave a\nadd a 2\nnext\nnext",
+   "output": "b\na\nwaiting 0"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"\",\"output\":\"waiting 0\"},\n{\"input\":\"add a 1\\nadd b 1\\nchange a 1\\nnext\\nnext\",\"output\":\"a\\nb\\nwaiting 0\"},\n{\"input\":\"add a 5\\nadd b 5\\nleave a\\nadd a 5\\nnext\\nnext\\nnext\",\"output\":\"b\\na\\nnobody\\nwaiting 0\"},\n{\"input\":\"add x -5\\nadd y -1000\\nadd z 1000\\nnext\\nnext\\nchange y 1000\\nnext\",\"output\":\"z\\nx\\ny\\nwaiting 0\"},\n{\"input\":\"add a 10\\nadd b 5\\nchange a 1\\nnext\\nnext\\nchange a 3\\nleave a\",\"output\":\"b\\na\\nrefused\\nrefused\\nwaiting 0\"},\n{\"input\":\"add a 1\\nadd b 2\\nadd c 3\\nleave c\\nnext\\nleave b\\nadd b 2\\nnext\",\"output\":\"b\\nrefused\\nb\\nwaiting 1\"},\n{\"input\":\"add a 1\\nadd b 2\\nadd a 5\\nnext\\nnext\",\"output\":\"refused\\nb\\na\\nwaiting 0\"},\n{\"input\":\"add a 3\\nadd b 4\\nadd c 4\\nchange a 4\\nnext\\nnext\\nnext\",\"output\":\"a\\nb\\nc\\nwaiting 0\"},\n{\"input\":\"add a 1\\nadd b 1\\nnext\\nadd a 1\\nnext\\nnext\",\"output\":\"a\\nb\\na\\nwaiting 0\"},\n{\"input\":\"add a 1\\nadd b 2\\nchange a 2\\nleave a\\nadd a 2\\nnext\\nnext\",\"output\":\"b\\na\\nwaiting 0\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.019532,
+    "input": 2,
+    "cache_write": 1262,
+    "cache_read": 0,
+    "output": 1448,
+    "thinking": 864
+   }
+  }
+ ]
+}

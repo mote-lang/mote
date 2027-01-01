@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "files",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "write f.txt one\nwrite f.txt two\nundo\ncat f.txt\nundo\ncat f.txt\n",
+   "output": "one\nerror\n"
+  },
+  {
+   "input": "mkdir a\ncd a\nmkdir b\ncd b\nundo\npwd\n",
+   "output": "error\n/a/b\n"
+  },
+  {
+   "input": "mkdir a\nmkdir a\nmkdir b\nundo\nundo\nls /\n",
+   "output": "error\n(empty)\n"
+  },
+  {
+   "input": "mkdir a\nwrite a.txt x\nwrite b.txt y\nmv b.txt a\nls a\nls /\n",
+   "output": "a.txt\nb.txt\na/\na.txt\n"
+  },
+  {
+   "input": "mkdir a\nwrite a/f hi\ncp a a\nls a\nfind f\nsize /\n",
+   "output": "a/\nf\n/a/a/f\n/a/f\n4\n"
+  },
+  {
+   "input": "mkdir a\nmkdir a/b\nmv a a/b/c\ncd a\nmv /a /x\nmv b /\nls /\nls a\n",
+   "output": "error\nerror\na/\nb/\n(empty)\n"
+  },
+  {
+   "input": "mkdir p\nmkdir p/q\ncd p/q\nrm ..\nrm /p\nrm .\nls /\ncd /\nrm p/q/..\nls /\n",
+   "output": "error\nerror\nerror\np/\n(empty)\n"
+  },
+  {
+   "input": "write a b c\nmkdir z\nwrite z/x.t hello world\nwrite z/a hi there\nfind a\nsize z\nsize a\ncat a\n",
+   "output": "/a\n/z/a\n19\n3\nb c\n"
+  },
+  {
+   "input": "mkdir a\nmkdir a/b\ncd a/b/..\npwd\ncd ../../nope/..\npwd\nwrite f x\nmv f b\nmv f b\nls b\n",
+   "output": "/a\nerror\n/a\nerror\nf\n"
+  },
+  {
+   "input": "mkdir d\nwrite d/k v\nrm d\nundo\ncat d/k\nsize d\nundo\nundo\nls /\n",
+   "output": "v\n1\n(empty)\n"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"write f.txt one\\nwrite f.txt two\\nundo\\ncat f.txt\\nundo\\ncat f.txt\\n\",\n    \"output\": \"one\\nerror\\n\"\n  },\n  {\n    \"input\": \"mkdir a\\ncd a\\nmkdir b\\ncd b\\nundo\\npwd\\n\",\n    \"output\": \"error\\n/a/b\\n\"\n  },\n  {\n    \"input\": \"mkdir a\\nmkdir a\\nmkdir b\\nundo\\nundo\\nls /\\n\",\n    \"output\": \"error\\n(empty)\\n\"\n  },\n  {\n    \"input\": \"mkdir a\\nwrite a.txt x\\nwrite b.txt y\\nmv b.txt a\\nls a\\nls /\\n\",\n    \"output\": \"a.txt\\nb.txt\\na/\\na.txt\\n\"\n  },\n  {\n    \"input\": \"mkdir a\\nwrite a/f hi\\ncp a a\\nls a\\nfind f\\nsize /\\n\",\n    \"output\": \"a/\\nf\\n/a/a/f\\n/a/f\\n4\\n\"\n  },\n  {\n    \"input\": \"mkdir a\\nmkdir a/b\\nmv a a/b/c\\ncd a\\nmv /a /x\\nmv b /\\nls /\\nls a\\n\",\n    \"output\": \"error\\nerror\\na/\\nb/\\n(empty)\\n\"\n  },\n  {\n    \"input\": \"mkdir p\\nmkdir p/q\\ncd p/q\\nrm ..\\nrm /p\\nrm .\\nls /\\ncd /\\nrm p/q/..\\nls /\\n\",\n    \"output\": \"error\\nerror\\nerror\\np/\\n(empty)\\n\"\n  },\n  {\n    \"input\": \"write a b c\\nmkdir z\\nwrite z/x.t hello world\\nwrite z/a hi there\\nfind a\\nsize z\\nsize a\\ncat a\\n\",\n    \"output\": \"/a\\n/z/a\\n19\\n3\\nb c\\n\"\n  },\n  {\n    \"input\": \"mkdir a\\nmkdir a/b\\ncd a/b/..\\npwd\\ncd ../../nope/..\\npwd\\nwrite f x\\nmv f b\\nmv f b\\nls b\\n\",\n    \"output\": \"/a\\nerror\\n/a\\nerror\\nf\\n\"\n  },\n  {\n    \"input\": \"mkdir d\\nwrite d/k v\\nrm d\\nundo\\ncat d/k\\nsize d\\nundo\\nundo\\nls /\\n\",\n    \"output\": \"v\\n1\\n(empty)\\n\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.00339,
+    "input": 2,
+    "cache_write": 2213,
+    "cache_read": 0,
+    "output": 5894,
+    "thinking": 5048
+   }
+  }
+ ]
+}

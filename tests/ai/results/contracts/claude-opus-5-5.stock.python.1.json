@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    stock = {}\n    net = {}\n    delivered = set()\n    refused = 0\n    for line in sys.stdin.read().splitlines():\n        parts = line.split()\n        if len(parts) != 3:\n            continue\n        op, item, n = parts[0], parts[1], int(parts[2])\n        s = stock.get(item, 0)\n        t = net.get(item, 0)\n        if op == \"deliver\":\n            stock[item] = s + n\n            delivered.add(item)\n        elif op == \"sell\":\n            if s < n:\n                refused += 1\n            else:\n                stock[item] = s - n\n                net[item] = t + n\n        elif op == \"return\":\n            if n > t:\n                refused += 1\n            else:\n                stock[item] = s + n\n                net[item] = t - n\n    out = []\n    for item in sorted(delivered):\n        out.append(f\"{item} {stock.get(item, 0)} {net.get(item, 0)}\")\n    out.append(f\"refused {refused}\")\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.024576,
+    "input": 2,
+    "cache_write": 1206,
+    "cache_read": 0,
+    "output": 746,
+    "thinking": 118
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

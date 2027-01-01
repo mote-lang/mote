@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "common",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "Result<List<int>> parseLine(ref String line) {\n    String t = trim(ref line);\n    List<String> parts = split(ref t, \" \");\n    mut List<int> nums = [];\n    mut boolean first = true;\n    for (ref String p : parts) {\n        if (countBytes(ref p) == 0) {\n            continue;\n        }\n        int v = parseInt(ref p)?;\n        if (first) {\n            first = false;\n        } else {\n            add(mut ref nums, v);\n        }\n    }\n    return Ok(nums);\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    mut List<int> a = [];\n    mut List<int> b = [];\n    if (lines.length > 0) {\n        a = parseLine(ref lines[0])?;\n    }\n    if (lines.length > 1) {\n        b = parseLine(ref lines[1])?;\n    }\n    int n = a.length;\n    int m = b.length;\n    mut List<List<int>> dp = [];\n    for (int i = 0; i <= n; i++) {\n        mut List<int> row = [];\n        for (int j = 0; j <= m; j++) {\n            add(mut ref row, 0);\n        }\n        add(mut ref dp, row);\n    }\n    for (int i = n - 1; i >= 0; i--) {\n        for (int j = m - 1; j >= 0; j--) {\n            if (a[i] == b[j]) {\n                dp[i][j] = dp[i + 1][j + 1] + 1;\n            } else if (dp[i + 1][j] >= dp[i][j + 1]) {\n                dp[i][j] = dp[i + 1][j];\n            } else {\n                dp[i][j] = dp[i][j + 1];\n            }\n        }\n    }\n    mut int ci = 0;\n    mut int cj = 0;\n    mut int k = dp[0][0];\n    int total = k;\n    mut String s = \"\";\n    while (k > 0) {\n        mut int chosenI = -1;\n        mut int chosenJ = -1;\n        for (int i2 = ci; i2 < n; i2++) {\n            if (chosenI >= 0) {\n                continue;\n            }\n            mut int jf = -1;\n            for (int j2 = cj; j2 < m; j2++) {\n                if (jf < 0 && b[j2] == a[i2]) {\n                    jf = j2;\n                }\n            }\n            if (jf >= 0 && 1 + dp[i2 + 1][jf + 1] == k) {\n                chosenI = i2;\n                chosenJ = jf;\n            }\n        }\n        if (chosenI < 0) {\n            stop(\"unreachable\");\n        }\n        if (total != k) {\n            s += \" \";\n        }\n        s += toString(a[chosenI]);\n        ci = chosenI + 1;\n        cj = chosenJ + 1;\n        k -= 1;\n    }\n    print(total);\n    if (total == 0) {\n        print(\"empty\");\n    } else {\n        print(ref s);\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.0845,
+    "input": 2,
+    "cache_write": 16164,
+    "cache_read": 0,
+    "output": 1984,
+    "thinking": 967
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

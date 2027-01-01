@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "common",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> toks = strings.words(ref text);\n    mut int p = 0;\n    int n = parseInt(ref toks[p])?;\n    p += 1;\n    mut List<int> a = [];\n    for (int i = 0; i < n; i++) {\n        add(mut ref a, parseInt(ref toks[p])?);\n        p += 1;\n    }\n    int m = parseInt(ref toks[p])?;\n    p += 1;\n    mut List<int> b = [];\n    for (int i = 0; i < m; i++) {\n        add(mut ref b, parseInt(ref toks[p])?);\n        p += 1;\n    }\n    int wd = m + 1;\n    mut List<int> dp = [];\n    for (int i = 0; i < (n + 1) * wd; i++) {\n        add(mut ref dp, 0);\n    }\n    for (int i = n - 1; i >= 0; i--) {\n        for (int j = m - 1; j >= 0; j--) {\n            if (a[i] == b[j]) {\n                dp[i * wd + j] = 1 + dp[(i + 1) * wd + j + 1];\n            } else {\n                int x = dp[(i + 1) * wd + j];\n                int y = dp[i * wd + j + 1];\n                if (x > y) {\n                    dp[i * wd + j] = x;\n                } else {\n                    dp[i * wd + j] = y;\n                }\n            }\n        }\n    }\n    int total = dp[0];\n    mut int k = total;\n    mut int ci = 0;\n    mut int cj = 0;\n    mut List<String> out = [];\n    while (k > 0) {\n        mut boolean done = false;\n        mut int ii = ci;\n        while (!done) {\n            mut int jj = cj;\n            while (jj < m && b[jj] != a[ii]) {\n                jj += 1;\n            }\n            if (jj < m && 1 + dp[(ii + 1) * wd + jj + 1] == k) {\n                add(mut ref out, toString(a[ii]));\n                ci = ii + 1;\n                cj = jj + 1;\n                k -= 1;\n                done = true;\n            } else {\n                ii += 1;\n            }\n        }\n    }\n    print(total);\n    if (total == 0) {\n        print(\"empty\");\n    } else {\n        print(join(ref out, \" \"));\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.170748,
+    "input": 2,
+    "cache_write": 16160,
+    "cache_read": 0,
+    "output": 2073,
+    "thinking": 941
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

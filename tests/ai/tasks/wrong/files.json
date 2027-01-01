@@ -1,0 +1,450 @@
+{
+ "inputs": [
+  {
+   "input": "mv . ..\nmv /b/a b/a\nundo\nmv b/a ../a/b\nmv ../. ../..\ncat /a/b\nwrite ../.. two words\ncat ../a/..\nsize b\nmkdir ../b/a\ncat .\nmkdir /a/..\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mkdir ../a/b\nls /\nsize /\nfind a\n",
+   "output": "error\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "write ../b/a two words\ncp a/b a\nwrite a/.. two words\nmkdir /a/b\nrm a/..\npwd\ncp ../a/.. b/a\nls a/..\nsize a/..\ncd /b\nls ../a/..\ncp /a/a ../..\nls /a/b\ncat /a/b\nmkdir b/a\ncd /a/..\nundo\ncp a/a a/b\ncd ../a\nwrite a/a x\nundo\nwrite a x\nfind b\nwrite /a x\ncd ../a\nrm ..\ncd a/b\n",
+   "output": "error\nerror\nerror\nerror\nerror\n/\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n(none)\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mkdir a/b\ncd .\n",
+   "output": "error\n"
+  },
+  {
+   "input": "undo\nrm a/a\nwrite b x\nwrite ../a two words\nmkdir ../..\nwrite a.b two words\nwrite b/a two words\nundo\nmkdir ../.\nmkdir ../a/a\ncd ../b\ncat b\nmkdir b\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nx\nerror\n"
+  },
+  {
+   "input": "find a.b\nwrite . two words\n",
+   "output": "(none)\nerror\n"
+  },
+  {
+   "input": "ls a/b\nwrite /b/a x\nmv ../. /a/a\nwrite /b/a two words\n",
+   "output": "error\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "pwd\ncd ../b/a\nrm /a/a\nrm ../a.b\nfind a.b\npwd\nls /\nsize /\nfind a\n",
+   "output": "/\nerror\nerror\nerror\n(none)\n/\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir a/b\nrm a/..\nmv /a/a a/b\nwrite ../. two words\nmkdir /a/a\nwrite ../a.b x\nundo\nmkdir .\nundo\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mkdir ../a\nmkdir a\nmkdir .\nfind a.b\ncp ../a a/b\nmkdir /..\nls /b/a\nmkdir ../b\nwrite /a/a two words\nwrite .. two words\ncp /. /.\nmkdir b/a\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n(none)\nerror\nerror\nerror\nerror\na/\nb/\n9\n/a\n/a/a\n/b/a\n"
+  },
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "mv a/b a/a\nmv a/a ../b\ncd /a/a\ncp a/b /a/a\nwrite /a.b x\nundo\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "ls /\nsize /\nfind a\n",
+   "output": "(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "write a/a x\nls /\nsize /\nfind a\n",
+   "output": "error\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir ../.\npwd\nwrite /a/b x\nmkdir /a.b\nwrite ../. x\ncat ../..\nls a.b\ncd /.\nmkdir ../a/b\nrm ..\nmv /b /a.b\nwrite .. x\n",
+   "output": "error\n/\nerror\nerror\nerror\n(empty)\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "cp a/.. ..\nundo\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir ../b\ncp b a/..\n",
+   "output": "error\n"
+  },
+  {
+   "input": "ls ../a\ncat /a.b\ncd /a.b\ncp a.b a/b\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "cat .\nfind a\nmkdir /b\nmkdir a\nundo\nwrite a x\npwd\nundo\nundo\nmkdir /a.b\nundo\n",
+   "output": "error\n(none)\n/\n"
+  },
+  {
+   "input": "cd ../a\nwrite a two words\nsize /a\nwrite . x\nsize a/b\nundo\nfind a\nmkdir a/..\nwrite ../a/.. x\ncp a/a b/a\nmkdir /b/a\nrm ../..\nsize ../a.b\nmkdir a\nsize ../a.b\nundo\ncd a/b\ncp ../. a/..\nwrite a/a x\nls ../b/a\nmkdir ../.\nls /\nsize /\nfind a\n",
+   "output": "error\n9\nerror\nerror\n(none)\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir ../.\nmkdir a/a\nls b\nundo\nls ../a.b\n",
+   "output": "error\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "undo\n",
+   "output": "error\n"
+  },
+  {
+   "input": "cd ../b\nrm b\ncat ../a/..\nmv a/.. a/b\ncd /a/..\nmkdir ..\ncd b/a\nwrite /a/b two words\nmv /b a\nmkdir /a\nmkdir ../b\ncp a.b a/a\nundo\nwrite b x\nls /a\nls .\ncp /.. ../.\nwrite a.b two words\nsize b/a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n(empty)\na/\nb\nerror\nerror\n"
+  },
+  {
+   "input": "undo\nmkdir a\nrm ..\ncat ..\nmkdir ../a.b\nmkdir a/b\ncd /a.b\nundo\nls .\n",
+   "output": "error\nerror\nerror\n(empty)\n"
+  },
+  {
+   "input": "cd ../a/..\nmv b/a a/a\nmkdir /a/..\nmkdir ..\nfind a.b\nwrite b/a two words\nmv /.. ../..\nwrite b/a x\ncat ../a/..\nmv a/a ../a/a\nmkdir a.b\ncd ../a/a\nwrite ../a/.. two words\nmkdir a/b\nwrite b x\nmkdir ../a\nmv /a/a .\nwrite b x\nmkdir a.b\nmv b/a /b/a\nundo\nrm .\n",
+   "output": "error\nerror\nerror\nerror\n(none)\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mkdir /.\ncd ../a/..\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "undo\nls ../..\nls ../b/a\ncat ../a.b\nls /\nsize /\nfind a\n",
+   "output": "error\n(empty)\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir ../.\n",
+   "output": "error\n"
+  },
+  {
+   "input": "ls a/..\nwrite a/b two words\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir a/b\n",
+   "output": "error\n"
+  },
+  {
+   "input": "cd /a\ncp b/a a/a\n",
+   "output": "error\nerror\n"
+  },
+  {
+   "input": "undo\ncp . b\ncp /b/a a\nmkdir /a/a\nundo\nfind b\ncp ../a/b a.b\nrm a/..\nundo\nsize a/b\ncat ..\nmkdir a\ncp /a/b .\nls /a\ncp a/.. a\nundo\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\n(none)\nerror\nerror\nerror\nerror\nerror\nerror\n(empty)\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "write /b two words\nmkdir /a/b\nmkdir ../a.b\npwd\ncp ../a/a /a/a\nmv /. ../a/a\ncd /a.b\nmkdir a.b\nmkdir ../..\nundo\nundo\ncp b/a b/a\nls ../a\nmkdir a\nmkdir /a/a\nfind a\nls ../a/..\nmv /. ../a/..\nundo\nls ../..\nls /\nsize /\nfind a\n",
+   "output": "error\n/\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/a.b/a\nerror\nerror\na.b/\nb\na.b/\nb\n9\n(none)\n"
+  },
+  {
+   "input": "ls /b\nmkdir /..\nfind b\nwrite . two words\nwrite ../a/.. x\nmkdir a\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n(none)\nerror\nerror\na/\n0\n/a\n"
+  },
+  {
+   "input": "cd b/a\nwrite a.b x\nmkdir /b/a\nmkdir ../b/a\nmkdir a\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\na/\na.b\n1\n/a\n"
+  },
+  {
+   "input": "undo\nmkdir ../a/..\nmkdir ../a/a\nmkdir b/a\nundo\nmkdir ../a\nundo\nls a.b\nls /a/a\nmkdir b/a\nrm b\nmkdir ..\nmkdir ..\nls /.\nwrite a/.. x\nwrite /b x\nwrite ../a/a two words\nmkdir a.b\ncd b\nmv a/b ../a/a\nmkdir /..\npwd\nmkdir ../b/a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n(empty)\nerror\nerror\nerror\nerror\nerror\n/\nerror\n"
+  },
+  {
+   "input": "cp ../a.b a/b\nundo\nls ../b\nrm a\nls a/b\ncd .\nrm ../a\ncat ../a.b\nrm ../a/b\nmkdir /a/..\nmkdir .\nls a\nundo\nmkdir /b/a\nmkdir /b\nls /a\nrm a\nmv . a/a\nmv ../a.b /b\ncp /a/.. ..\ncp /.. .\nmkdir a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "undo\nfind a\nrm /..\nundo\nrm /b/a\nrm a/..\ncd ../a\nmv ../. ../b/a\nmkdir b\nundo\nmkdir /a\nwrite b/a x\nundo\npwd\nls /\nsize /\nfind a\n",
+   "output": "error\n(none)\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "write ../a/a two words\ncp . b/a\ncd ../.\nwrite /a/b two words\ncat ../a/..\nmkdir b\nfind b\nmv ../b/a .\nmkdir ../.\ncd b/a\ncd a/b\ncat a/a\nmkdir ../a.b\n",
+   "output": "error\nerror\nerror\nerror\n/b\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "ls a/a\nwrite a x\nmv ../a/.. /a/a\nfind a\nmkdir a.b\ncp ../b/a ../b\npwd\ncp ../a/.. ../a.b\nfind a.b\nwrite ../a.b x\n",
+   "output": "error\nerror\n/a\nerror\n/\nerror\n/a.b\nerror\n"
+  },
+  {
+   "input": "undo\nrm /a/b\nundo\ncat a/b\nmkdir a/a\nundo\nmkdir /a/b\ncd /b/a\nmkdir a\nmkdir ..\ncd ../a\nwrite ../a/a two words\ncd /a.b\nwrite .. x\nmkdir /.\nmkdir a.b\nmkdir ..\nfind a.b\nsize ..\nwrite ../.. x\nsize a/b\ncd /a.b\nmv a a/b\nsize a\nwrite /. x\nfind b\nrm a/..\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/a/a.b\n9\nerror\nerror\nerror\nerror\n9\nerror\n(none)\nerror\na/\n9\n/a\n/a/a\n"
+  },
+  {
+   "input": "rm a/a\nls /\nsize /\nfind a\n",
+   "output": "error\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir a.b\nundo\ncp /a/.. a/b\nmkdir .\nsize /a/..\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir /..\nmkdir /a/..\ncd /a/..\nsize /b\npwd\nmkdir a\npwd\ncp ../. ..\nmkdir ../a/..\nmkdir /a\nrm a/..\nwrite ../b/a x\n",
+   "output": "error\nerror\nerror\nerror\n/\n/\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "cd ../b/a\nwrite ../a/a x\npwd\nwrite a two words\nmv a a/..\nsize a.b\nmkdir ../a\nmkdir /a\nmkdir .\nls ..\nundo\ncd .\nmkdir a.b\nmkdir a/a\ncd /a/a\nmkdir ../b\nmkdir a.b\nmkdir .\nwrite /b/a two words\nrm ../a/b\nwrite /a/b x\ncd a/a\nfind a.b\nwrite b two words\nmv ../a/b a\nmv b/a ../a.b\nwrite /a/.. two words\nmkdir .\n",
+   "output": "error\nerror\n/\nerror\nerror\nerror\nerror\nerror\na\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/a.b\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mkdir b/a\nrm a/..\npwd\nmv . ../a\nrm b\nundo\nundo\nundo\nmv a/b ../.\nmkdir ../a/a\nwrite /a/a two words\ncp .. /a.b\nmkdir ../a/a\ncp a.b ../a/a\ncd /b/a\nls a/a\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n/\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mv ../b b\n",
+   "output": "error\n"
+  },
+  {
+   "input": "rm ../b/a\nmkdir /a\nmkdir ../.\nmkdir a/a\nmkdir ../.\nls /.\nrm /a.b\ncp a.b a.b\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\na/\nerror\nerror\na/\n0\n/a\n/a/a\n"
+  },
+  {
+   "input": "size b\nwrite /. x\nundo\npwd\ncp /b ..\nmkdir ../b/a\nls b/a\nmkdir /a/b\ncp .. ../a\nwrite /a/b x\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\n/\nerror\nerror\nerror\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir b\nfind a\nmkdir a.b\nundo\nfind a\ncp . ../a\nmv /. b/a\nundo\nmv /. /a/b\ncp /.. a/a\nmkdir /b/a\nmkdir ../.\nls a/b\nwrite ../a/b two words\n",
+   "output": "(none)\n(none)\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "cp /b/a a/b\nmkdir ../b\nls ../.\nundo\nsize ../b/a\nsize a/..\nsize ../b\nmkdir /a\nwrite b x\n",
+   "output": "error\nb/\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "cd ../a/a\nwrite a/a two words\ncp ../b/a b/a\ncp /a ../a\nmkdir /a/a\nwrite /b/a two words\npwd\nmv ../a.b a/a\npwd\nmv a/a a.b\npwd\nwrite ../b x\nwrite /a/a two words\nmv .. a/b\ncat b/a\nmkdir a.b\nundo\nundo\nmkdir ..\nls b/a\ncat /a.b\nwrite a two words\nmkdir ../..\ncd b\nmkdir ../a/a\nls ../b\nwrite b/a x\nmkdir ../a/a\nmv ../a.b /a/a\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\n/\nerror\n/\nerror\n/\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\na\n9\n/a\n"
+  },
+  {
+   "input": "cat ../a/a\ncd ../a/a\nmv /b/a /..\nfind b\nmkdir /b\ncp ../b/a .\nwrite . two words\nsize a.b\nundo\nsize /b\nmkdir /a/..\nmv a/b ../a/a\nwrite b/a x\nsize b/a\nwrite b x\n",
+   "output": "error\nerror\nerror\n(none)\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mv a/a b/a\nmkdir ../a/a\nundo\ncd /.\nmkdir .\npwd\nundo\nmkdir /b/a\nmv /. b\nundo\ncat .\nsize /a/b\ncat a\nmv a/a ../..\nmv .. ..\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\n/\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "write /a/b x\nwrite . x\npwd\ncp a/b /a/b\nmkdir ../a/b\nfind a.b\nwrite ../. x\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n/\nerror\nerror\n(none)\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "rm b\nls /\nsize /\nfind a\n",
+   "output": "error\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "undo\nmkdir ../b/a\nmv ../a a/a\ncd a.b\nwrite b two words\ncd ../a.b\nmkdir a.b\nmkdir a\nmkdir ../a/..\nmv a /.\nrm /.\nmkdir ../a/b\nmkdir ../a/..\nundo\nrm a/..\nwrite a.b two words\nfind a.b\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/a.b\n"
+  },
+  {
+   "input": "cat a.b\nundo\nls a\nwrite /.. x\nmv /b a/b\npwd\nundo\ncp /.. /a/..\ncat ..\nfind a.b\nwrite a/a x\ncd /a\nmkdir ../..\ncd ../a\nwrite /a x\ncp ../a/a ../a/a\ncd b/a\nfind b\nmv /b/a b/a\npwd\nwrite a/a x\ncd a/a\n",
+   "output": "error\nerror\nerror\nerror\nerror\n/\nerror\nerror\nerror\n(none)\nerror\nerror\nerror\nerror\nerror\nerror\n(none)\nerror\n/\nerror\nerror\n"
+  },
+  {
+   "input": "mv .. .\nls /\nsize /\nfind a\n",
+   "output": "error\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "write ../.. x\nmkdir ../..\nwrite ../.. two words\nfind a.b\nwrite /a/b two words\nls ../.\nmv a/.. b/a\nmv ../. .\ncp . b/a\ncd /a/b\nwrite b/a two words\n",
+   "output": "error\nerror\nerror\n(none)\nerror\n(empty)\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mv /a/.. ../..\nmkdir a/a\ncd ../b\nmkdir /a/..\nundo\nmkdir /b\ncat ../.\nmv ../b/a b/a\ncp /a/a ../b/a\nmkdir ..\nwrite . two words\ncd b\nrm /a.b\ncat /..\nmkdir ../a/..\npwd\nundo\nmkdir a.b\ncp a.b /a\nundo\nfind b\npwd\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/b\nerror\n/b\n/b\nb/\n0\n(none)\n"
+  },
+  {
+   "input": "cp b/a /a/b\nwrite a x\nmv /b/a a/b\nmkdir /..\nmkdir /a.b\nwrite /a/.. x\ncp a /a/a\ncd a/..\nwrite b/a two words\nrm ..\ncat b\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\na\na.b/\n1\n/a\n"
+  },
+  {
+   "input": "write /a/.. x\npwd\nmkdir a/b\nwrite . two words\nrm ../.\nwrite /a.b x\nwrite a/a two words\ncd /b/a\ncp a/b a/b\nfind b\nrm .\ncp ../a/b /a.b\ncp ../a.b /b\nmkdir a.b\ncat /a/..\npwd\nmv a ../b\nmv a.b a/b\nls /\nsize /\nfind a\n",
+   "output": "error\n/\nerror\nerror\nerror\nerror\nerror\nerror\n(none)\nerror\nerror\nerror\nerror\n/\nerror\nerror\na.b\nb\n2\n(none)\n"
+  },
+  {
+   "input": "find a.b\nmkdir a\nwrite /a two words\nmv a/b .\nwrite . x\nundo\nrm b\nmkdir a/..\nsize a/b\npwd\nmkdir ../a\nls /\nsize /\nfind a\n",
+   "output": "(none)\nerror\nerror\nerror\nerror\nerror\nerror\n/\na/\n0\n/a\n"
+  },
+  {
+   "input": "ls /a/b\n",
+   "output": "error\n"
+  },
+  {
+   "input": "mkdir a/..\nmkdir a/a\nls ../.\nwrite a/b two words\nmkdir a/a\ncd .\nwrite /a/b x\nwrite /.. two words\nmv a/a .\nmkdir /b/a\nundo\nundo\nundo\npwd\ncd /a\nmkdir a\nmv /a/a /a/..\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n(empty)\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/\nerror\nerror\na/\n0\n/a\n"
+  },
+  {
+   "input": "write /a/a x\nundo\n",
+   "output": "error\nerror\n"
+  },
+  {
+   "input": "mkdir a/b\nundo\nmkdir a.b\ncp a/.. /..\nmkdir .\ncd ../b/a\ncp a .\nmv /.. /b\ncd ../b/a\nsize a.b\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n0\na.b/\n0\n(none)\n"
+  },
+  {
+   "input": "cat a/..\nundo\nwrite ../b/a two words\nsize b\nmkdir a/b\nwrite a.b two words\ncat /a/..\nmv a a/a\nwrite a x\nwrite a/a two words\nmv ../.. b\nrm ../a/b\nmkdir /..\nmv ../a.b b/a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "write /a two words\nmkdir a/b\nwrite /a/.. x\nfind b\nundo\ncp ../.. a.b\nls a\ncat ../.\nsize /..\nundo\nmkdir .\nundo\nls ../a/b\nmkdir ../b\nwrite . two words\ncd /b/a\nmkdir ..\nmkdir a/b\nmkdir ../.\nmv /a/.. /.\nsize ../a\nwrite /a/a x\nls a/a\nmkdir b\ncp /. /..\ncd b/a\ncp ../b/a /b\nwrite a/.. two words\n",
+   "output": "error\nerror\n(none)\nerror\nerror\nerror\n0\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mv ../a/b .\ncp .. a/..\ncp a.b ../b\ncd ../..\nmv a/.. ../a.b\nls ../a\nwrite . x\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir ../a/b\nls a/..\ncat /a.b\npwd\nls ../.\nmv a.b /b\nundo\nls a/..\ncp a/.. ../..\nmkdir /a.b\ncp /b a/b\nmkdir ../a/..\nmv ../b a\ncat a.b\ncat a/a\nmkdir ../a/..\ncd /b\nundo\ncat /a/..\nundo\nmkdir ../a.b\nwrite . two words\nundo\nundo\nmv /a/a /..\nwrite /a.b two words\nmkdir ../b/a\ncat ../b/a\npwd\nmkdir ..\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\n/\n(empty)\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/\nerror\na.b\n9\n(none)\n"
+  },
+  {
+   "input": "cat ../a\nwrite a/b two words\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "cat ..\nwrite ../. two words\nundo\ncat ../b\nls a/..\ncat /a/b\npwd\nmkdir ../a.b\nmv .. ../.\nmv a /a\ncp ../. ..\ncat a.b\nundo\nmkdir /a/..\nwrite a/.. two words\ncd /.\ncd a/a\nmkdir a/a\nmv a a/..\nls /b/a\npwd\nundo\nls /a.b\ncat a/a\nmv /.. a.b\nls /a.b\ncp a ../a.b\nwrite a/.. two words\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\n/\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mkdir /.\nls ../a/b\ncp .. a.b\ncd ..\nmv .. b/a\nsize .\nmkdir ../b/a\n",
+   "output": "error\nerror\nerror\nerror\n0\nerror\n"
+  },
+  {
+   "input": "rm b\nmkdir ../b/a\nmkdir a/b\nundo\npwd\ncd ..\nmv /a/a ../.\nsize /a.b\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\n/\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "rm .\nwrite a.b two words\nmkdir a/a\ncp a/a /b/a\nmkdir ../.\nundo\nfind b\nmkdir ../a/b\nsize ../a/b\npwd\nls a\nundo\nmv a/.. ../a/a\nfind b\nmv /b a/b\nfind b\nmv /.. ../b\nsize a/b\nwrite /a x\nwrite a x\nmkdir ../a/..\npwd\nls ../a/a\ncp /a/b ../..\npwd\nmkdir /a\ncd ../a/b\nmkdir .\nwrite /a two words\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\n(none)\nerror\nerror\n/\nerror\nerror\nerror\n(none)\nerror\n(none)\nerror\nerror\nerror\n/\nerror\nerror\n/\nerror\nerror\nerror\na\n9\n/a\n"
+  },
+  {
+   "input": "mkdir a.b\nundo\ncd b/a\nmkdir ../a/b\nmv ../.. ..\nmv .. b/a\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "cd /a/b\nundo\nmkdir a.b\nmkdir /a/..\nmkdir b\nmkdir a/b\nmkdir ../..\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\na.b/\nb/\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir b\nsize ../..\nmkdir ../a\ncd /a/b\ncd a/a\nls a/b\nmv /b a\nmkdir ../a\npwd\nmkdir a/..\nundo\ncat ../a/a\nrm ../a/b\nls /\nsize /\nfind a\n",
+   "output": "0\nerror\nerror\nerror\nerror\n/\nerror\nerror\nerror\na/\nb/\n0\n/a\n"
+  },
+  {
+   "input": "write ../a x\nmkdir /b/a\nmkdir /a/..\ncp a.b ../a/..\nmv /a/b b\nmkdir /a\ncd a/b\nls a.b\nundo\nmkdir /a.b\nsize /b/a\nwrite ../a.b x\ncp a.b /a\ncd ../..\ncat ../.\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\na/\na.b/\n0\n/a\n"
+  },
+  {
+   "input": "mkdir ../..\nmkdir a\n",
+   "output": "error\n"
+  },
+  {
+   "input": "mkdir .\nwrite /a/.. two words\nmkdir ../a/b\nmkdir /a/..\nundo\ncd b\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "cat ../a.b\nmkdir ../a/a\nmkdir .\ncp /.. /..\nwrite ../a two words\nundo\nundo\nwrite ../a/a two words\nrm b\ncp a b/a\nmv ../.. a.b\ncat b/a\nmv ../a/b /b\nundo\npwd\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n/\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mv a/b a/b\nundo\nwrite ../a/a x\nls a/..\ncp /a.b ../a.b\nmv /b/a ..\nwrite a/a two words\ncd a/..\nundo\ncat a.b\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "size /a\nls ../a/a\nwrite /a/.. x\nrm ../a/b\nwrite ../b/a x\nsize ../a\ncd a/..\nfind a.b\nrm /a.b\nls ../a.b\nmv ../a/.. ../a/..\npwd\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\n(none)\nerror\nerror\nerror\n/\n"
+  },
+  {
+   "input": "size a\npwd\nundo\nmv .. ../.\ncp a.b /a/a\nmv b/a a/..\nundo\nmkdir /a\nrm a/..\ncat ../.\ncd /a\nmkdir a\ncd ../a/a\nls b/a\nmkdir ../a/b\n",
+   "output": "error\n/\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mv a/.. a/b\nls /\nsize /\nfind a\n",
+   "output": "error\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "undo\nrm /a/a\n",
+   "output": "error\nerror\n"
+  },
+  {
+   "input": "size a/a\n",
+   "output": "error\n"
+  },
+  {
+   "input": "write b two words\ncd a.b\nmv .. ../a/a\nmv a ../a.b\nmv a/a a/..\ncd ../a/..\nundo\nls ../b/a\nwrite ../a.b two words\ncp ../.. a/b\npwd\nmkdir /a/b\npwd\ncat ../..\ncat ../a/..\ncat ../a/..\nsize ..\nls a\ncat /a/b\nsize a/..\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\n/\nerror\n/\nerror\nerror\nerror\n9\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "ls /a.b\ncat a/..\nsize /a.b\nmkdir ../.\ncat ../b/a\nmv a/b /a/b\nrm b\ncd a/a\nmkdir ../a.b\nrm a\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\na.b/\n0\n(none)\n"
+  },
+  {
+   "input": "write /a/a x\nwrite a two words\nmkdir ../.\npwd\nls /\nsize /\nfind a\n",
+   "output": "error\nerror\n/\na\n9\n/a\n"
+  },
+  {
+   "input": "mv .. b\ncp ../. /a.b\nsize a/..\nundo\ncd /..\nwrite a.b x\nundo\ncd ../b\ncat /a\ncp ../a/.. ../a\nmkdir ..\ncp ../b a.b\nls a\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "rm a\nwrite ../b two words\ncd ../..\nundo\nls b/a\nwrite ../b two words\nsize a/..\nmv .. /.\nls a\nmkdir a/..\nfind a.b\nmkdir /a/a\nls a/b\npwd\nls ../..\ncd ../b/a\nmkdir /a/a\ncat a/..\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\n(none)\nerror\nerror\n/\nb\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "find b\nls /\nsize /\nfind a\n",
+   "output": "(none)\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "write b two words\nfind a\n",
+   "output": "(none)\n"
+  },
+  {
+   "input": "write b x\nrm b\ncat a/..\nwrite a two words\ncd b/a\nundo\nmkdir /a.b\nls /..\nls a\nwrite a/.. two words\ncp a ../a/a\ncd a\nundo\nmkdir ../a/b\nwrite a two words\n",
+   "output": "error\nerror\na.b/\nerror\nerror\nerror\nerror\nerror\n"
+  },
+  {
+   "input": "mv /a/b /a/b\nls /\nsize /\nfind a\n",
+   "output": "error\n(empty)\n0\n(none)\n"
+  },
+  {
+   "input": "mkdir ../.\nwrite ../b/a x\nundo\nundo\nmv . ../a/..\ncp /a.b a/..\nmkdir a/b\nmkdir a/a\nls ..\nwrite b/a two words\nwrite /.. two words\nwrite /.. x\ncp /b /..\n",
+   "output": "error\nerror\nerror\nerror\nerror\nerror\nerror\nerror\n(empty)\nerror\nerror\nerror\nerror\n"
+  }
+ ],
+ "wrong": [
+  {
+   "source": "claude-haiku-5-5.files.python.1",
+   "change": "line 282: 1 to 0",
+   "wrong": 8,
+   "program": "import sys\n\nclass Err(Exception):\n    pass\n\nclass Node:\n    __slots__ = ('name', 'parent', 'is_dir', 'children', 'text')\n\n    def __init__(self, name, parent, is_dir, text=None):\n        self.name = name\n        self.parent = parent\n        self.is_dir = is_dir\n        self.children = {}\n        self.text = text\nroot = Node('', None, True)\nroot.parent = root\ncwd = root\nundo_stack = []\n\ndef split_path(P):\n    parts = [x for x in P.split('/') if x != '']\n    start = root if P.startswith('/') else cwd\n    return (start, parts)\n\ndef walk_dir(start, parts):\n    cur = start\n    for p in parts:\n        if p == '.':\n            continue\n        if p == '..':\n            cur = cur.parent\n            continue\n        c = cur.children.get(p)\n        if c is None or not c.is_dir:\n            raise Err()\n        cur = c\n    return cur\n\ndef lookup(P):\n    \"\"\"Returns (dir_of_last, last_name, node_or_None).\n    For an empty path (the root), returns (None, None, start).\"\"\"\n    start, parts = split_path(P)\n    if not parts:\n        return (None, None, start)\n    D = walk_dir(start, parts[:-1])\n    last = parts[-1]\n    if last == '.':\n        node = D\n    elif last == '..':\n        node = D.parent\n    else:\n        node = D.children.get(last)\n    return (D, last, node)\n\ndef is_below_or_self(x, y):\n    \"\"\"True if y is x or lies somewhere below x.\"\"\"\n    n = y\n    while True:\n        if n is x:\n            return True\n        if n is root:\n            return False\n        n = n.parent\n\ndef copy_node(n, parent, name):\n    if n.is_dir:\n        new = Node(name, parent, True)\n        for k, c in n.children.items():\n            new.children[k] = copy_node(c, new, k)\n        return new\n    return Node(name, parent, False, n.text)\n\ndef dest_for(B, aname):\n    D2, last2, nb = lookup(B)\n    if nb is not None:\n        if not nb.is_dir:\n            raise Err()\n        return (nb, aname)\n    if D2 is None:\n        raise Err()\n    return (D2, last2)\n\ndef cmd_mkdir(P):\n    D, last, node = lookup(P)\n    if node is not None or D is None:\n        raise Err()\n    n = Node(last, D, True)\n    D.children[last] = n\n    undo_stack.append(('add', n, D, last))\n\ndef cmd_write(P, text):\n    D, last, node = lookup(P)\n    if node is not None:\n        if node.is_dir:\n            raise Err()\n        undo_stack.append(('text', node, node.text))\n        node.text = text\n    else:\n        if D is None:\n            raise Err()\n        n = Node(last, D, False, text)\n        D.children[last] = n\n        undo_stack.append(('add', n, D, last))\n\ndef cmd_rm(P):\n    D, last, node = lookup(P)\n    if node is None or node is root:\n        raise Err()\n    if is_below_or_self(node, cwd):\n        raise Err()\n    par = node.parent\n    nm = node.name\n    del par.children[nm]\n    undo_stack.append(('rm', node, par, nm))\n\ndef cmd_mvcp(A, B, copy):\n    D, last, node = lookup(A)\n    if node is None or node is root:\n        raise Err()\n    if not copy and is_below_or_self(node, cwd):\n        raise Err()\n    dest, name = dest_for(B, node.name)\n    if name in dest.children:\n        raise Err()\n    if copy:\n        new = copy_node(node, dest, name)\n        dest.children[name] = new\n        undo_stack.append(('add', new, dest, name))\n    else:\n        if is_below_or_self(node, dest):\n            raise Err()\n        oldp = node.parent\n        oldn = node.name\n        del oldp.children[oldn]\n        node.parent = dest\n        node.name = name\n        dest.children[name] = node\n        undo_stack.append(('mv', node, oldp, oldn, dest, name))\n\ndef cmd_undo():\n    if not undo_stack:\n        raise Err()\n    rec = undo_stack[-1]\n    kind = rec[0]\n    if kind == 'add':\n        _, n, P, nm = rec\n        if is_below_or_self(n, cwd):\n            raise Err()\n        del P.children[nm]\n    elif kind == 'text':\n        _, node, old = rec\n        node.text = old\n    elif kind == 'rm':\n        _, n, P, nm = rec\n        P.children[nm] = n\n        n.parent = P\n    elif kind == 'mv':\n        _, n, oldp, oldn, newp, newn = rec\n        del newp.children[newn]\n        n.parent = oldp\n        n.name = oldn\n        oldp.children[oldn] = n\n    undo_stack.pop()\n\ndef cmd_cd(P):\n    global cwd\n    D, last, node = lookup(P)\n    if node is None or not node.is_dir:\n        raise Err()\n    cwd = node\n\ndef cmd_pwd(out):\n    names = []\n    n = cwd\n    while n is not root:\n        names.append(n.name)\n        n = n.parent\n    out.append('/' + '/'.join(reversed(names)))\n\ndef cmd_cat(P, out):\n    D, last, node = lookup(P)\n    if node is None or node.is_dir:\n        raise Err()\n    out.append(node.text)\n\ndef cmd_ls(P, out):\n    D, last, node = lookup(P)\n    if node is None:\n        raise Err()\n    if not node.is_dir:\n        out.append(node.name)\n        return\n    if not node.children:\n        out.append('(empty)')\n        return\n    for k in sorted(node.children):\n        c = node.children[k]\n        out.append(k + ('/' if c.is_dir else ''))\n\ndef total(n):\n    if not n.is_dir:\n        return len(n.text)\n    return sum((total(c) for c in n.children.values()))\n\ndef cmd_size(P, out):\n    D, last, node = lookup(P)\n    if node is None:\n        raise Err()\n    out.append(str(total(node)))\n\ndef cmd_find(NAME, out):\n    res = []\n\n    def dfs(n, prefix):\n        for k, c in n.children.items():\n            p = prefix + '/' + k\n            if k == NAME:\n                res.append(p)\n            if c.is_dir:\n                dfs(c, p)\n    dfs(root, '')\n    if not res:\n        out.append('(none)')\n    else:\n        res.sort()\n        out.extend(res)\n\ndef process(line, out):\n    parts = line.split(' ', 2)\n    cmd = parts[0]\n    if cmd == 'mkdir':\n        if len(parts) != 2:\n            raise Err()\n        cmd_mkdir(parts[1])\n    elif cmd == 'write':\n        if len(parts) != 3:\n            raise Err()\n        cmd_write(parts[1], parts[2])\n    elif cmd == 'rm':\n        if len(parts) != 2:\n            raise Err()\n        cmd_rm(parts[1])\n    elif cmd == 'mv' or cmd == 'cp':\n        if len(parts) != 3:\n            raise Err()\n        cmd_mvcp(parts[1], parts[2], cmd == 'cp')\n    elif cmd == 'undo':\n        cmd_undo()\n    elif cmd == 'cd':\n        if len(parts) != 2:\n            raise Err()\n        cmd_cd(parts[1])\n    elif cmd == 'pwd':\n        cmd_pwd(out)\n    elif cmd == 'cat':\n        if len(parts) != 2:\n            raise Err()\n        cmd_cat(parts[0], out)\n    elif cmd == 'ls':\n        if len(parts) != 2:\n            raise Err()\n        cmd_ls(parts[1], out)\n    elif cmd == 'size':\n        if len(parts) != 2:\n            raise Err()\n        cmd_size(parts[1], out)\n    elif cmd == 'find':\n        if len(parts) != 2:\n            raise Err()\n        cmd_find(parts[1], out)\n    else:\n        raise Err()\n\ndef main():\n    sys.setrecursionlimit(20000)\n    data = sys.stdin.read()\n    out = []\n    for raw in data.split('\\n'):\n        line = raw.rstrip('\\r')\n        if line == '':\n            continue\n        try:\n            process(line, out)\n        except Err:\n            out.append('error')\n    if out:\n        sys.stdout.write('\\n'.join(out) + '\\n')\nmain()"
+  },
+  {
+   "source": "claude-haiku-5-5.files.python.1",
+   "change": "line 115: Expr taken out",
+   "wrong": 31,
+   "program": "import sys\n\nclass Err(Exception):\n    pass\n\nclass Node:\n    __slots__ = ('name', 'parent', 'is_dir', 'children', 'text')\n\n    def __init__(self, name, parent, is_dir, text=None):\n        self.name = name\n        self.parent = parent\n        self.is_dir = is_dir\n        self.children = {}\n        self.text = text\nroot = Node('', None, True)\nroot.parent = root\ncwd = root\nundo_stack = []\n\ndef split_path(P):\n    parts = [x for x in P.split('/') if x != '']\n    start = root if P.startswith('/') else cwd\n    return (start, parts)\n\ndef walk_dir(start, parts):\n    cur = start\n    for p in parts:\n        if p == '.':\n            continue\n        if p == '..':\n            cur = cur.parent\n            continue\n        c = cur.children.get(p)\n        if c is None or not c.is_dir:\n            raise Err()\n        cur = c\n    return cur\n\ndef lookup(P):\n    \"\"\"Returns (dir_of_last, last_name, node_or_None).\n    For an empty path (the root), returns (None, None, start).\"\"\"\n    start, parts = split_path(P)\n    if not parts:\n        return (None, None, start)\n    D = walk_dir(start, parts[:-1])\n    last = parts[-1]\n    if last == '.':\n        node = D\n    elif last == '..':\n        node = D.parent\n    else:\n        node = D.children.get(last)\n    return (D, last, node)\n\ndef is_below_or_self(x, y):\n    \"\"\"True if y is x or lies somewhere below x.\"\"\"\n    n = y\n    while True:\n        if n is x:\n            return True\n        if n is root:\n            return False\n        n = n.parent\n\ndef copy_node(n, parent, name):\n    if n.is_dir:\n        new = Node(name, parent, True)\n        for k, c in n.children.items():\n            new.children[k] = copy_node(c, new, k)\n        return new\n    return Node(name, parent, False, n.text)\n\ndef dest_for(B, aname):\n    D2, last2, nb = lookup(B)\n    if nb is not None:\n        if not nb.is_dir:\n            raise Err()\n        return (nb, aname)\n    if D2 is None:\n        raise Err()\n    return (D2, last2)\n\ndef cmd_mkdir(P):\n    D, last, node = lookup(P)\n    if node is not None or D is None:\n        raise Err()\n    n = Node(last, D, True)\n    D.children[last] = n\n    undo_stack.append(('add', n, D, last))\n\ndef cmd_write(P, text):\n    D, last, node = lookup(P)\n    if node is not None:\n        if node.is_dir:\n            raise Err()\n        undo_stack.append(('text', node, node.text))\n        node.text = text\n    else:\n        if D is None:\n            raise Err()\n        n = Node(last, D, False, text)\n        D.children[last] = n\n        pass\n\ndef cmd_rm(P):\n    D, last, node = lookup(P)\n    if node is None or node is root:\n        raise Err()\n    if is_below_or_self(node, cwd):\n        raise Err()\n    par = node.parent\n    nm = node.name\n    del par.children[nm]\n    undo_stack.append(('rm', node, par, nm))\n\ndef cmd_mvcp(A, B, copy):\n    D, last, node = lookup(A)\n    if node is None or node is root:\n        raise Err()\n    if not copy and is_below_or_self(node, cwd):\n        raise Err()\n    dest, name = dest_for(B, node.name)\n    if name in dest.children:\n        raise Err()\n    if copy:\n        new = copy_node(node, dest, name)\n        dest.children[name] = new\n        undo_stack.append(('add', new, dest, name))\n    else:\n        if is_below_or_self(node, dest):\n            raise Err()\n        oldp = node.parent\n        oldn = node.name\n        del oldp.children[oldn]\n        node.parent = dest\n        node.name = name\n        dest.children[name] = node\n        undo_stack.append(('mv', node, oldp, oldn, dest, name))\n\ndef cmd_undo():\n    if not undo_stack:\n        raise Err()\n    rec = undo_stack[-1]\n    kind = rec[0]\n    if kind == 'add':\n        _, n, P, nm = rec\n        if is_below_or_self(n, cwd):\n            raise Err()\n        del P.children[nm]\n    elif kind == 'text':\n        _, node, old = rec\n        node.text = old\n    elif kind == 'rm':\n        _, n, P, nm = rec\n        P.children[nm] = n\n        n.parent = P\n    elif kind == 'mv':\n        _, n, oldp, oldn, newp, newn = rec\n        del newp.children[newn]\n        n.parent = oldp\n        n.name = oldn\n        oldp.children[oldn] = n\n    undo_stack.pop()\n\ndef cmd_cd(P):\n    global cwd\n    D, last, node = lookup(P)\n    if node is None or not node.is_dir:\n        raise Err()\n    cwd = node\n\ndef cmd_pwd(out):\n    names = []\n    n = cwd\n    while n is not root:\n        names.append(n.name)\n        n = n.parent\n    out.append('/' + '/'.join(reversed(names)))\n\ndef cmd_cat(P, out):\n    D, last, node = lookup(P)\n    if node is None or node.is_dir:\n        raise Err()\n    out.append(node.text)\n\ndef cmd_ls(P, out):\n    D, last, node = lookup(P)\n    if node is None:\n        raise Err()\n    if not node.is_dir:\n        out.append(node.name)\n        return\n    if not node.children:\n        out.append('(empty)')\n        return\n    for k in sorted(node.children):\n        c = node.children[k]\n        out.append(k + ('/' if c.is_dir else ''))\n\ndef total(n):\n    if not n.is_dir:\n        return len(n.text)\n    return sum((total(c) for c in n.children.values()))\n\ndef cmd_size(P, out):\n    D, last, node = lookup(P)\n    if node is None:\n        raise Err()\n    out.append(str(total(node)))\n\ndef cmd_find(NAME, out):\n    res = []\n\n    def dfs(n, prefix):\n        for k, c in n.children.items():\n            p = prefix + '/' + k\n            if k == NAME:\n                res.append(p)\n            if c.is_dir:\n                dfs(c, p)\n    dfs(root, '')\n    if not res:\n        out.append('(none)')\n    else:\n        res.sort()\n        out.extend(res)\n\ndef process(line, out):\n    parts = line.split(' ', 2)\n    cmd = parts[0]\n    if cmd == 'mkdir':\n        if len(parts) != 2:\n            raise Err()\n        cmd_mkdir(parts[1])\n    elif cmd == 'write':\n        if len(parts) != 3:\n            raise Err()\n        cmd_write(parts[1], parts[2])\n    elif cmd == 'rm':\n        if len(parts) != 2:\n            raise Err()\n        cmd_rm(parts[1])\n    elif cmd == 'mv' or cmd == 'cp':\n        if len(parts) != 3:\n            raise Err()\n        cmd_mvcp(parts[1], parts[2], cmd == 'cp')\n    elif cmd == 'undo':\n        cmd_undo()\n    elif cmd == 'cd':\n        if len(parts) != 2:\n            raise Err()\n        cmd_cd(parts[1])\n    elif cmd == 'pwd':\n        cmd_pwd(out)\n    elif cmd == 'cat':\n        if len(parts) != 2:\n            raise Err()\n        cmd_cat(parts[1], out)\n    elif cmd == 'ls':\n        if len(parts) != 2:\n            raise Err()\n        cmd_ls(parts[1], out)\n    elif cmd == 'size':\n        if len(parts) != 2:\n            raise Err()\n        cmd_size(parts[1], out)\n    elif cmd == 'find':\n        if len(parts) != 2:\n            raise Err()\n        cmd_find(parts[1], out)\n    else:\n        raise Err()\n\ndef main():\n    sys.setrecursionlimit(20000)\n    data = sys.stdin.read()\n    out = []\n    for raw in data.split('\\n'):\n        line = raw.rstrip('\\r')\n        if line == '':\n            continue\n        try:\n            process(line, out)\n        except Err:\n            out.append('error')\n    if out:\n        sys.stdout.write('\\n'.join(out) + '\\n')\nmain()"
+  },
+  {
+   "source": "claude-haiku-5-5.files.python.1",
+   "change": "line 134: not taken out",
+   "wrong": 3,
+   "program": "import sys\n\nclass Err(Exception):\n    pass\n\nclass Node:\n    __slots__ = ('name', 'parent', 'is_dir', 'children', 'text')\n\n    def __init__(self, name, parent, is_dir, text=None):\n        self.name = name\n        self.parent = parent\n        self.is_dir = is_dir\n        self.children = {}\n        self.text = text\nroot = Node('', None, True)\nroot.parent = root\ncwd = root\nundo_stack = []\n\ndef split_path(P):\n    parts = [x for x in P.split('/') if x != '']\n    start = root if P.startswith('/') else cwd\n    return (start, parts)\n\ndef walk_dir(start, parts):\n    cur = start\n    for p in parts:\n        if p == '.':\n            continue\n        if p == '..':\n            cur = cur.parent\n            continue\n        c = cur.children.get(p)\n        if c is None or not c.is_dir:\n            raise Err()\n        cur = c\n    return cur\n\ndef lookup(P):\n    \"\"\"Returns (dir_of_last, last_name, node_or_None).\n    For an empty path (the root), returns (None, None, start).\"\"\"\n    start, parts = split_path(P)\n    if not parts:\n        return (None, None, start)\n    D = walk_dir(start, parts[:-1])\n    last = parts[-1]\n    if last == '.':\n        node = D\n    elif last == '..':\n        node = D.parent\n    else:\n        node = D.children.get(last)\n    return (D, last, node)\n\ndef is_below_or_self(x, y):\n    \"\"\"True if y is x or lies somewhere below x.\"\"\"\n    n = y\n    while True:\n        if n is x:\n            return True\n        if n is root:\n            return False\n        n = n.parent\n\ndef copy_node(n, parent, name):\n    if n.is_dir:\n        new = Node(name, parent, True)\n        for k, c in n.children.items():\n            new.children[k] = copy_node(c, new, k)\n        return new\n    return Node(name, parent, False, n.text)\n\ndef dest_for(B, aname):\n    D2, last2, nb = lookup(B)\n    if nb is not None:\n        if not nb.is_dir:\n            raise Err()\n        return (nb, aname)\n    if D2 is None:\n        raise Err()\n    return (D2, last2)\n\ndef cmd_mkdir(P):\n    D, last, node = lookup(P)\n    if node is not None or D is None:\n        raise Err()\n    n = Node(last, D, True)\n    D.children[last] = n\n    undo_stack.append(('add', n, D, last))\n\ndef cmd_write(P, text):\n    D, last, node = lookup(P)\n    if node is not None:\n        if node.is_dir:\n            raise Err()\n        undo_stack.append(('text', node, node.text))\n        node.text = text\n    else:\n        if D is None:\n            raise Err()\n        n = Node(last, D, False, text)\n        D.children[last] = n\n        undo_stack.append(('add', n, D, last))\n\ndef cmd_rm(P):\n    D, last, node = lookup(P)\n    if node is None or node is root:\n        raise Err()\n    if is_below_or_self(node, cwd):\n        raise Err()\n    par = node.parent\n    nm = node.name\n    del par.children[nm]\n    undo_stack.append(('rm', node, par, nm))\n\ndef cmd_mvcp(A, B, copy):\n    D, last, node = lookup(A)\n    if node is None or node is root:\n        raise Err()\n    if +copy and is_below_or_self(node, cwd):\n        raise Err()\n    dest, name = dest_for(B, node.name)\n    if name in dest.children:\n        raise Err()\n    if copy:\n        new = copy_node(node, dest, name)\n        dest.children[name] = new\n        undo_stack.append(('add', new, dest, name))\n    else:\n        if is_below_or_self(node, dest):\n            raise Err()\n        oldp = node.parent\n        oldn = node.name\n        del oldp.children[oldn]\n        node.parent = dest\n        node.name = name\n        dest.children[name] = node\n        undo_stack.append(('mv', node, oldp, oldn, dest, name))\n\ndef cmd_undo():\n    if not undo_stack:\n        raise Err()\n    rec = undo_stack[-1]\n    kind = rec[0]\n    if kind == 'add':\n        _, n, P, nm = rec\n        if is_below_or_self(n, cwd):\n            raise Err()\n        del P.children[nm]\n    elif kind == 'text':\n        _, node, old = rec\n        node.text = old\n    elif kind == 'rm':\n        _, n, P, nm = rec\n        P.children[nm] = n\n        n.parent = P\n    elif kind == 'mv':\n        _, n, oldp, oldn, newp, newn = rec\n        del newp.children[newn]\n        n.parent = oldp\n        n.name = oldn\n        oldp.children[oldn] = n\n    undo_stack.pop()\n\ndef cmd_cd(P):\n    global cwd\n    D, last, node = lookup(P)\n    if node is None or not node.is_dir:\n        raise Err()\n    cwd = node\n\ndef cmd_pwd(out):\n    names = []\n    n = cwd\n    while n is not root:\n        names.append(n.name)\n        n = n.parent\n    out.append('/' + '/'.join(reversed(names)))\n\ndef cmd_cat(P, out):\n    D, last, node = lookup(P)\n    if node is None or node.is_dir:\n        raise Err()\n    out.append(node.text)\n\ndef cmd_ls(P, out):\n    D, last, node = lookup(P)\n    if node is None:\n        raise Err()\n    if not node.is_dir:\n        out.append(node.name)\n        return\n    if not node.children:\n        out.append('(empty)')\n        return\n    for k in sorted(node.children):\n        c = node.children[k]\n        out.append(k + ('/' if c.is_dir else ''))\n\ndef total(n):\n    if not n.is_dir:\n        return len(n.text)\n    return sum((total(c) for c in n.children.values()))\n\ndef cmd_size(P, out):\n    D, last, node = lookup(P)\n    if node is None:\n        raise Err()\n    out.append(str(total(node)))\n\ndef cmd_find(NAME, out):\n    res = []\n\n    def dfs(n, prefix):\n        for k, c in n.children.items():\n            p = prefix + '/' + k\n            if k == NAME:\n                res.append(p)\n            if c.is_dir:\n                dfs(c, p)\n    dfs(root, '')\n    if not res:\n        out.append('(none)')\n    else:\n        res.sort()\n        out.extend(res)\n\ndef process(line, out):\n    parts = line.split(' ', 2)\n    cmd = parts[0]\n    if cmd == 'mkdir':\n        if len(parts) != 2:\n            raise Err()\n        cmd_mkdir(parts[1])\n    elif cmd == 'write':\n        if len(parts) != 3:\n            raise Err()\n        cmd_write(parts[1], parts[2])\n    elif cmd == 'rm':\n        if len(parts) != 2:\n            raise Err()\n        cmd_rm(parts[1])\n    elif cmd == 'mv' or cmd == 'cp':\n        if len(parts) != 3:\n            raise Err()\n        cmd_mvcp(parts[1], parts[2], cmd == 'cp')\n    elif cmd == 'undo':\n        cmd_undo()\n    elif cmd == 'cd':\n        if len(parts) != 2:\n            raise Err()\n        cmd_cd(parts[1])\n    elif cmd == 'pwd':\n        cmd_pwd(out)\n    elif cmd == 'cat':\n        if len(parts) != 2:\n            raise Err()\n        cmd_cat(parts[1], out)\n    elif cmd == 'ls':\n        if len(parts) != 2:\n            raise Err()\n        cmd_ls(parts[1], out)\n    elif cmd == 'size':\n        if len(parts) != 2:\n            raise Err()\n        cmd_size(parts[1], out)\n    elif cmd == 'find':\n        if len(parts) != 2:\n            raise Err()\n        cmd_find(parts[1], out)\n    else:\n        raise Err()\n\ndef main():\n    sys.setrecursionlimit(20000)\n    data = sys.stdin.read()\n    out = []\n    for raw in data.split('\\n'):\n        line = raw.rstrip('\\r')\n        if line == '':\n            continue\n        try:\n            process(line, out)\n        except Err:\n            out.append('error')\n    if out:\n        sys.stdout.write('\\n'.join(out) + '\\n')\nmain()"
+  },
+  {
+   "source": "claude-haiku-5-5.files.python.1",
+   "change": "line 211: Return taken out",
+   "wrong": 6,
+   "program": "import sys\n\nclass Err(Exception):\n    pass\n\nclass Node:\n    __slots__ = ('name', 'parent', 'is_dir', 'children', 'text')\n\n    def __init__(self, name, parent, is_dir, text=None):\n        self.name = name\n        self.parent = parent\n        self.is_dir = is_dir\n        self.children = {}\n        self.text = text\nroot = Node('', None, True)\nroot.parent = root\ncwd = root\nundo_stack = []\n\ndef split_path(P):\n    parts = [x for x in P.split('/') if x != '']\n    start = root if P.startswith('/') else cwd\n    return (start, parts)\n\ndef walk_dir(start, parts):\n    cur = start\n    for p in parts:\n        if p == '.':\n            continue\n        if p == '..':\n            cur = cur.parent\n            continue\n        c = cur.children.get(p)\n        if c is None or not c.is_dir:\n            raise Err()\n        cur = c\n    return cur\n\ndef lookup(P):\n    \"\"\"Returns (dir_of_last, last_name, node_or_None).\n    For an empty path (the root), returns (None, None, start).\"\"\"\n    start, parts = split_path(P)\n    if not parts:\n        return (None, None, start)\n    D = walk_dir(start, parts[:-1])\n    last = parts[-1]\n    if last == '.':\n        node = D\n    elif last == '..':\n        node = D.parent\n    else:\n        node = D.children.get(last)\n    return (D, last, node)\n\ndef is_below_or_self(x, y):\n    \"\"\"True if y is x or lies somewhere below x.\"\"\"\n    n = y\n    while True:\n        if n is x:\n            return True\n        if n is root:\n            return False\n        n = n.parent\n\ndef copy_node(n, parent, name):\n    if n.is_dir:\n        new = Node(name, parent, True)\n        for k, c in n.children.items():\n            new.children[k] = copy_node(c, new, k)\n        return new\n    return Node(name, parent, False, n.text)\n\ndef dest_for(B, aname):\n    D2, last2, nb = lookup(B)\n    if nb is not None:\n        if not nb.is_dir:\n            raise Err()\n        return (nb, aname)\n    if D2 is None:\n        raise Err()\n    return (D2, last2)\n\ndef cmd_mkdir(P):\n    D, last, node = lookup(P)\n    if node is not None or D is None:\n        raise Err()\n    n = Node(last, D, True)\n    D.children[last] = n\n    undo_stack.append(('add', n, D, last))\n\ndef cmd_write(P, text):\n    D, last, node = lookup(P)\n    if node is not None:\n        if node.is_dir:\n            raise Err()\n        undo_stack.append(('text', node, node.text))\n        node.text = text\n    else:\n        if D is None:\n            raise Err()\n        n = Node(last, D, False, text)\n        D.children[last] = n\n        undo_stack.append(('add', n, D, last))\n\ndef cmd_rm(P):\n    D, last, node = lookup(P)\n    if node is None or node is root:\n        raise Err()\n    if is_below_or_self(node, cwd):\n        raise Err()\n    par = node.parent\n    nm = node.name\n    del par.children[nm]\n    undo_stack.append(('rm', node, par, nm))\n\ndef cmd_mvcp(A, B, copy):\n    D, last, node = lookup(A)\n    if node is None or node is root:\n        raise Err()\n    if not copy and is_below_or_self(node, cwd):\n        raise Err()\n    dest, name = dest_for(B, node.name)\n    if name in dest.children:\n        raise Err()\n    if copy:\n        new = copy_node(node, dest, name)\n        dest.children[name] = new\n        undo_stack.append(('add', new, dest, name))\n    else:\n        if is_below_or_self(node, dest):\n            raise Err()\n        oldp = node.parent\n        oldn = node.name\n        del oldp.children[oldn]\n        node.parent = dest\n        node.name = name\n        dest.children[name] = node\n        undo_stack.append(('mv', node, oldp, oldn, dest, name))\n\ndef cmd_undo():\n    if not undo_stack:\n        raise Err()\n    rec = undo_stack[-1]\n    kind = rec[0]\n    if kind == 'add':\n        _, n, P, nm = rec\n        if is_below_or_self(n, cwd):\n            raise Err()\n        del P.children[nm]\n    elif kind == 'text':\n        _, node, old = rec\n        node.text = old\n    elif kind == 'rm':\n        _, n, P, nm = rec\n        P.children[nm] = n\n        n.parent = P\n    elif kind == 'mv':\n        _, n, oldp, oldn, newp, newn = rec\n        del newp.children[newn]\n        n.parent = oldp\n        n.name = oldn\n        oldp.children[oldn] = n\n    undo_stack.pop()\n\ndef cmd_cd(P):\n    global cwd\n    D, last, node = lookup(P)\n    if node is None or not node.is_dir:\n        raise Err()\n    cwd = node\n\ndef cmd_pwd(out):\n    names = []\n    n = cwd\n    while n is not root:\n        names.append(n.name)\n        n = n.parent\n    out.append('/' + '/'.join(reversed(names)))\n\ndef cmd_cat(P, out):\n    D, last, node = lookup(P)\n    if node is None or node.is_dir:\n        raise Err()\n    out.append(node.text)\n\ndef cmd_ls(P, out):\n    D, last, node = lookup(P)\n    if node is None:\n        raise Err()\n    if not node.is_dir:\n        out.append(node.name)\n        pass\n    if not node.children:\n        out.append('(empty)')\n        return\n    for k in sorted(node.children):\n        c = node.children[k]\n        out.append(k + ('/' if c.is_dir else ''))\n\ndef total(n):\n    if not n.is_dir:\n        return len(n.text)\n    return sum((total(c) for c in n.children.values()))\n\ndef cmd_size(P, out):\n    D, last, node = lookup(P)\n    if node is None:\n        raise Err()\n    out.append(str(total(node)))\n\ndef cmd_find(NAME, out):\n    res = []\n\n    def dfs(n, prefix):\n        for k, c in n.children.items():\n            p = prefix + '/' + k\n            if k == NAME:\n                res.append(p)\n            if c.is_dir:\n                dfs(c, p)\n    dfs(root, '')\n    if not res:\n        out.append('(none)')\n    else:\n        res.sort()\n        out.extend(res)\n\ndef process(line, out):\n    parts = line.split(' ', 2)\n    cmd = parts[0]\n    if cmd == 'mkdir':\n        if len(parts) != 2:\n            raise Err()\n        cmd_mkdir(parts[1])\n    elif cmd == 'write':\n        if len(parts) != 3:\n            raise Err()\n        cmd_write(parts[1], parts[2])\n    elif cmd == 'rm':\n        if len(parts) != 2:\n            raise Err()\n        cmd_rm(parts[1])\n    elif cmd == 'mv' or cmd == 'cp':\n        if len(parts) != 3:\n            raise Err()\n        cmd_mvcp(parts[1], parts[2], cmd == 'cp')\n    elif cmd == 'undo':\n        cmd_undo()\n    elif cmd == 'cd':\n        if len(parts) != 2:\n            raise Err()\n        cmd_cd(parts[1])\n    elif cmd == 'pwd':\n        cmd_pwd(out)\n    elif cmd == 'cat':\n        if len(parts) != 2:\n            raise Err()\n        cmd_cat(parts[1], out)\n    elif cmd == 'ls':\n        if len(parts) != 2:\n            raise Err()\n        cmd_ls(parts[1], out)\n    elif cmd == 'size':\n        if len(parts) != 2:\n            raise Err()\n        cmd_size(parts[1], out)\n    elif cmd == 'find':\n        if len(parts) != 2:\n            raise Err()\n        cmd_find(parts[1], out)\n    else:\n        raise Err()\n\ndef main():\n    sys.setrecursionlimit(20000)\n    data = sys.stdin.read()\n    out = []\n    for raw in data.split('\\n'):\n        line = raw.rstrip('\\r')\n        if line == '':\n            continue\n        try:\n            process(line, out)\n        except Err:\n            out.append('error')\n    if out:\n        sys.stdout.write('\\n'.join(out) + '\\n')\nmain()"
+  },
+  {
+   "source": "claude-opus-5-5.files.python.1",
+   "change": "line 130: 2 to 3",
+   "wrong": 1,
+   "program": "import sys\n\nclass Node:\n    __slots__ = ('isdir', 'children', 'text', 'parent', 'name')\n\n    def __init__(self, isdir, text=None):\n        self.isdir = isdir\n        self.children = {} if isdir else None\n        self.text = text\n        self.parent = None\n        self.name = None\nroot = Node(True)\ncwd = []\n\ndef add(p, name, node):\n    p.children[name] = node\n    node.parent = p\n    node.name = name\n\ndef remove(p, name):\n    node = p.children.pop(name)\n    node.parent = None\n\ndef cwd_stack():\n    st = [root]\n    for n in cwd:\n        c = st[-1].children.get(n) if st[-1].isdir else None\n        if c is None or not c.isdir:\n            return None\n        st.append(c)\n    return st\n\ndef valid_path(p):\n    if p == '':\n        return False\n    if p == '/':\n        return True\n    if p.endswith('/') or '//' in p:\n        return False\n    return True\n\nclass PErr(Exception):\n    pass\n\ndef parse(path):\n    if not valid_path(path):\n        raise PErr()\n    if path == '/':\n        return ([root], None)\n    if path.startswith('/'):\n        st = [root]\n        parts = path[1:].split('/')\n    else:\n        st = list(cwd_stack())\n        parts = path.split('/')\n    for part in parts[:-1]:\n        if part == '.':\n            continue\n        if part == '..':\n            if len(st) > 1:\n                st.pop()\n            continue\n        c = st[-1].children.get(part)\n        if c is None or not c.isdir:\n            raise PErr()\n        st.append(c)\n    return (st, parts[-1])\n\ndef resolve(path):\n    st, last = parse(path)\n    if last is None:\n        return root\n    if last == '.':\n        return st[-1]\n    if last == '..':\n        return st[-2] if len(st) > 1 else root\n    return st[-1].children.get(last)\n\ndef isname(s):\n    return s is not None and s not in ('.', '..')\n\ndef fullpath(node):\n    parts = []\n    while node is not root:\n        parts.append(node.name)\n        node = node.parent\n    return '/' + '/'.join(reversed(parts))\n\ndef pathnames(node):\n    parts = []\n    while node is not root:\n        parts.append(node.name)\n        node = node.parent\n    return list(reversed(parts))\n\ndef deepcopy(node):\n    new = Node(node.isdir, node.text)\n    if node.isdir:\n        stack = [(node, new)]\n        while stack:\n            a, b = stack.pop()\n            for k, v in a.children.items():\n                nv = Node(v.isdir, v.text)\n                add(b, k, nv)\n                if v.isdir:\n                    stack.append((v, nv))\n    return new\n\ndef apply(op):\n    t = op[0]\n    if t == 'add':\n        add(op[1], op[2], op[3])\n    elif t == 'del':\n        remove(op[1], op[2])\n    elif t == 'text':\n        op[1].text = op[3]\n    elif t == 'mv':\n        _, p1, n1, p2, n2, node = op\n        remove(p1, n1)\n        add(p2, n2, node)\n\ndef unapply(op):\n    t = op[0]\n    if t == 'add':\n        remove(op[1], op[2])\n    elif t == 'del':\n        add(op[1], op[2], op[3])\n    elif t == 'text':\n        op[1].text = op[3]\n    elif t == 'mv':\n        _, p1, n1, p2, n2, node = op\n        remove(p2, n2)\n        add(p1, n1, node)\nhistory = []\nout = []\n\ndef in_cwd_chain(node):\n    st = cwd_stack()\n    return any((x is node for x in st))\n\ndef target_for(A_node, B):\n    st, last = parse(B)\n    bnode = resolve(B)\n    if bnode is not None and bnode.isdir:\n        return (bnode, A_node.name)\n    if bnode is not None:\n        raise PErr()\n    if not isname(last):\n        raise PErr()\n    return (st[-1], last)\n\ndef run(line):\n    global cwd\n    if ' ' in line:\n        cmd, rest = line.split(' ', 1)\n    else:\n        cmd, rest = (line, None)\n    if cmd == 'mkdir':\n        if rest is None:\n            raise PErr()\n        st, last = parse(rest)\n        if not isname(last) or last in st[-1].children:\n            raise PErr()\n        n = Node(True)\n        op = ('add', st[-1], last, n)\n        apply(op)\n        history.append(op)\n    elif cmd == 'write':\n        if rest is None or ' ' not in rest:\n            raise PErr()\n        p, text = rest.split(' ', 1)\n        if text == '':\n            raise PErr()\n        st, last = parse(p)\n        if not isname(last):\n            raise PErr()\n        ex = st[-1].children.get(last)\n        if ex is not None:\n            if ex.isdir:\n                raise PErr()\n            op = ('text', ex, ex.text, text)\n        else:\n            op = ('add', st[-1], last, Node(False, text))\n        apply(op)\n        history.append(op)\n    elif cmd == 'rm':\n        if rest is None:\n            raise PErr()\n        node = resolve(rest)\n        if node is None or node is root or in_cwd_chain(node):\n            raise PErr()\n        op = ('del', node.parent, node.name, node)\n        apply(op)\n        history.append(op)\n    elif cmd in ('mv', 'cp'):\n        if rest is None:\n            raise PErr()\n        args = rest.split(' ')\n        if len(args) != 2:\n            raise PErr()\n        A, B = args\n        a = resolve(A)\n        if a is None or a is root:\n            raise PErr()\n        if cmd == 'mv' and in_cwd_chain(a):\n            raise PErr()\n        p, name = target_for(a, B)\n        if name in p.children:\n            raise PErr()\n        if cmd == 'mv':\n            x = p\n            while x is not None:\n                if x is a:\n                    raise PErr()\n                x = x.parent\n            op = ('mv', a.parent, a.name, p, name, a)\n        else:\n            op = ('add', p, name, deepcopy(a))\n        apply(op)\n        history.append(op)\n    elif cmd == 'undo':\n        if rest is not None or not history:\n            raise PErr()\n        op = history.pop()\n        unapply(op)\n        if cwd_stack() is None:\n            apply(op)\n            history.append(op)\n            raise PErr()\n    elif cmd == 'cd':\n        if rest is None:\n            raise PErr()\n        n = resolve(rest)\n        if n is None or not n.isdir:\n            raise PErr()\n        cwd = pathnames(n)\n    elif cmd == 'pwd':\n        if rest is not None:\n            raise PErr()\n        out.append('/' + '/'.join(cwd))\n    elif cmd == 'cat':\n        if rest is None:\n            raise PErr()\n        n = resolve(rest)\n        if n is None or n.isdir:\n            raise PErr()\n        out.append(n.text)\n    elif cmd == 'ls':\n        if rest is None:\n            raise PErr()\n        n = resolve(rest)\n        if n is None:\n            raise PErr()\n        if n.isdir:\n            if not n.children:\n                out.append('(empty)')\n            else:\n                for k in sorted(n.children):\n                    out.append(k + '/' if n.children[k].isdir else k)\n        else:\n            out.append(n.name)\n    elif cmd == 'size':\n        if rest is None:\n            raise PErr()\n        n = resolve(rest)\n        if n is None:\n            raise PErr()\n        total = 0\n        stack = [n]\n        while stack:\n            x = stack.pop()\n            if x.isdir:\n                stack.extend(x.children.values())\n            else:\n                total += len(x.text)\n        out.append(str(total))\n    elif cmd == 'find':\n        if rest is None:\n            raise PErr()\n        res = []\n        stack = [(root, '')]\n        while stack:\n            x, path = stack.pop()\n            for k, v in x.children.items():\n                pp = path + '/' + k\n                if k == rest:\n                    res.append(pp)\n                if v.isdir:\n                    stack.append((v, pp))\n        if not res:\n            out.append('(none)')\n        else:\n            res.sort()\n            out.extend(res)\n    else:\n        raise PErr()\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    for line in data:\n        if line.endswith('\\r'):\n            line = line[:-1]\n        if line == '':\n            continue\n        try:\n            run(line)\n        except PErr:\n            out.append('error')\n    sys.stdout.write('\\n'.join(out) + ('\\n' if out else ''))\nmain()"
+  }
+ ],
+ "real": [
+  {
+   "name": "claude-sonnet-5-5.files.python.1",
+   "language": "python",
+   "wrong": 5,
+   "stopped": 0,
+   "example": {
+    "input": "mkdir b\nwrite b.x 1\nmkdir b.y\nmkdir b0\nwrite b/q 5\nmkdir b.y/q\nmkdir b0/q\nls /\nfind q\nls b/q\ncat b\nls b.y/q\nls b/q/..\ncat b/./q\n",
+    "right": "b/\nb.x\nb.y/\nb0/\n/b.y/q\n/b/q\n/b0/q\nq\nerror\n(empty)\nerror\n5\n",
+    "got": "b/\nb.x\nb.y/\nb0/\n/b.y/q\n/b/q\n/b0/q\nq\nerror\n(empty)\nq\n5\n"
+   },
+   "program": "import sys\nsys.setrecursionlimit(10000)\n\nclass Err(Exception):\n    pass\n\nroot = {}\ncwd = []\nstack = []\nmemo = {}\n\ndef get(path, r=None):\n    n = root if r is None else r\n    for p in path:\n        if not isinstance(n, dict) or p not in n:\n            return None\n        n = n[p]\n    return n\n\ndef walk(parts, start):\n    path = list(start)\n    for p in parts:\n        if p == '.':\n            continue\n        if p == '..':\n            if path:\n                path.pop()\n            continue\n        n = get(path)\n        if not isinstance(n, dict) or p not in n:\n            return None\n        path.append(p)\n    return path\n\ndef split(P):\n    if P.startswith('/'):\n        return [x for x in P.split('/') if x != ''], []\n    return P.split('/'), cwd\n\ndef resolve(P):\n    parts, st = split(P)\n    r = walk(parts, st)\n    if r is None:\n        raise Err\n    return r\n\ndef newplace(P):\n    parts, st = split(P)\n    if not parts:\n        raise Err\n    last = parts[-1]\n    if last in ('.', '..'):\n        raise Err\n    pre = walk(parts[:-1], st)\n    if pre is None or not isinstance(get(pre), dict):\n        raise Err\n    return pre, last\n\ndef setp(node, path, new):\n    if not path:\n        return new\n    d = dict(node)\n    d[path[0]] = setp(node.get(path[0]), path[1:], new)\n    return d\n\ndef remp(node, path):\n    d = dict(node)\n    if len(path) == 1:\n        del d[path[0]]\n    else:\n        d[path[0]] = remp(node[path[0]], path[1:])\n    return d\n\ndef size(n):\n    if isinstance(n, str):\n        return len(n)\n    k = id(n)\n    if k in memo:\n        return memo[k][0]\n    s = sum(size(c) for c in n.values())\n    memo[k] = (s, n)\n    return s\n\ndef find(n, path, name, out):\n    for k, c in n.items():\n        p = path + [k]\n        if k == name:\n            out.append('/' + '/'.join(p))\n        if isinstance(c, dict):\n            find(c, p, name, out)\n\ndef run(line, out):\n    global root, cwd\n    sp = line.split(' ', 1)\n    cmd = sp[0]\n    arg = sp[1] if len(sp) > 1 else ''\n    if cmd == 'pwd':\n        out.append('/' + '/'.join(cwd))\n    elif cmd == 'cd':\n        p = resolve(arg)\n        if not isinstance(get(p), dict):\n            raise Err\n        cwd = p\n    elif cmd == 'cat':\n        p = resolve(arg)\n        n = get(p)\n        if not isinstance(n, str):\n            raise Err\n        out.append(n)\n    elif cmd == 'ls':\n        p = resolve(arg)\n        n = get(p)\n        if isinstance(n, str):\n            out.append(p[-1])\n        elif not n:\n            out.append('(empty)')\n        else:\n            for k in sorted(n):\n                out.append(k + ('/' if isinstance(n[k], dict) else ''))\n    elif cmd == 'size':\n        out.append(str(size(get(resolve(arg)))))\n    elif cmd == 'find':\n        res = []\n        find(root, [], arg, res)\n        res.sort()\n        out.extend(res if res else ['(none)'])\n    elif cmd == 'mkdir':\n        pre, name = newplace(arg)\n        if name in get(pre):\n            raise Err\n        new = setp(root, pre + [name], {})\n        stack.append(root)\n        root = new\n    elif cmd == 'write':\n        a = line.split(' ', 2)\n        pre, name = newplace(a[1])\n        d = get(pre)\n        if name in d and isinstance(d[name], dict):\n            raise Err\n        new = setp(root, pre + [name], a[2])\n        stack.append(root)\n        root = new\n    elif cmd == 'rm':\n        p = resolve(arg)\n        if not p or cwd[:len(p)] == p:\n            raise Err\n        new = remp(root, p)\n        stack.append(root)\n        root = new\n    elif cmd in ('mv', 'cp'):\n        a = line.split(' ')\n        A = resolve(a[1])\n        if not A:\n            raise Err\n        parts, st = split(a[2])\n        bp = walk(parts, st)\n        if bp is not None:\n            if not isinstance(get(bp), dict):\n                raise Err\n            target = bp + [A[-1]]\n        else:\n            pre, name = newplace(a[2])\n            target = pre + [name]\n        if get(target[:-1]) is None or target[-1] in get(target[:-1]):\n            raise Err\n        node = get(A)\n        if cmd == 'mv':\n            if cwd[:len(A)] == A or target[:len(A)] == A:\n                raise Err\n            new = setp(remp(root, A), target, node)\n        else:\n            new = setp(root, target, node)\n        stack.append(root)\n        root = new\n    elif cmd == 'undo':\n        if not stack:\n            raise Err\n        prev = stack[-1]\n        if not isinstance(get(cwd, prev), dict):\n            raise Err\n        stack.pop()\n        root = prev\n    else:\n        raise Err\n\ndef main():\n    out = []\n    for line in sys.stdin.read().split('\\n'):\n        if line == '':\n            continue\n        try:\n            run(line, out)\n        except Err:\n            out.append('error')\n    if out:\n        print('\\n'.join(out))\n\nmain()\n"
+  }
+ ]
+}

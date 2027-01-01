@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read, Write};\n\nfn wrap(words: &[&str], w: usize, out: &mut Vec<String>) {\n    let mut cur = String::new();\n    for &word in words {\n        let l = word.len();\n        if !cur.is_empty() {\n            if cur.len() + 1 + l <= w {\n                cur.push(' ');\n                cur.push_str(word);\n                continue;\n            }\n            out.push(std::mem::take(&mut cur));\n        }\n        if l <= w {\n            cur.push_str(word);\n        } else {\n            let mut pos = 0;\n            while l - pos > w {\n                out.push(word[pos..pos + w].to_string());\n                pos += w;\n            }\n            // remainder is non-empty and at most w characters\n            cur.push_str(&word[pos..]);\n        }\n    }\n    if !cur.is_empty() {\n        out.push(cur);\n    }\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n\n    let mut all = input.split('\\n').map(|s| s.strip_suffix('\\r').unwrap_or(s));\n    let first = match all.next() {\n        Some(f) => f,\n        None => return,\n    };\n    let w: usize = match first.trim().parse() {\n        Ok(v) => v,\n        Err(_) => return,\n    };\n    if w == 0 {\n        return;\n    }\n\n    let mut paras: Vec<Vec<&str>> = Vec::new();\n    let mut curp: Vec<&str> = Vec::new();\n    for line in all {\n        let ws: Vec<&str> = line.split(' ').filter(|s| !s.is_empty()).collect();\n        if ws.is_empty() {\n            if !curp.is_empty() {\n                paras.push(std::mem::take(&mut curp));\n            }\n        } else {\n            curp.extend(ws);\n        }\n    }\n    if !curp.is_empty() {\n        paras.push(curp);\n    }\n\n    let mut out_lines: Vec<String> = Vec::new();\n    let mut result = String::new();\n    for (i, p) in paras.iter().enumerate() {\n        if i > 0 {\n            result.push('\\n');\n        }\n        out_lines.clear();\n        wrap(p, w, &mut out_lines);\n        for l in &out_lines {\n            result.push_str(l);\n            result.push('\\n');\n        }\n    }\n\n    let stdout = io::stdout();\n    let mut handle = stdout.lock();\n    handle.write_all(result.as_bytes()).unwrap();\n    handle.flush().unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001806,
+    "input": 2,
+    "cache_write": 1213,
+    "cache_read": 0,
+    "output": 3127,
+    "thinking": 2086
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

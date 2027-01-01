@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    s = \"\".join(data)\n    if len(s) < 81:\n        s = s + \".\" * (81 - len(s))\n    s = s[:81]\n    grid = [0] * 81\n    rows = [0] * 9\n    cols = [0] * 9\n    boxes = [0] * 9\n    for i, ch in enumerate(s):\n        if ch in \"123456789\":\n            d = int(ch)\n            b = 1 << d\n            r, c = divmod(i, 9)\n            bx = (r // 3) * 3 + c // 3\n            if (rows[r] | cols[c] | boxes[bx]) & b:\n                print(\"none\")\n                return\n            rows[r] |= b; cols[c] |= b; boxes[bx] |= b\n            grid[i] = d\n    empties = [i for i in range(81) if grid[i] == 0]\n    info = [(i // 9, i % 9, (i // 27) * 3 + (i % 9) // 3) for i in range(81)]\n    FULL = 0b1111111110\n    sys.setrecursionlimit(10000)\n\n    def solve(k):\n        if k == len(empties):\n            return True\n        # MRV: find empty with fewest candidates among empties[k:]\n        best = -1\n        bestcnt = 10\n        bestmask = 0\n        for j in range(k, len(empties)):\n            i = empties[j]\n            r, c, bx = info[i]\n            m = FULL & ~(rows[r] | cols[c] | boxes[bx])\n            cnt = bin(m).count(\"1\")\n            if cnt < bestcnt:\n                bestcnt = cnt; best = j; bestmask = m\n                if cnt <= 1:\n                    break\n        if bestcnt == 0:\n            return False\n        empties[k], empties[best] = empties[best], empties[k]\n        i = empties[k]\n        r, c, bx = info[i]\n        m = bestmask\n        while m:\n            b = m & -m\n            m ^= b\n            rows[r] |= b; cols[c] |= b; boxes[bx] |= b\n            grid[i] = b.bit_length() - 1\n            if solve(k + 1):\n                return True\n            rows[r] ^= b; cols[c] ^= b; boxes[bx] ^= b\n        grid[i] = 0\n        empties[k], empties[best] = empties[best], empties[k]\n        return False\n\n    if solve(0):\n        out = []\n        for r in range(9):\n            out.append(\"\".join(str(grid[r * 9 + c]) for c in range(9)))\n        print(\"\\n\".join(out))\n    else:\n        print(\"none\")\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.029812,
+    "input": 2,
+    "cache_write": 1148,
+    "cache_read": 0,
+    "output": 1031,
+    "thinking": 84
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

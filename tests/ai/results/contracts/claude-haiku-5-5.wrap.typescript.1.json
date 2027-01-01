@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import { readFileSync } from \"fs\";\n\nfunction wrapParagraph(words: string[], W: number): string[] {\n  const result: string[] = [];\n  let cur = \"\";\n\n  for (const original of words) {\n    let w = original;\n\n    if (cur.length > 0 && cur.length + 1 + w.length <= W) {\n      cur += \" \" + w;\n      continue;\n    }\n\n    // Current line cannot take this word; flush it.\n    if (cur.length > 0) {\n      result.push(cur);\n      cur = \"\";\n    }\n\n    // Place the word on a fresh line, cutting it if it is longer than W.\n    while (w.length > W) {\n      result.push(w.slice(0, W));\n      w = w.slice(W);\n    }\n    cur = w;\n  }\n\n  if (cur.length > 0) {\n    result.push(cur);\n  }\n  return result;\n}\n\nfunction main(): void {\n  const raw = readFileSync(0, \"utf8\");\n  const lines = raw.split(\"\\n\").map((l) => (l.endsWith(\"\\r\") ? l.slice(0, -1) : l));\n\n  if (lines.length === 0) {\n    return;\n  }\n\n  const W = parseInt(lines[0].trim(), 10);\n  if (isNaN(W) || W <= 0) {\n    return;\n  }\n\n  const out: string[] = [];\n  let para: string[] = [];\n\n  const flush = (): void => {\n    if (para.length > 0) {\n      const wrapped = wrapParagraph(para, W);\n      if (out.length > 0) {\n        out.push(\"\");\n      }\n      for (const line of wrapped) {\n        out.push(line);\n      }\n      para = [];\n    }\n  };\n\n  for (let i = 1; i < lines.length; i++) {\n    const lineWords = lines[i].split(\" \").filter((x) => x.length > 0);\n    if (lineWords.length === 0) {\n      flush();\n    } else {\n      for (const w of lineWords) {\n        para.push(w);\n      }\n    }\n  }\n  flush();\n\n  if (out.length > 0) {\n    process.stdout.write(out.map((l) => l + \"\\n\").join(\"\"));\n  }\n}\n\nmain();\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.00153,
+    "input": 2,
+    "cache_write": 1214,
+    "cache_read": 0,
+    "output": 2575,
+    "thinking": 1769
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

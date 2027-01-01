@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "table",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "a|b\n1|\n2",
+   "output": "a  b\n-  -\n1\n2\na: 3"
+  },
+  {
+   "input": "val|txt|n\n-5|x|10\n 12 | y z | -3\nabc|q|",
+   "output": "val  txt   n\n---  ---  --\n-5   x    10\n12   y z  -3\nabc  q\nn: 7"
+  },
+  {
+   "input": "h1|h2\n|\n5|6",
+   "output": "h1  h2\n--  --\n\n 5   6\nh1: 5\nh2: 6"
+  },
+  {
+   "input": "x|y|z\n+3|1.5|-\n-|2|",
+   "output": "x   y    z\n--  ---  -\n+3  1.5  -\n-   2"
+  },
+  {
+   "input": "n\n99999999999\n-100000000000\n0",
+   "output": "            n\n-------------\n  99999999999\n-100000000000\n            0\nn: -1"
+  },
+  {
+   "input": "  Name  | Qty \na  b|3\n c |",
+   "output": "Name  Qty\n----  ---\na  b    3\nc\nQty: 3"
+  },
+  {
+   "input": "id|code\n007|-0\n12|x",
+   "output": " id  code\n---  ----\n007  -0\n 12  x\nid: 19"
+  },
+  {
+   "input": "a|b|c\n1||3\n|2\n4|5|6",
+   "output": "a  b  c\n-  -  -\n1     3\n   2\n4  5  6\na: 5\nb: 7\nc: 9"
+  },
+  {
+   "input": "k|v\na|  \nb|-5\nc|-",
+   "output": "k  v\n-  --\na\nb  -5\nc  -"
+  },
+  {
+   "input": "t|n\nx|\ny|",
+   "output": "t  n\n-  -\nx\ny"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"a|b\\n1|\\n2\",\"output\":\"a  b\\n-  -\\n1\\n2\\na: 3\"},\n{\"input\":\"val|txt|n\\n-5|x|10\\n 12 | y z | -3\\nabc|q|\",\"output\":\"val  txt   n\\n---  ---  --\\n-5   x    10\\n12   y z  -3\\nabc  q\\nn: 7\"},\n{\"input\":\"h1|h2\\n|\\n5|6\",\"output\":\"h1  h2\\n--  --\\n\\n 5   6\\nh1: 5\\nh2: 6\"},\n{\"input\":\"x|y|z\\n+3|1.5|-\\n-|2|\",\"output\":\"x   y    z\\n--  ---  -\\n+3  1.5  -\\n-   2\"},\n{\"input\":\"n\\n99999999999\\n-100000000000\\n0\",\"output\":\"            n\\n-------------\\n  99999999999\\n-100000000000\\n            0\\nn: -1\"},\n{\"input\":\"  Name  | Qty \\na  b|3\\n c |\",\"output\":\"Name  Qty\\n----  ---\\na  b    3\\nc\\nQty: 3\"},\n{\"input\":\"id|code\\n007|-0\\n12|x\",\"output\":\" id  code\\n---  ----\\n007  -0\\n 12  x\\nid: 19\"},\n{\"input\":\"a|b|c\\n1||3\\n|2\\n4|5|6\",\"output\":\"a  b  c\\n-  -  -\\n1     3\\n   2\\n4  5  6\\na: 5\\nb: 7\\nc: 9\"},\n{\"input\":\"k|v\\na|  \\nb|-5\\nc|-\",\"output\":\"k  v\\n-  --\\na\\nb  -5\\nc  -\"},\n{\"input\":\"t|n\\nx|\\ny|\",\"output\":\"t  n\\n-  -\\nx\\ny\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.030932,
+    "input": 2,
+    "cache_write": 1312,
+    "cache_read": 0,
+    "output": 2568,
+    "thinking": 1975
+   }
+  }
+ ]
+}

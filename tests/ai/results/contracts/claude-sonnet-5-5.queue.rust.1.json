@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::HashMap;\nuse std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut m: HashMap<String, (i64, usize)> = HashMap::new();\n    let mut out = String::new();\n    for (i, line) in s.lines().enumerate() {\n        let t: Vec<&str> = line.split_whitespace().collect();\n        if t.is_empty() {\n            continue;\n        }\n        match t[0] {\n            \"add\" => {\n                if m.contains_key(t[1]) {\n                    out.push_str(\"refused\\n\");\n                } else {\n                    let p: i64 = t[2].parse().unwrap();\n                    m.insert(t[1].to_string(), (p, i));\n                }\n            }\n            \"change\" => {\n                if let Some(e) = m.get_mut(t[1]) {\n                    e.0 = t[2].parse().unwrap();\n                } else {\n                    out.push_str(\"refused\\n\");\n                }\n            }\n            \"leave\" => {\n                if m.remove(t[1]).is_none() {\n                    out.push_str(\"refused\\n\");\n                }\n            }\n            \"next\" => {\n                let mut best: Option<(&String, i64, usize)> = None;\n                for (k, &(p, j)) in m.iter() {\n                    match best {\n                        None => best = Some((k, p, j)),\n                        Some((_, bp, bj)) => {\n                            if p > bp || (p == bp && j < bj) {\n                                best = Some((k, p, j));\n                            }\n                        }\n                    }\n                }\n                match best {\n                    None => out.push_str(\"nobody\\n\"),\n                    Some((k, _, _)) => {\n                        let k = k.clone();\n                        out.push_str(&k);\n                        out.push('\\n');\n                        m.remove(&k);\n                    }\n                }\n            }\n            _ => {}\n        }\n    }\n    out.push_str(&format!(\"waiting {}\\n\", m.len()));\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.013024,
+    "input": 2,
+    "cache_write": 1240,
+    "cache_read": 0,
+    "output": 806,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

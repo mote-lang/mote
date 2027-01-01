@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as process from \"process\";\n\nconst chunks: string[] = [];\n\nprocess.stdin.setEncoding(\"utf8\");\nprocess.stdin.on(\"data\", (chunk: string) => {\n  chunks.push(chunk);\n});\n\nprocess.stdin.on(\"end\", () => {\n  const tokens = chunks.join(\"\").split(/\\s+/).filter((t) => t.length > 0);\n  let pos = 0;\n  const next = (): number => {\n    if (pos >= tokens.length) return 0;\n    const v = Number(tokens[pos]);\n    pos += 1;\n    return Number.isFinite(v) ? v : 0;\n  };\n\n  const W = Math.floor(next());\n  const N = Math.floor(next());\n\n  const weights: number[] = [];\n  const values: number[] = [];\n  for (let i = 0; i < N; i++) {\n    weights.push(Math.floor(next()));\n    values.push(next());\n  }\n\n  const cap = Math.max(0, W);\n  // dp[c] = best value achievable with total weight at most c\n  const dp: number[] = new Array<number>(cap + 1).fill(0);\n\n  for (let i = 0; i < N; i++) {\n    const w = weights[i];\n    const v = values[i];\n    if (w < 0) continue;\n    if (w > cap) continue;\n    for (let c = cap; c >= w; c--) {\n      const cand = dp[c - w] + v;\n      if (cand > dp[c]) dp[c] = cand;\n    }\n  }\n\n  let best = 0;\n  for (let c = 0; c <= cap; c++) {\n    if (dp[c] > best) best = dp[c];\n  }\n\n  process.stdout.write(String(best) + \"\\n\");\n});\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.00067,
+    "input": 2,
+    "cache_write": 1028,
+    "cache_read": 0,
+    "output": 928,
+    "thinking": 261
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

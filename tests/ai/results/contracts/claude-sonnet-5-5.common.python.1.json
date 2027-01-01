@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "common",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    t = sys.stdin.read().split()\n    n = int(t[0])\n    A = list(map(int, t[1:1 + n]))\n    m = int(t[1 + n])\n    B = list(map(int, t[2 + n:2 + n + m]))\n    # L[i][j] = LCS length of A[i:], B[j:]\n    L = [[0] * (m + 2) for _ in range(n + 2)]\n    for i in range(n - 1, -1, -1):\n        for j in range(m - 1, -1, -1):\n            if A[i] == B[j]:\n                L[i][j] = L[i + 1][j + 1] + 1\n            else:\n                L[i][j] = max(L[i + 1][j], L[i][j + 1])\n    res = []\n    i = 0\n    j = 0\n    k = L[0][0]\n    while k > 0:\n        found = False\n        for ii in range(i, n):\n            jj = j\n            while jj < m and B[jj] != A[ii]:\n                jj += 1\n            if jj == m:\n                continue\n            if 1 + L[ii + 1][jj + 1] == k:\n                res.append(A[ii])\n                i = ii + 1\n                j = jj + 1\n                k -= 1\n                found = True\n                break\n        if not found:\n            break\n    print(len(res))\n    print(\" \".join(map(str, res)) if res else \"empty\")\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.012802,
+    "input": 2,
+    "cache_write": 1057,
+    "cache_read": 0,
+    "output": 857,
+    "thinking": 394
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

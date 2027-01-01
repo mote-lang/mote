@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "open a 100\ntransfer a a 100\ntransfer a a 101\ntransfer b a 5\n",
+   "output": "line 3 refused\nline 4 refused\na 100\ntotal 100\n"
+  },
+  {
+   "input": "open x 5\nclose x x\nclose x y\nclose y x\nopen y 7\nclose x y\ndeposit x 1\n",
+   "output": "line 2 refused\nline 3 refused\nline 4 refused\nline 7 refused\ny 12\ntotal 12\n"
+  },
+  {
+   "input": "open a 1000000000\ndeposit a 1000000000\nopen b 1000000000\ndeposit b 1000000000\ntransfer a b 2000000000\n",
+   "output": "a 0\nb 4000000000\ntotal 4000000000\n"
+  },
+  {
+   "input": "open a 5\nopen a 9\nopen b 1\n",
+   "output": "line 2 refused\na 5\nb 1\ntotal 6\n"
+  },
+  {
+   "input": "open b 1\nopen ab 2\nopen a 3\nopen aa 4\nclose b a\nopen b 10\n",
+   "output": "a 4\naa 4\nab 2\nb 10\ntotal 20\n"
+  },
+  {
+   "input": "open a 10\nopen b 1\ntransfer a b 10\ntransfer a b 1\ntransfer b c 5\ntransfer b a 11\n",
+   "output": "line 4 refused\nline 5 refused\na 11\nb 0\ntotal 11\n"
+  },
+  {
+   "input": "deposit x 1\ntransfer x y 1\nclose x y\nclose x x\n",
+   "output": "line 1 refused\nline 2 refused\nline 3 refused\nline 4 refused\ntotal 0\n"
+  },
+  {
+   "input": "open p 3\nopen q 4\nclose p q\ntransfer p q 1\ndeposit p 2\nopen p 1\n",
+   "output": "line 4 refused\nline 5 refused\np 1\nq 7\ntotal 8\n"
+  },
+  {
+   "input": "open a 1\ndeposit a 1\ndeposit a 1\ndeposit a 1\ndeposit a 1\ndeposit a 1\ndeposit a 1\ndeposit a 1\ndeposit a 1\ndeposit a 1\ndeposit b 1\ntransfer a a 10\n",
+   "output": "line 11 refused\na 10\ntotal 10\n"
+  },
+  {
+   "input": "transfer z z 1\nopen z 5\ntransfer z z 5\nclose z z\n",
+   "output": "line 1 refused\nline 4 refused\nz 5\ntotal 5\n"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"open a 100\\ntransfer a a 100\\ntransfer a a 101\\ntransfer b a 5\\n\",\"output\":\"line 3 refused\\nline 4 refused\\na 100\\ntotal 100\\n\"},\n{\"input\":\"open x 5\\nclose x x\\nclose x y\\nclose y x\\nopen y 7\\nclose x y\\ndeposit x 1\\n\",\"output\":\"line 2 refused\\nline 3 refused\\nline 4 refused\\nline 7 refused\\ny 12\\ntotal 12\\n\"},\n{\"input\":\"open a 1000000000\\ndeposit a 1000000000\\nopen b 1000000000\\ndeposit b 1000000000\\ntransfer a b 2000000000\\n\",\"output\":\"a 0\\nb 4000000000\\ntotal 4000000000\\n\"},\n{\"input\":\"open a 5\\nopen a 9\\nopen b 1\\n\",\"output\":\"line 2 refused\\na 5\\nb 1\\ntotal 6\\n\"},\n{\"input\":\"open b 1\\nopen ab 2\\nopen a 3\\nopen aa 4\\nclose b a\\nopen b 10\\n\",\"output\":\"a 4\\naa 4\\nab 2\\nb 10\\ntotal 20\\n\"},\n{\"input\":\"open a 10\\nopen b 1\\ntransfer a b 10\\ntransfer a b 1\\ntransfer b c 5\\ntransfer b a 11\\n\",\"output\":\"line 4 refused\\nline 5 refused\\na 11\\nb 0\\ntotal 11\\n\"},\n{\"input\":\"deposit x 1\\ntransfer x y 1\\nclose x y\\nclose x x\\n\",\"output\":\"line 1 refused\\nline 2 refused\\nline 3 refused\\nline 4 refused\\ntotal 0\\n\"},\n{\"input\":\"open p 3\\nopen q 4\\nclose p q\\ntransfer p q 1\\ndeposit p 2\\nopen p 1\\n\",\"output\":\"line 4 refused\\nline 5 refused\\np 1\\nq 7\\ntotal 8\\n\"},\n{\"input\":\"open a 1\\ndeposit a 1\\ndeposit a 1\\ndeposit a 1\\ndeposit a 1\\ndeposit a 1\\ndeposit a 1\\ndeposit a 1\\ndeposit a 1\\ndeposit a 1\\ndeposit b 1\\ntransfer a a 10\\n\",\"output\":\"line 11 refused\\na 10\\ntotal 10\\n\"},\n{\"input\":\"transfer z z 1\\nopen z 5\\ntransfer z z 5\\nclose z z\\n\",\"output\":\"line 1 refused\\nline 4 refused\\nz 5\\ntotal 5\\n\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.0261,
+    "input": 2,
+    "cache_write": 1309,
+    "cache_read": 0,
+    "output": 2086,
+    "thinking": 1195
+   }
+  }
+ ]
+}

@@ -1,0 +1,437 @@
+{
+ "inputs": [
+  {
+   "input": "1 2\n-9 83\n",
+   "output": "-9 83\n"
+  },
+  {
+   "input": "6 3\n66 -4 33\n96 -4 50\n69 15 31\n22 57 -5\n-9 85 87\n88 48 84\n",
+   "output": "66 -4 33 50 31 -5 87 84 48 88 -9 22 69 96 -4 15 57 85\n"
+  },
+  {
+   "input": "5 1\n56\n84\n27\n75\n65\n",
+   "output": "56 84 27 75 65\n"
+  },
+  {
+   "input": "2 3\n42 30 -7\n58 44 54\n",
+   "output": "42 30 -7 54 44 58\n"
+  },
+  {
+   "input": "2 1\n72\n52\n",
+   "output": "72 52\n"
+  },
+  {
+   "input": "0 2\n",
+   "output": "\n"
+  },
+  {
+   "input": "1 3\n-3 -7 67\n",
+   "output": "-3 -7 67\n"
+  },
+  {
+   "input": "0 3\n",
+   "output": "\n"
+  },
+  {
+   "input": "1 1\n44\n",
+   "output": "44\n"
+  },
+  {
+   "input": "6 0\n",
+   "output": "\n"
+  },
+  {
+   "input": "3 2\n51 38\n-4 5\n41 53\n",
+   "output": "51 38 5 53 41 -4\n"
+  },
+  {
+   "input": "1 5\n75 59 61 83 32\n",
+   "output": "75 59 61 83 32\n"
+  },
+  {
+   "input": "1 6\n82 82 -8 15 -3 92\n",
+   "output": "82 82 -8 15 -3 92\n"
+  },
+  {
+   "input": "1 2\n5 48\n",
+   "output": "5 48\n"
+  },
+  {
+   "input": "1 2\n81 13\n",
+   "output": "81 13\n"
+  },
+  {
+   "input": "0 1\n",
+   "output": "\n"
+  },
+  {
+   "input": "2 1\n-9\n27\n",
+   "output": "-9 27\n"
+  },
+  {
+   "input": "0 0\n",
+   "output": "\n"
+  },
+  {
+   "input": "2 2\n84 98\n5 90\n",
+   "output": "84 98 90 5\n"
+  },
+  {
+   "input": "1 4\n52 85 65 3\n",
+   "output": "52 85 65 3\n"
+  },
+  {
+   "input": "2 6\n-2 52 79 11 69 49\n38 57 16 28 11 -7\n",
+   "output": "-2 52 79 11 69 49 -7 11 28 16 57 38\n"
+  },
+  {
+   "input": "3 1\n45\n11\n2\n",
+   "output": "45 11 2\n"
+  },
+  {
+   "input": "2 2\n97 76\n42 94\n",
+   "output": "97 76 94 42\n"
+  },
+  {
+   "input": "1 5\n31 -2 89 10 17\n",
+   "output": "31 -2 89 10 17\n"
+  },
+  {
+   "input": "5 1\n23\n35\n21\n88\n40\n",
+   "output": "23 35 21 88 40\n"
+  },
+  {
+   "input": "3 6\n51 38 17 62 56 42\n21 54 66 79 95 23\n53 23 95 83 1 84\n",
+   "output": "51 38 17 62 56 42 23 84 1 83 95 23 53 21 54 66 79 95\n"
+  },
+  {
+   "input": "3 3\n92 42 -3\n43 68 72\n87 16 66\n",
+   "output": "92 42 -3 72 66 16 87 43 68\n"
+  },
+  {
+   "input": "2 5\n24 92 2 7 54\n82 14 62 42 24\n",
+   "output": "24 92 2 7 54 24 42 62 14 82\n"
+  },
+  {
+   "input": "2 5\n41 63 98 62 62\n39 49 95 58 50\n",
+   "output": "41 63 98 62 62 50 58 95 49 39\n"
+  },
+  {
+   "input": "1 0\n",
+   "output": "\n"
+  },
+  {
+   "input": "4 2\n-4 58\n20 56\n86 1\n53 26\n",
+   "output": "-4 58 56 1 26 53 86 20\n"
+  },
+  {
+   "input": "1 3\n93 82 77\n",
+   "output": "93 82 77\n"
+  },
+  {
+   "input": "1 3\n46 44 57\n",
+   "output": "46 44 57\n"
+  },
+  {
+   "input": "1 4\n1 -9 56 61\n",
+   "output": "1 -9 56 61\n"
+  },
+  {
+   "input": "3 2\n54 21\n32 45\n52 92\n",
+   "output": "54 21 45 92 52 32\n"
+  },
+  {
+   "input": "1 3\n15 1 30\n",
+   "output": "15 1 30\n"
+  },
+  {
+   "input": "5 3\n98 8 94\n57 73 21\n1 19 70\n38 23 62\n77 58 46\n",
+   "output": "98 8 94 21 70 62 46 58 77 38 1 57 73 19 23\n"
+  },
+  {
+   "input": "4 1\n46\n91\n50\n-1\n",
+   "output": "46 91 50 -1\n"
+  },
+  {
+   "input": "2 2\n53 76\n26 -9\n",
+   "output": "53 76 -9 26\n"
+  },
+  {
+   "input": "5 1\n78\n55\n-7\n12\n55\n",
+   "output": "78 55 -7 12 55\n"
+  },
+  {
+   "input": "1 2\n78 6\n",
+   "output": "78 6\n"
+  },
+  {
+   "input": "2 5\n4 24 79 -4 14\n72 11 29 -4 69\n",
+   "output": "4 24 79 -4 14 69 -4 29 11 72\n"
+  },
+  {
+   "input": "1 3\n29 -3 17\n",
+   "output": "29 -3 17\n"
+  },
+  {
+   "input": "2 2\n38 52\n99 41\n",
+   "output": "38 52 41 99\n"
+  },
+  {
+   "input": "2 4\n6 -7 19 10\n-5 59 16 -6\n",
+   "output": "6 -7 19 10 -6 16 59 -5\n"
+  },
+  {
+   "input": "6 1\n69\n72\n45\n43\n-4\n14\n",
+   "output": "69 72 45 43 -4 14\n"
+  },
+  {
+   "input": "2 2\n8 -4\n2 52\n",
+   "output": "8 -4 52 2\n"
+  },
+  {
+   "input": "5 1\n77\n6\n60\n25\n71\n",
+   "output": "77 6 60 25 71\n"
+  },
+  {
+   "input": "1 2\n74 60\n",
+   "output": "74 60\n"
+  },
+  {
+   "input": "2 0\n",
+   "output": "\n"
+  },
+  {
+   "input": "4 2\n86 97\n29 95\n77 5\n18 37\n",
+   "output": "86 97 95 5 37 18 77 29\n"
+  },
+  {
+   "input": "2 3\n0 49 67\n52 48 44\n",
+   "output": "0 49 67 44 48 52\n"
+  },
+  {
+   "input": "2 1\n75\n80\n",
+   "output": "75 80\n"
+  },
+  {
+   "input": "1 1\n91\n",
+   "output": "91\n"
+  },
+  {
+   "input": "1 1\n53\n",
+   "output": "53\n"
+  },
+  {
+   "input": "4 0\n",
+   "output": "\n"
+  },
+  {
+   "input": "1 2\n71 75\n",
+   "output": "71 75\n"
+  },
+  {
+   "input": "2 1\n44\n23\n",
+   "output": "44 23\n"
+  },
+  {
+   "input": "1 1\n1\n",
+   "output": "1\n"
+  },
+  {
+   "input": "1 1\n76\n",
+   "output": "76\n"
+  },
+  {
+   "input": "6 6\n79 94 43 75 23 -4\n10 44 96 54 4 80\n72 1 45 17 2 6\n69 8 31 18 72 26\n80 33 45 82 99 77\n23 11 17 5 28 2\n",
+   "output": "79 94 43 75 23 -4 80 6 26 77 2 28 5 17 11 23 80 69 72 10 44 96 54 4 2 72 99 82 45 33 8 1 45 17 18 31\n"
+  },
+  {
+   "input": "2 6\n-4 29 21 75 86 13\n59 -6 56 92 73 69\n",
+   "output": "-4 29 21 75 86 13 69 73 92 56 -6 59\n"
+  },
+  {
+   "input": "2 4\n48 83 80 53\n69 5 49 7\n",
+   "output": "48 83 80 53 7 49 5 69\n"
+  },
+  {
+   "input": "2 5\n-9 62 32 81 37\n99 1 -1 76 90\n",
+   "output": "-9 62 32 81 37 90 76 -1 1 99\n"
+  },
+  {
+   "input": "1 2\n64 61\n",
+   "output": "64 61\n"
+  },
+  {
+   "input": "2 3\n6 89 18\n2 75 88\n",
+   "output": "6 89 18 88 75 2\n"
+  },
+  {
+   "input": "0 4\n",
+   "output": "\n"
+  },
+  {
+   "input": "3 2\n-5 17\n0 1\n46 50\n",
+   "output": "-5 17 1 50 46 0\n"
+  },
+  {
+   "input": "1 6\n84 27 3 48 47 22\n",
+   "output": "84 27 3 48 47 22\n"
+  },
+  {
+   "input": "1 2\n95 11\n",
+   "output": "95 11\n"
+  },
+  {
+   "input": "4 2\n77 -3\n95 29\n64 13\n95 35\n",
+   "output": "77 -3 29 13 35 95 64 95\n"
+  },
+  {
+   "input": "2 4\n43 51 76 24\n2 74 51 38\n",
+   "output": "43 51 76 24 38 51 74 2\n"
+  },
+  {
+   "input": "1 2\n42 52\n",
+   "output": "42 52\n"
+  },
+  {
+   "input": "2 6\n31 77 28 64 6 89\n-7 25 59 51 -1 29\n",
+   "output": "31 77 28 64 6 89 29 -1 51 59 25 -7\n"
+  },
+  {
+   "input": "0 6\n",
+   "output": "\n"
+  },
+  {
+   "input": "2 1\n10\n98\n",
+   "output": "10 98\n"
+  },
+  {
+   "input": "3 2\n27 23\n28 39\n50 41\n",
+   "output": "27 23 39 41 50 28\n"
+  },
+  {
+   "input": "1 4\n66 76 26 34\n",
+   "output": "66 76 26 34\n"
+  },
+  {
+   "input": "2 2\n12 19\n66 91\n",
+   "output": "12 19 91 66\n"
+  },
+  {
+   "input": "3 1\n73\n4\n27\n",
+   "output": "73 4 27\n"
+  },
+  {
+   "input": "2 3\n22 56 52\n60 18 62\n",
+   "output": "22 56 52 62 18 60\n"
+  },
+  {
+   "input": "2 1\n49\n57\n",
+   "output": "49 57\n"
+  },
+  {
+   "input": "1 2\n59 46\n",
+   "output": "59 46\n"
+  },
+  {
+   "input": "2 1\n-2\n75\n",
+   "output": "-2 75\n"
+  },
+  {
+   "input": "3 1\n12\n10\n7\n",
+   "output": "12 10 7\n"
+  },
+  {
+   "input": "2 1\n75\n-9\n",
+   "output": "75 -9\n"
+  },
+  {
+   "input": "4 1\n36\n-5\n31\n23\n",
+   "output": "36 -5 31 23\n"
+  },
+  {
+   "input": "1 2\n89 14\n",
+   "output": "89 14\n"
+  },
+  {
+   "input": "1 6\n8 41 29 55 31 10\n",
+   "output": "8 41 29 55 31 10\n"
+  },
+  {
+   "input": "1 1\n28\n",
+   "output": "28\n"
+  },
+  {
+   "input": "2 1\n77\n-5\n",
+   "output": "77 -5\n"
+  },
+  {
+   "input": "1 1\n70\n",
+   "output": "70\n"
+  },
+  {
+   "input": "5 0\n",
+   "output": "\n"
+  },
+  {
+   "input": "2 5\n-6 61 22 72 22\n57 95 90 55 90\n",
+   "output": "-6 61 22 72 22 90 55 90 95 57\n"
+  },
+  {
+   "input": "4 3\n79 49 24\n73 10 2\n58 57 17\n98 95 66\n",
+   "output": "79 49 24 2 17 66 95 98 58 73 10 57\n"
+  },
+  {
+   "input": "1 1\n5\n",
+   "output": "5\n"
+  },
+  {
+   "input": "5 1\n55\n-7\n-8\n16\n19\n",
+   "output": "55 -7 -8 16 19\n"
+  },
+  {
+   "input": "1 3\n64 63 46\n",
+   "output": "64 63 46\n"
+  },
+  {
+   "input": "1 2\n38 79\n",
+   "output": "38 79\n"
+  },
+  {
+   "input": "3 1\n20\n67\n6\n",
+   "output": "20 67 6\n"
+  }
+ ],
+ "wrong": [
+  {
+   "source": "claude-sonnet-5-5.spiral.python.1",
+   "change": "line 28: 1 to 2",
+   "wrong": 37,
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print()\n        return\n    r, c = (int(data[0]), int(data[1]))\n    vals = data[2:2 + r * c]\n    if r == 0 or c == 0:\n        print()\n        return\n    g = [vals[i * c:(i + 1) * c] for i in range(r)]\n    top, bot, left, right = (0, r - 1, 0, c - 1)\n    out = []\n    while top <= bot and left <= right:\n        for j in range(left, right + 1):\n            out.append(g[top][j])\n        top += 1\n        for i in range(top, bot + 1):\n            out.append(g[i][right])\n        right -= 1\n        if top <= bot:\n            for j in range(right, left - 1, -1):\n                out.append(g[bot][j])\n            bot -= 1\n        if left <= right:\n            for i in range(bot, top - 1, -2):\n                out.append(g[i][left])\n            left += 1\n    print(' '.join(out))\nmain()"
+  },
+  {
+   "source": "claude-sonnet-5-5.spiral.python.1",
+   "change": "line 16: LtE to Lt",
+   "wrong": 121,
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print()\n        return\n    r, c = (int(data[0]), int(data[1]))\n    vals = data[2:2 + r * c]\n    if r == 0 or c == 0:\n        print()\n        return\n    g = [vals[i * c:(i + 1) * c] for i in range(r)]\n    top, bot, left, right = (0, r - 1, 0, c - 1)\n    out = []\n    while top <= bot and left < right:\n        for j in range(left, right + 1):\n            out.append(g[top][j])\n        top += 1\n        for i in range(top, bot + 1):\n            out.append(g[i][right])\n        right -= 1\n        if top <= bot:\n            for j in range(right, left - 1, -1):\n                out.append(g[bot][j])\n            bot -= 1\n        if left <= right:\n            for i in range(bot, top - 1, -1):\n                out.append(g[i][left])\n            left += 1\n    print(' '.join(out))\nmain()"
+  },
+  {
+   "source": "claude-sonnet-5-5.spiral.python.1",
+   "change": "line 10: 0 to 1",
+   "wrong": 85,
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print()\n        return\n    r, c = (int(data[0]), int(data[1]))\n    vals = data[2:2 + r * c]\n    if r == 1 or c == 0:\n        print()\n        return\n    g = [vals[i * c:(i + 1) * c] for i in range(r)]\n    top, bot, left, right = (0, r - 1, 0, c - 1)\n    out = []\n    while top <= bot and left <= right:\n        for j in range(left, right + 1):\n            out.append(g[top][j])\n        top += 1\n        for i in range(top, bot + 1):\n            out.append(g[i][right])\n        right -= 1\n        if top <= bot:\n            for j in range(right, left - 1, -1):\n                out.append(g[bot][j])\n            bot -= 1\n        if left <= right:\n            for i in range(bot, top - 1, -1):\n                out.append(g[i][left])\n            left += 1\n    print(' '.join(out))\nmain()"
+  },
+  {
+   "source": "claude-sonnet-5-5.spiral.python.1",
+   "change": "line 27: If taken out",
+   "wrong": 37,
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print()\n        return\n    r, c = (int(data[0]), int(data[1]))\n    vals = data[2:2 + r * c]\n    if r == 0 or c == 0:\n        print()\n        return\n    g = [vals[i * c:(i + 1) * c] for i in range(r)]\n    top, bot, left, right = (0, r - 1, 0, c - 1)\n    out = []\n    while top <= bot and left <= right:\n        for j in range(left, right + 1):\n            out.append(g[top][j])\n        top += 1\n        for i in range(top, bot + 1):\n            out.append(g[i][right])\n        right -= 1\n        if top <= bot:\n            for j in range(right, left - 1, -1):\n                out.append(g[bot][j])\n            bot -= 1\n        pass\n    print(' '.join(out))\nmain()"
+  },
+  {
+   "source": "claude-opus-5-5.spiral.python.1",
+   "change": "line 24: Lt to LtE",
+   "wrong": 45,
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print()\n        return\n    r, c = (int(data[0]), int(data[1]))\n    vals = data[2:2 + r * c]\n    if r == 0 or c == 0:\n        print()\n        return\n    g = [vals[i * c:(i + 1) * c] for i in range(r)]\n    out = []\n    top, bot, left, right = (0, r - 1, 0, c - 1)\n    while top <= bot and left <= right:\n        for j in range(left, right + 1):\n            out.append(g[top][j])\n        for i in range(top + 1, bot + 1):\n            out.append(g[i][right])\n        if top < bot:\n            for j in range(right - 1, left - 1, -1):\n                out.append(g[bot][j])\n        if left <= right:\n            for i in range(bot - 1, top, -1):\n                out.append(g[i][left])\n        top += 1\n        bot -= 1\n        left += 1\n        right -= 1\n    print(' '.join(out))\nmain()"
+  }
+ ],
+ "real": []
+}

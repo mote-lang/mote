@@ -1,0 +1,54 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": null,
+   "result": "no-program",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.015372,
+    "input": 2,
+    "cache_write": 1172,
+    "cache_read": 0,
+    "output": 1068,
+    "thinking": 0
+   }
+  },
+  {
+   "program": "import * as fs from \"fs\";\n\nconst lines: string[] = fs.readFileSync(0, \"utf8\").split(\"\\n\").map((s: string) => s.trim()).filter((s: string) => s.length > 0);\nconst g: number[] = new Array(81).fill(0);\nconst rows: number[] = new Array(9).fill(0);\nconst cols: number[] = new Array(9).fill(0);\nconst boxes: number[] = new Array(9).fill(0);\nlet ok = true;\nfor (let r = 0; r < 9; r++) {\n  for (let c = 0; c < 9; c++) {\n    const ch: string = (lines[r] || \"\")[c] || \".\";\n    if (ch >= \"1\" && ch <= \"9\") {\n      const d = ch.charCodeAt(0) - 48;\n      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);\n      const m = 1 << d;\n      if ((rows[r] | cols[c] | boxes[b]) & m) ok = false;\n      rows[r] |= m;\n      cols[c] |= m;\n      boxes[b] |= m;\n      g[r * 9 + c] = d;\n    }\n  }\n}\nfunction pop(x: number): number {\n  let n = 0;\n  while (x) {\n    x &= x - 1;\n    n++;\n  }\n  return n;\n}\nfunction solve(): boolean {\n  let best = -1, bestMask = 0, bestCnt = 10;\n  for (let i = 0; i < 81; i++) {\n    if (g[i]) continue;\n    const r = Math.floor(i / 9), c = i % 9;\n    const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);\n    const avail = ~(rows[r] | cols[c] | boxes[b]) & 0x3fe;\n    const n = pop(avail);\n    if (n < bestCnt) {\n      bestCnt = n;\n      best = i;\n      bestMask = avail;\n      if (n === 0) return false;\n    }\n  }\n  if (best < 0) return true;\n  const r = Math.floor(best / 9), c = best % 9;\n  const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);\n  for (let d = 1; d <= 9; d++) {\n    const m = 1 << d;\n    if (!(bestMask & m)) continue;\n    g[best] = d;\n    rows[r] |= m;\n    cols[c] |= m;\n    boxes[b] |= m;\n    if (solve()) return true;\n    rows[r] &= ~m;\n    cols[c] &= ~m;\n    boxes[b] &= ~m;\n    g[best] = 0;\n  }\n  return false;\n}\nif (ok && solve()) {\n  const out: string[] = [];\n  for (let r = 0; r < 9; r++) out.push(g.slice(r * 9, r * 9 + 9).join(\"\"));\n  console.log(out.join(\"\\n\"));\n} else {\n  console.log(\"none\");\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.014473,
+    "input": 4,
+    "cache_write": 1092,
+    "cache_read": 1171,
+    "output": 998,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

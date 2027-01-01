@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> tokens = strings.words(ref text);\n    int w = parseInt(ref tokens[0])?;\n    int n = parseInt(ref tokens[1])?;\n    mut List<long> dp = [];\n    for (int i = 0; i <= w; i++) {\n        add(mut ref dp, 0);\n    }\n    for (int k = 0; k < n; k++) {\n        int wt = parseInt(ref tokens[2 + 2 * k])?;\n        long v = parseLong(ref tokens[3 + 2 * k])?;\n        for (int j = w; j >= wt; j--) {\n            long cand = dp[j - wt] + v;\n            if (cand > dp[j]) {\n                dp[j] = cand;\n            }\n        }\n    }\n    print(dp[w]);\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.014122,
+    "input": 2,
+    "cache_write": 815,
+    "cache_read": 15280,
+    "output": 933,
+    "thinking": 518
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

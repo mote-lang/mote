@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "0\n",
+   "output": "sum 0\n"
+  },
+  {
+   "input": "2\n5 cat\n3 cat\n5 10\n3 4\n3 6\n",
+   "output": "cat 2 10 6\ncat 1 10 10\nsum 20\n"
+  },
+  {
+   "input": "2\n1 zed\n2 amy\n1 7\n2 3\n2 4\n",
+   "output": "amy 2 7 4\nzed 1 7 7\nsum 14\n"
+  },
+  {
+   "input": "3\n1 bo\n2 al\n3 cy\n2 500\n1 200\n1 300\n3 1\n",
+   "output": "al 1 500 500\nbo 2 500 300\ncy 1 1 1\nsum 501\n"
+  },
+  {
+   "input": "1\n1 x\n7 5\n4 9\n7 2\n1 10\n4 1\n",
+   "output": "x 1 10 10\nunknown 7\nunknown 4\nsum 10\n"
+  },
+  {
+   "input": "4\n1 mo\n2 ab\n3 ab\n4 zz\n4 1\n",
+   "output": "zz 1 1 1\nab 0 0 0\nab 0 0 0\nmo 0 0 0\nsum 1\n"
+  },
+  {
+   "input": "2\n1 big\n2 small\n1 1000000\n2 999999\n1 1000000\n1 1000000\n",
+   "output": "big 3 3000000 1000000\nsmall 1 999999 999999\nsum 3999999\n"
+  },
+  {
+   "input": "0\n8 1000000\n12 5\n8 1\n",
+   "output": "unknown 8\nunknown 12\nsum 0\n"
+  },
+  {
+   "input": "3\n1 anna\n2 an\n3 ann\n1 5\n2 2\n2 3\n3 5\n",
+   "output": "an 2 5 3\nann 1 5 5\nanna 1 5 5\nsum 15\n"
+  },
+  {
+   "input": "2\n10000 zeta\n1 alpha\n10000 1000\n9999 4\n10000 1\n",
+   "output": "zeta 2 1001 1000\nalpha 0 0 0\nunknown 9999\nsum 1001\n"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"0\\n\",\n    \"output\": \"sum 0\\n\"\n  },\n  {\n    \"input\": \"2\\n5 cat\\n3 cat\\n5 10\\n3 4\\n3 6\\n\",\n    \"output\": \"cat 2 10 6\\ncat 1 10 10\\nsum 20\\n\"\n  },\n  {\n    \"input\": \"2\\n1 zed\\n2 amy\\n1 7\\n2 3\\n2 4\\n\",\n    \"output\": \"amy 2 7 4\\nzed 1 7 7\\nsum 14\\n\"\n  },\n  {\n    \"input\": \"3\\n1 bo\\n2 al\\n3 cy\\n2 500\\n1 200\\n1 300\\n3 1\\n\",\n    \"output\": \"al 1 500 500\\nbo 2 500 300\\ncy 1 1 1\\nsum 501\\n\"\n  },\n  {\n    \"input\": \"1\\n1 x\\n7 5\\n4 9\\n7 2\\n1 10\\n4 1\\n\",\n    \"output\": \"x 1 10 10\\nunknown 7\\nunknown 4\\nsum 10\\n\"\n  },\n  {\n    \"input\": \"4\\n1 mo\\n2 ab\\n3 ab\\n4 zz\\n4 1\\n\",\n    \"output\": \"zz 1 1 1\\nab 0 0 0\\nab 0 0 0\\nmo 0 0 0\\nsum 1\\n\"\n  },\n  {\n    \"input\": \"2\\n1 big\\n2 small\\n1 1000000\\n2 999999\\n1 1000000\\n1 1000000\\n\",\n    \"output\": \"big 3 3000000 1000000\\nsmall 1 999999 999999\\nsum 3999999\\n\"\n  },\n  {\n    \"input\": \"0\\n8 1000000\\n12 5\\n8 1\\n\",\n    \"output\": \"unknown 8\\nunknown 12\\nsum 0\\n\"\n  },\n  {\n    \"input\": \"3\\n1 anna\\n2 an\\n3 ann\\n1 5\\n2 2\\n2 3\\n3 5\\n\",\n    \"output\": \"an 2 5 3\\nann 1 5 5\\nanna 1 5 5\\nsum 15\\n\"\n  },\n  {\n    \"input\": \"2\\n10000 zeta\\n1 alpha\\n10000 1000\\n9999 4\\n10000 1\\n\",\n    \"output\": \"zeta 2 1001 1000\\nalpha 0 0 0\\nunknown 9999\\nsum 1001\\n\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001948,
+    "input": 2,
+    "cache_write": 1274,
+    "cache_read": 0,
+    "output": 3387,
+    "thinking": 2579
+   }
+  }
+ ]
+}

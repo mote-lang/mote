@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nfunction main(): void {\n  const data = fs.readFileSync(0, \"utf8\");\n  const lines = data.split(/\\s+/).filter((s) => s.length > 0).slice(0, 9);\n\n  const grid: number[] = new Array<number>(81).fill(0);\n  const rowM: number[] = new Array<number>(9).fill(0);\n  const colM: number[] = new Array<number>(9).fill(0);\n  const boxM: number[] = new Array<number>(9).fill(0);\n\n  let ok = lines.length === 9;\n\n  if (ok) {\n    for (let r = 0; r < 9 && ok; r++) {\n      const line = lines[r];\n      if (line.length !== 9) {\n        ok = false;\n        break;\n      }\n      for (let c = 0; c < 9; c++) {\n        const ch = line[c];\n        if (ch === \".\") continue;\n        const code = ch.charCodeAt(0);\n        if (code < 49 || code > 57) {\n          ok = false;\n          break;\n        }\n        const d = code - 48;\n        const bit = 1 << (d - 1);\n        const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);\n        if ((rowM[r] & bit) !== 0 || (colM[c] & bit) !== 0 || (boxM[b] & bit) !== 0) {\n          ok = false;\n          break;\n        }\n        rowM[r] |= bit;\n        colM[c] |= bit;\n        boxM[b] |= bit;\n        grid[r * 9 + c] = d;\n      }\n    }\n  }\n\n  if (!ok) {\n    process.stdout.write(\"none\\n\");\n    return;\n  }\n\n  function popcount(x: number): number {\n    let n = 0;\n    let v = x;\n    while (v !== 0) {\n      v &= v - 1;\n      n++;\n    }\n    return n;\n  }\n\n  function solve(): boolean {\n    let best = -1;\n    let bestMask = 0;\n    let bestCount = 10;\n    for (let i = 0; i < 81; i++) {\n      if (grid[i] !== 0) continue;\n      const r = Math.floor(i / 9);\n      const c = i % 9;\n      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);\n      const mask = ~(rowM[r] | colM[c] | boxM[b]) & 0x1ff;\n      const cnt = popcount(mask);\n      if (cnt < bestCount) {\n        best = i;\n        bestMask = mask;\n        bestCount = cnt;\n        if (cnt === 0) return false;\n      }\n    }\n    if (best === -1) return true;\n\n    const r = Math.floor(best / 9);\n    const c = best % 9;\n    const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);\n    for (let d = 0; d < 9; d++) {\n      const bit = 1 << d;\n      if ((bestMask & bit) === 0) continue;\n      rowM[r] |= bit;\n      colM[c] |= bit;\n      boxM[b] |= bit;\n      grid[best] = d + 1;\n      if (solve()) return true;\n      grid[best] = 0;\n      rowM[r] &= ~bit;\n      colM[c] &= ~bit;\n      boxM[b] &= ~bit;\n    }\n    return false;\n  }\n\n  if (!solve()) {\n    process.stdout.write(\"none\\n\");\n    return;\n  }\n\n  const out: string[] = [];\n  for (let r = 0; r < 9; r++) {\n    let s = \"\";\n    for (let c = 0; c < 9; c++) {\n      s += String(grid[r * 9 + c]);\n    }\n    out.push(s);\n  }\n  process.stdout.write(out.join(\"\\n\") + \"\\n\");\n}\n\nmain();\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001503,
+    "input": 2,
+    "cache_write": 1193,
+    "cache_read": 0,
+    "output": 2529,
+    "thinking": 1173
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String input = readInput()?;\n    mut Map<String, int> prio = Map {};\n    mut Map<String, int> joined = Map {};\n    mut int clock = 0;\n    List<String> lines = strings.lines(ref input);\n    for (ref String line : lines) {\n        List<String> w = strings.words(ref line);\n        if (w.length == 0) {\n            continue;\n        }\n        String cmd = copy(ref w[0]);\n        if (cmd == \"add\") {\n            String name = copy(ref w[1]);\n            int p = parseInt(ref w[2])?;\n            if (has(ref prio, ref name)) {\n                print(\"refused\");\n            } else {\n                put(mut ref prio, copy(ref name), p);\n                put(mut ref joined, name, clock);\n                clock += 1;\n            }\n        } else if (cmd == \"change\") {\n            String name = copy(ref w[1]);\n            int p = parseInt(ref w[2])?;\n            if (has(ref prio, ref name)) {\n                put(mut ref prio, name, p);\n            } else {\n                print(\"refused\");\n            }\n        } else if (cmd == \"leave\") {\n            String name = copy(ref w[1]);\n            if (has(ref prio, ref name)) {\n                remove(mut ref prio, ref name);\n                remove(mut ref joined, ref name);\n            } else {\n                print(\"refused\");\n            }\n        } else if (cmd == \"next\") {\n            if (prio.length == 0) {\n                print(\"nobody\");\n            } else {\n                List<String> ks = keys(ref prio);\n                mut String best = \"\";\n                mut int bp = 0;\n                mut int bt = 0;\n                mut boolean found = false;\n                for (ref String k : ks) {\n                    int p = orElse(get(ref prio, ref k), 0);\n                    int t = orElse(get(ref joined, ref k), 0);\n                    if (!found || p > bp || (p == bp && t < bt)) {\n                        found = true;\n                        bp = p;\n                        bt = t;\n                        best = copy(ref k);\n                    }\n                }\n                print(ref best);\n                remove(mut ref prio, ref best);\n                remove(mut ref joined, ref best);\n            }\n        }\n    }\n    print(\"waiting \" + toString(prio.length));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.0489,
+    "input": 2,
+    "cache_write": 1047,
+    "cache_read": 15280,
+    "output": 1873,
+    "thinking": 894
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

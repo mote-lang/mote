@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::{HashMap, HashSet};\nuse std::io::{self, Read, Write};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let lines: Vec<&str> = input.lines().collect();\n\n    let mut idx = 0usize;\n    while idx < lines.len() && lines[idx].trim().is_empty() {\n        idx += 1;\n    }\n\n    let mut out = String::new();\n\n    if idx >= lines.len() {\n        out.push_str(\"sum 0\\n\");\n        io::stdout().write_all(out.as_bytes()).unwrap();\n        return;\n    }\n\n    let n: usize = lines[idx].trim().parse().unwrap_or(0);\n    idx += 1;\n\n    // Customer data, indexed by position.\n    let mut nums: Vec<i64> = Vec::with_capacity(n);\n    let mut names: Vec<String> = Vec::with_capacity(n);\n    let mut count: Vec<u64> = Vec::with_capacity(n);\n    let mut total: Vec<i64> = Vec::with_capacity(n);\n    let mut maxv: Vec<i64> = Vec::with_capacity(n);\n    let mut pos: HashMap<i64, usize> = HashMap::new();\n\n    let mut read = 0usize;\n    while read < n && idx < lines.len() {\n        let line = lines[idx].trim();\n        idx += 1;\n        if line.is_empty() {\n            continue;\n        }\n        let mut it = line.split_whitespace();\n        let num: i64 = it.next().unwrap().parse().unwrap();\n        let name: String = it.next().unwrap_or(\"\").to_string();\n        pos.insert(num, nums.len());\n        nums.push(num);\n        names.push(name);\n        count.push(0);\n        total.push(0);\n        maxv.push(0);\n        read += 1;\n    }\n\n    // Orders.\n    let mut unknown_list: Vec<i64> = Vec::new();\n    let mut unknown_seen: HashSet<i64> = HashSet::new();\n    let mut sum: i64 = 0;\n\n    while idx < lines.len() {\n        let line = lines[idx].trim();\n        idx += 1;\n        if line.is_empty() {\n            continue;\n        }\n        let mut it = line.split_whitespace();\n        let c: i64 = it.next().unwrap().parse().unwrap();\n        let a: i64 = it.next().unwrap().parse().unwrap();\n        match pos.get(&c) {\n            Some(&p) => {\n                count[p] += 1;\n                total[p] += a;\n                if a > maxv[p] {\n                    maxv[p] = a;\n                }\n                sum += a;\n            }\n            None => {\n                if unknown_seen.insert(c) {\n                    unknown_list.push(c);\n                }\n            }\n        }\n    }\n\n    let mut order: Vec<usize> = (0..nums.len()).collect();\n    order.sort_by(|&a, &b| {\n        total[b]\n            .cmp(&total[a])\n            .then_with(|| names[a].cmp(&names[b]))\n            .then_with(|| nums[a].cmp(&nums[b]))\n    });\n\n    for &p in &order {\n        out.push_str(&format!(\n            \"{} {} {} {}\\n\",\n            names[p], count[p], total[p], maxv[p]\n        ));\n    }\n    for c in &unknown_list {\n        out.push_str(&format!(\"unknown {}\\n\", c));\n    }\n    out.push_str(&format!(\"sum {}\\n\", sum));\n\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001465,
+    "input": 2,
+    "cache_write": 1252,
+    "cache_read": 0,
+    "output": 2429,
+    "thinking": 1117
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

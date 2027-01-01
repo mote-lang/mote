@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read};\n\nfn solve(\n    g: &mut [u8; 81],\n    rows: &mut [u16; 9],\n    cols: &mut [u16; 9],\n    boxes: &mut [u16; 9],\n) -> bool {\n    // Choose the empty cell with the fewest candidates.\n    let mut best: Option<(usize, u16)> = None;\n    let mut best_cnt = 10u32;\n    for i in 0..81 {\n        if g[i] != 0 {\n            continue;\n        }\n        let r = i / 9;\n        let c = i % 9;\n        let b = (r / 3) * 3 + c / 3;\n        let used = rows[r] | cols[c] | boxes[b];\n        let avail = !used & 0x3FE; // bits 1..=9\n        let cnt = avail.count_ones();\n        if cnt < best_cnt {\n            best_cnt = cnt;\n            best = Some((i, avail));\n            if cnt == 0 {\n                return false;\n            }\n            if cnt == 1 {\n                break;\n            }\n        }\n    }\n\n    let (i, avail) = match best {\n        None => return true, // no empty cells: solved\n        Some(x) => x,\n    };\n    let r = i / 9;\n    let c = i % 9;\n    let b = (r / 3) * 3 + c / 3;\n\n    for d in 1..=9u8 {\n        let bit = 1u16 << d;\n        if avail & bit != 0 {\n            rows[r] |= bit;\n            cols[c] |= bit;\n            boxes[b] |= bit;\n            g[i] = d;\n            if solve(g, rows, cols, boxes) {\n                return true;\n            }\n            g[i] = 0;\n            rows[r] &= !bit;\n            cols[c] &= !bit;\n            boxes[b] &= !bit;\n        }\n    }\n    false\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n\n    let cells: Vec<u8> = input\n        .bytes()\n        .filter(|&ch| (b'1'..=b'9').contains(&ch) || ch == b'.')\n        .take(81)\n        .collect();\n\n    if cells.len() < 81 {\n        println!(\"none\");\n        return;\n    }\n\n    let mut g = [0u8; 81];\n    let mut rows = [0u16; 9];\n    let mut cols = [0u16; 9];\n    let mut boxes = [0u16; 9];\n\n    for i in 0..81 {\n        let ch = cells[i];\n        if ch == b'.' {\n            continue;\n        }\n        let d = ch - b'0';\n        let r = i / 9;\n        let c = i % 9;\n        let b = (r / 3) * 3 + c / 3;\n        let bit = 1u16 << d;\n        if rows[r] & bit != 0 || cols[c] & bit != 0 || boxes[b] & bit != 0 {\n            println!(\"none\");\n            return;\n        }\n        rows[r] |= bit;\n        cols[c] |= bit;\n        boxes[b] |= bit;\n        g[i] = d;\n    }\n\n    if solve(&mut g, &mut rows, &mut cols, &mut boxes) {\n        let mut out = String::with_capacity(90);\n        for r in 0..9 {\n            for c in 0..9 {\n                out.push((b'0' + g[r * 9 + c]) as char);\n            }\n            out.push('\\n');\n        }\n        print!(\"{}\", out);\n    } else {\n        println!(\"none\");\n    }\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001307,
+    "input": 2,
+    "cache_write": 1188,
+    "cache_read": 0,
+    "output": 2138,
+    "thinking": 855
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

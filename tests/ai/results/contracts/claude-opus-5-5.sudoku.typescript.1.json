@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst raw = fs.readFileSync(0, \"utf8\");\nconst lines = raw.split(/\\r?\\n/).map(s => s.trim()).filter(s => s.length > 0);\n\nfunction fail(): never {\n  process.stdout.write(\"none\\n\");\n  process.exit(0);\n}\n\nif (lines.length < 9) fail();\nconst grid: number[] = new Array(81).fill(0);\nfor (let r = 0; r < 9; r++) {\n  const line = lines[r];\n  if (line.length < 9) fail();\n  for (let c = 0; c < 9; c++) {\n    const ch = line[c];\n    if (ch >= \"1\" && ch <= \"9\") grid[r * 9 + c] = ch.charCodeAt(0) - 48;\n    else if (ch === \".\" || ch === \"0\") grid[r * 9 + c] = 0;\n    else fail();\n  }\n}\n\nconst rowM = new Array(9).fill(0);\nconst colM = new Array(9).fill(0);\nconst boxM = new Array(9).fill(0);\nconst boxOf = (i: number) => Math.floor(Math.floor(i / 9) / 3) * 3 + Math.floor((i % 9) / 3);\n\nfor (let i = 0; i < 81; i++) {\n  const v = grid[i];\n  if (v === 0) continue;\n  const r = Math.floor(i / 9), c = i % 9, b = boxOf(i);\n  const bit = 1 << (v - 1);\n  if ((rowM[r] | colM[c] | boxM[b]) & bit) fail();\n  rowM[r] |= bit; colM[c] |= bit; boxM[b] |= bit;\n}\n\nfunction popcount(x: number): number {\n  let n = 0;\n  while (x) { x &= x - 1; n++; }\n  return n;\n}\n\nfunction solve(): boolean {\n  let best = -1, bestMask = 0, bestCount = 10;\n  for (let i = 0; i < 81; i++) {\n    if (grid[i] !== 0) continue;\n    const r = Math.floor(i / 9), c = i % 9, b = boxOf(i);\n    const mask = ~(rowM[r] | colM[c] | boxM[b]) & 0x1ff;\n    const cnt = popcount(mask);\n    if (cnt === 0) return false;\n    if (cnt < bestCount) {\n      bestCount = cnt; best = i; bestMask = mask;\n      if (cnt === 1) break;\n    }\n  }\n  if (best === -1) return true;\n  const r = Math.floor(best / 9), c = best % 9, b = boxOf(best);\n  let m = bestMask;\n  while (m) {\n    const bit = m & -m;\n    m &= m - 1;\n    const v = 31 - Math.clz32(bit) + 1;\n    grid[best] = v;\n    rowM[r] |= bit; colM[c] |= bit; boxM[b] |= bit;\n    if (solve()) return true;\n    rowM[r] &= ~bit; colM[c] &= ~bit; boxM[b] &= ~bit;\n    grid[best] = 0;\n  }\n  return false;\n}\n\nif (!solve()) fail();\nconst out: string[] = [];\nfor (let r = 0; r < 9; r++) out.push(grid.slice(r * 9, r * 9 + 9).join(\"\"));\nprocess.stdout.write(out.join(\"\\n\") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.039016,
+    "input": 2,
+    "cache_write": 1166,
+    "cache_read": 0,
+    "output": 1484,
+    "thinking": 49
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

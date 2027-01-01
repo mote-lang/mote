@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "1\n([)]\n",
+   "output": "wrong at 3"
+  },
+  {
+   "input": "1\n{[(\n",
+   "output": "missing )]}"
+  },
+  {
+   "input": "4\n\n   \nhello world\n()]\n",
+   "output": "ok\nok\nok\nwrong at 3"
+  },
+  {
+   "input": "1\nabc)\n",
+   "output": "wrong at 4"
+  },
+  {
+   "input": "1\nx{y[z\n",
+   "output": "missing ]}"
+  },
+  {
+   "input": "1\n{[}]\n",
+   "output": "wrong at 3"
+  },
+  {
+   "input": "1\n(a[b{c}d]e\n",
+   "output": "missing )"
+  },
+  {
+   "input": "1\n]\n",
+   "output": "wrong at 1"
+  },
+  {
+   "input": "2\n(((\n))))\n",
+   "output": "missing )))\nwrong at 1"
+  },
+  {
+   "input": "1\n([{}\n",
+   "output": "missing ])"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"1\\n([)]\\n\",\n    \"output\": \"wrong at 3\"\n  },\n  {\n    \"input\": \"1\\n{[(\\n\",\n    \"output\": \"missing )]}\"\n  },\n  {\n    \"input\": \"4\\n\\n   \\nhello world\\n()]\\n\",\n    \"output\": \"ok\\nok\\nok\\nwrong at 3\"\n  },\n  {\n    \"input\": \"1\\nabc)\\n\",\n    \"output\": \"wrong at 4\"\n  },\n  {\n    \"input\": \"1\\nx{y[z\\n\",\n    \"output\": \"missing ]}\"\n  },\n  {\n    \"input\": \"1\\n{[}]\\n\",\n    \"output\": \"wrong at 3\"\n  },\n  {\n    \"input\": \"1\\n(a[b{c}d]e\\n\",\n    \"output\": \"missing )\"\n  },\n  {\n    \"input\": \"1\\n]\\n\",\n    \"output\": \"wrong at 1\"\n  },\n  {\n    \"input\": \"2\\n(((\\n))))\\n\",\n    \"output\": \"missing )))\\nwrong at 1\"\n  },\n  {\n    \"input\": \"1\\n([{}\\n\",\n    \"output\": \"missing ])\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001161,
+    "input": 2,
+    "cache_write": 1154,
+    "cache_read": 0,
+    "output": 1860,
+    "thinking": 1481
+   }
+  }
+ ]
+}

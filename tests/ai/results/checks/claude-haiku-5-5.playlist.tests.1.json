@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "3 1 2 3\nmove 2 2\nundo\nundo",
+   "output": "1 2 3\n1 2 3\ninvalid"
+  },
+  {
+   "input": "3 1 2 3\nmove 3 1\nundo",
+   "output": "3 1 2\n1 2 3"
+  },
+  {
+   "input": "2 7 8\ninsert 3 9\ninsert 5 1\ninsert 0 1",
+   "output": "7 8 9\ninvalid\ninvalid"
+  },
+  {
+   "input": "0\nremove 1\nreverse 1 1\nmove 1 1\nundo\ninsert 1 5\nundo\nundo",
+   "output": "invalid\ninvalid\ninvalid\ninvalid\n5\nempty\ninvalid"
+  },
+  {
+   "input": "2 1 2\ninsert 1 0\nremove 5\nundo\nundo",
+   "output": "0 1 2\ninvalid\n1 2\ninvalid"
+  },
+  {
+   "input": "4 1 2 3 4\nreverse 2 2\nreverse 1 4\nundo",
+   "output": "1 2 3 4\n4 3 2 1\n1 2 3 4"
+  },
+  {
+   "input": "3 1 2 3\nreverse 3 2\nreverse 1 4\nreverse 0 2\nreverse 2 3",
+   "output": "invalid\ninvalid\ninvalid\n1 3 2"
+  },
+  {
+   "input": "3 -1 -2 -3\nremove 2\nremove 1\nundo\nundo\nundo",
+   "output": "-1 -3\n-3\n-1 -3\n-1 -2 -3\ninvalid"
+  },
+  {
+   "input": "2 4 5\ninsert 3 6\nmove 1 3\nmove 3 1\nundo\nundo\nundo\nundo",
+   "output": "4 5 6\n5 6 4\n4 5 6\n5 6 4\n4 5 6\n4 5\ninvalid"
+  },
+  {
+   "input": "3 1 2 3\nmove 1 5\nmove 4 1\nmove 1 0\nremove 3\nundo",
+   "output": "invalid\ninvalid\ninvalid\n1 2\n1 2 3"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"3 1 2 3\\nmove 2 2\\nundo\\nundo\",\n    \"output\": \"1 2 3\\n1 2 3\\ninvalid\"\n  },\n  {\n    \"input\": \"3 1 2 3\\nmove 3 1\\nundo\",\n    \"output\": \"3 1 2\\n1 2 3\"\n  },\n  {\n    \"input\": \"2 7 8\\ninsert 3 9\\ninsert 5 1\\ninsert 0 1\",\n    \"output\": \"7 8 9\\ninvalid\\ninvalid\"\n  },\n  {\n    \"input\": \"0\\nremove 1\\nreverse 1 1\\nmove 1 1\\nundo\\ninsert 1 5\\nundo\\nundo\",\n    \"output\": \"invalid\\ninvalid\\ninvalid\\ninvalid\\n5\\nempty\\ninvalid\"\n  },\n  {\n    \"input\": \"2 1 2\\ninsert 1 0\\nremove 5\\nundo\\nundo\",\n    \"output\": \"0 1 2\\ninvalid\\n1 2\\ninvalid\"\n  },\n  {\n    \"input\": \"4 1 2 3 4\\nreverse 2 2\\nreverse 1 4\\nundo\",\n    \"output\": \"1 2 3 4\\n4 3 2 1\\n1 2 3 4\"\n  },\n  {\n    \"input\": \"3 1 2 3\\nreverse 3 2\\nreverse 1 4\\nreverse 0 2\\nreverse 2 3\",\n    \"output\": \"invalid\\ninvalid\\ninvalid\\n1 3 2\"\n  },\n  {\n    \"input\": \"3 -1 -2 -3\\nremove 2\\nremove 1\\nundo\\nundo\\nundo\",\n    \"output\": \"-1 -3\\n-3\\n-1 -3\\n-1 -2 -3\\ninvalid\"\n  },\n  {\n    \"input\": \"2 4 5\\ninsert 3 6\\nmove 1 3\\nmove 3 1\\nundo\\nundo\\nundo\\nundo\",\n    \"output\": \"4 5 6\\n5 6 4\\n4 5 6\\n5 6 4\\n4 5 6\\n4 5\\ninvalid\"\n  },\n  {\n    \"input\": \"3 1 2 3\\nmove 1 5\\nmove 4 1\\nmove 1 0\\nremove 3\\nundo\",\n    \"output\": \"invalid\\ninvalid\\ninvalid\\n1 2\\n1 2 3\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.002171,
+    "input": 2,
+    "cache_write": 1360,
+    "cache_read": 0,
+    "output": 3797,
+    "thinking": 2992
+   }
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(\"\\n\").map((l) => l.trim()).filter((l) => l.length > 0);\n\nconst stock = new Map<string, number>();\nconst sold = new Map<string, number>();\nconst delivered = new Set<string>();\nlet refused = 0;\n\nfor (const line of lines) {\n  const parts = line.split(/\\s+/);\n  const cmd = parts[0];\n  const item = parts[1];\n  const n = parseInt(parts[2], 10);\n  const st = stock.get(item) ?? 0;\n  const so = sold.get(item) ?? 0;\n  if (cmd === \"deliver\") {\n    stock.set(item, st + n);\n    delivered.add(item);\n  } else if (cmd === \"sell\") {\n    if (st < n) {\n      refused++;\n    } else {\n      stock.set(item, st - n);\n      sold.set(item, so + n);\n    }\n  } else if (cmd === \"return\") {\n    if (n > so) {\n      refused++;\n    } else {\n      stock.set(item, st + n);\n      sold.set(item, so - n);\n    }\n  }\n}\n\nconst out: string[] = [];\nconst names = Array.from(delivered).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));\nfor (const name of names) {\n  out.push(`${name} ${stock.get(name) ?? 0} ${sold.get(name) ?? 0}`);\n}\nout.push(`refused ${refused}`);\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01191,
+    "input": 2,
+    "cache_write": 1229,
+    "cache_read": 0,
+    "output": 699,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

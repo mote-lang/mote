@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    pos = 0\n    n = int(data[pos]); pos += 1\n    customers = {}\n    order_list = []\n    for _ in range(n):\n        num = int(data[pos]); name = data[pos + 1]; pos += 2\n        customers[num] = [name, 0, 0, 0]\n        order_list.append(num)\n    unknown = []\n    seen = set()\n    total = 0\n    while pos + 1 < len(data):\n        c = int(data[pos]); a = int(data[pos + 1]); pos += 2\n        if c in customers:\n            r = customers[c]\n            r[1] += 1\n            r[2] += a\n            if a > r[3]:\n                r[3] = a\n            total += a\n        else:\n            if c not in seen:\n                seen.add(c)\n                unknown.append(c)\n    keys = sorted(order_list, key=lambda k: (-customers[k][2], customers[k][0], k))\n    out = []\n    for k in keys:\n        r = customers[k]\n        out.append(f\"{r[0]} {r[1]} {r[2]} {r[3]}\")\n    for c in unknown:\n        out.append(f\"unknown {c}\")\n    out.append(f\"sum {total}\")\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.018544,
+    "input": 2,
+    "cache_write": 1212,
+    "cache_read": 0,
+    "output": 442,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

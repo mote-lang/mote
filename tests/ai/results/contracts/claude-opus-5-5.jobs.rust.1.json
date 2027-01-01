@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::{BTreeSet, HashMap, HashSet};\nuse std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut lines = s.lines();\n    let first = lines.next().unwrap_or(\"\");\n    let names: Vec<String> = first.split_whitespace().map(|x| x.to_string()).collect();\n    let mut idx: HashMap<String, usize> = HashMap::new();\n    for (i, n) in names.iter().enumerate() {\n        idx.insert(n.clone(), i);\n    }\n    let n = names.len();\n    let mut edges: HashSet<(usize, usize)> = HashSet::new();\n    for l in lines {\n        let p: Vec<&str> = l.split_whitespace().collect();\n        if p.len() < 2 {\n            continue;\n        }\n        let (a, b) = match (idx.get(p[0]), idx.get(p[1])) {\n            (Some(&a), Some(&b)) => (a, b),\n            _ => continue,\n        };\n        edges.insert((a, b));\n    }\n    let mut indeg = vec![0usize; n];\n    let mut adj = vec![Vec::new(); n];\n    for &(a, b) in &edges {\n        indeg[b] += 1;\n        adj[a].push(b);\n    }\n    let mut ready: BTreeSet<(String, usize)> = BTreeSet::new();\n    for i in 0..n {\n        if indeg[i] == 0 {\n            ready.insert((names[i].clone(), i));\n        }\n    }\n    let mut done = vec![false; n];\n    let mut order = Vec::new();\n    while let Some(x) = ready.iter().next().cloned() {\n        ready.remove(&x);\n        let i = x.1;\n        done[i] = true;\n        order.push(names[i].clone());\n        for &b in &adj[i] {\n            indeg[b] -= 1;\n            if indeg[b] == 0 {\n                ready.insert((names[b].clone(), b));\n            }\n        }\n    }\n    let mut out = String::from(\"order:\");\n    for o in &order {\n        out.push(' ');\n        out.push_str(o);\n    }\n    out.push('\\n');\n    let mut never: Vec<&String> = (0..n).filter(|&i| !done[i]).map(|i| &names[i]).collect();\n    if !never.is_empty() {\n        never.sort();\n        out.push_str(\"never:\");\n        for v in never {\n            out.push(' ');\n            out.push_str(v);\n        }\n        out.push('\\n');\n    }\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.031008,
+    "input": 2,
+    "cache_write": 1080,
+    "cache_read": 0,
+    "output": 1118,
+    "thinking": 85
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

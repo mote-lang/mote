@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "int cellValue(ref String cell) {\n    if (cell == \".\") {\n        return 0;\n    }\n    for (int d = 1; d <= 9; d++) {\n        if (cell == toString(d)) {\n            return d;\n        }\n    }\n    return -1;\n}\n\nboolean canPlace(ref List<int> g, int pos, int v) {\n    int r = pos / 9;\n    int c = pos % 9;\n    for (int k = 0; k < 9; k++) {\n        int rowIdx = r * 9 + k;\n        int colIdx = k * 9 + c;\n        if (rowIdx != pos && g[rowIdx] == v) {\n            return false;\n        }\n        if (colIdx != pos && g[colIdx] == v) {\n            return false;\n        }\n    }\n    int br = r / 3 * 3;\n    int bc = c / 3 * 3;\n    for (int a = 0; a < 3; a++) {\n        for (int b = 0; b < 3; b++) {\n            int idx = (br + a) * 9 + bc + b;\n            if (idx != pos && g[idx] == v) {\n                return false;\n            }\n        }\n    }\n    return true;\n}\n\nboolean solve(mut ref List<int> g, int pos) {\n    if (pos == 81) {\n        return true;\n    }\n    if (g[pos] != 0) {\n        return solve(mut ref g, pos + 1);\n    }\n    for (int v = 1; v <= 9; v++) {\n        if (canPlace(ref g, pos, v)) {\n            g[pos] = v;\n            if (solve(mut ref g, pos + 1)) {\n                return true;\n            }\n            g[pos] = 0;\n        }\n    }\n    return false;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    mut List<int> grid = [];\n    List<String> symbols = chars(ref text);\n    for (ref String sym : symbols) {\n        int v = cellValue(ref sym);\n        if (v >= 0) {\n            add(mut ref grid, v);\n        }\n    }\n\n    if (grid.length != 81) {\n        print(\"none\");\n        return Ok();\n    }\n\n    mut boolean valid = true;\n    for (int i = 0; i < 81; i++) {\n        if (grid[i] != 0 && !canPlace(ref grid, i, grid[i])) {\n            valid = false;\n        }\n    }\n    if (!valid) {\n        print(\"none\");\n        return Ok();\n    }\n\n    if (!solve(mut ref grid, 0)) {\n        print(\"none\");\n        return Ok();\n    }\n\n    for (int r = 0; r < 9; r++) {\n        mut String line = \"\";\n        for (int col = 0; col < 9; col++) {\n            line += toString(grid[r * 9 + col]);\n        }\n        print(line);\n    }\n    return Ok();\n}\n",
+   "result": "not-built",
+   "errors": "It does not compile:\n```\nmain.mt:95:15: error [missing-mark]: This function borrows its argument to read it.\n  fix: Write `ref` before it.\n\n```",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.002771,
+    "input": 2,
+    "cache_write": 999,
+    "cache_read": 15280,
+    "output": 4837,
+    "thinking": 3906
+   }
+  },
+  {
+   "program": "int cellValue(ref String cell) {\n    if (cell == \".\") {\n        return 0;\n    }\n    for (int d = 1; d <= 9; d++) {\n        if (cell == toString(d)) {\n            return d;\n        }\n    }\n    return -1;\n}\n\nboolean canPlace(ref List<int> g, int pos, int v) {\n    int r = pos / 9;\n    int c = pos % 9;\n    for (int k = 0; k < 9; k++) {\n        int rowIdx = r * 9 + k;\n        int colIdx = k * 9 + c;\n        if (rowIdx != pos && g[rowIdx] == v) {\n            return false;\n        }\n        if (colIdx != pos && g[colIdx] == v) {\n            return false;\n        }\n    }\n    int br = r / 3 * 3;\n    int bc = c / 3 * 3;\n    for (int a = 0; a < 3; a++) {\n        for (int b = 0; b < 3; b++) {\n            int idx = (br + a) * 9 + bc + b;\n            if (idx != pos && g[idx] == v) {\n                return false;\n            }\n        }\n    }\n    return true;\n}\n\nboolean solve(mut ref List<int> g, int pos) {\n    if (pos == 81) {\n        return true;\n    }\n    if (g[pos] != 0) {\n        return solve(mut ref g, pos + 1);\n    }\n    for (int v = 1; v <= 9; v++) {\n        if (canPlace(ref g, pos, v)) {\n            g[pos] = v;\n            if (solve(mut ref g, pos + 1)) {\n                return true;\n            }\n            g[pos] = 0;\n        }\n    }\n    return false;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    mut List<int> grid = [];\n    List<String> symbols = chars(ref text);\n    for (ref String sym : symbols) {\n        int v = cellValue(ref sym);\n        if (v >= 0) {\n            add(mut ref grid, v);\n        }\n    }\n\n    if (grid.length != 81) {\n        print(\"none\");\n        return Ok();\n    }\n\n    mut boolean valid = true;\n    for (int i = 0; i < 81; i++) {\n        if (grid[i] != 0 && !canPlace(ref grid, i, grid[i])) {\n            valid = false;\n        }\n    }\n    if (!valid) {\n        print(\"none\");\n        return Ok();\n    }\n\n    if (!solve(mut ref grid, 0)) {\n        print(\"none\");\n        return Ok();\n    }\n\n    for (int r = 0; r < 9; r++) {\n        mut String line = \"\";\n        for (int col = 0; col < 9; col++) {\n            line += toString(grid[r * 9 + col]);\n        }\n        print(ref line);\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001824,
+    "input": 2,
+    "cache_write": 4932,
+    "cache_read": 16279,
+    "output": 1350,
+    "thinking": 356
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "slow",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

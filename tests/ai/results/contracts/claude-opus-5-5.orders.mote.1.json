@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\nimport std/lists;\n\nstruct Cust {\n    String name;\n    int num;\n    int count;\n    long total;\n    long maxAmt;\n}\n\nboolean before(ref Cust a, ref Cust b) {\n    if (a.total != b.total) {\n        return a.total > b.total;\n    }\n    if (a.name != b.name) {\n        return a.name < b.name;\n    }\n    return a.num < b.num;\n}\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> lines = strings.lines(ref input);\n    mut List<List<String>> rows = [];\n    for (ref String line : lines) {\n        List<String> w = strings.words(ref line);\n        if (w.length > 0) {\n            add(mut ref rows, w);\n        }\n    }\n    mut int n = 0;\n    if (rows.length > 0) {\n        n = parseInt(ref rows[0][0])?;\n    }\n    mut List<Cust> customers = [];\n    mut Map<int, int> idx = Map {};\n    for (int i = 1; i <= n; i++) {\n        int num = parseInt(ref rows[i][0])?;\n        String name = copy(ref rows[i][1]);\n        put(mut ref idx, num, customers.length);\n        add(mut ref customers, Cust { name: name, num: num, count: 0, total: 0, maxAmt: 0 });\n    }\n    mut Map<int, boolean> seen = Map {};\n    mut List<int> unknown = [];\n    mut long sum = 0;\n    for (int i = n + 1; i < rows.length; i++) {\n        int c = parseInt(ref rows[i][0])?;\n        long a = parseLong(ref rows[i][1])?;\n        int pos = orElse(get(ref idx, c), -1);\n        if (pos >= 0) {\n            customers[pos].count += 1;\n            customers[pos].total += a;\n            if (a > customers[pos].maxAmt) {\n                customers[pos].maxAmt = a;\n            }\n            sum += a;\n        } else {\n            if (!has(ref seen, c)) {\n                put(mut ref seen, c, true);\n                add(mut ref unknown, c);\n            }\n        }\n    }\n    lists.sortBy(mut ref customers, before);\n    for (ref Cust cu : customers) {\n        print(cu.name + \" \" + toString(cu.count) + \" \" + toString(cu.total) + \" \" + toString(cu.maxAmt));\n    }\n    for (int u : unknown) {\n        print(\"unknown \" + toString(u));\n    }\n    print(\"sum \" + toString(sum));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.047728,
+    "input": 2,
+    "cache_write": 1038,
+    "cache_read": 15280,
+    "output": 1818,
+    "thinking": 868
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(\"\\n\").map(l => l.replace(/\\r$/, \"\"));\nconst W = parseInt(lines[0].trim(), 10);\n\nconst paragraphs: string[][] = [];\nlet cur: string[] = [];\nfor (let i = 1; i < lines.length; i++) {\n  const words = lines[i].split(\" \").filter(w => w.length > 0);\n  if (words.length === 0) {\n    if (cur.length > 0) { paragraphs.push(cur); cur = []; }\n  } else {\n    cur.push(...words);\n  }\n}\nif (cur.length > 0) paragraphs.push(cur);\n\nconst out: string[] = [];\nparagraphs.forEach((words, pi) => {\n  if (pi > 0) out.push(\"\");\n  let line = \"\";\n  for (const w of words) {\n    if (w.length > W) {\n      if (line.length > 0) { out.push(line); line = \"\"; }\n      let pos = 0;\n      while (w.length - pos >= W) {\n        out.push(w.substr(pos, W));\n        pos += W;\n      }\n      line = w.substring(pos);\n    } else if (line.length === 0) {\n      line = w;\n    } else if (line.length + 1 + w.length <= W) {\n      line += \" \" + w;\n    } else {\n      out.push(line);\n      line = w;\n    }\n  }\n  if (line.length > 0) out.push(line);\n});\n\nif (out.length > 0) process.stdout.write(out.join(\"\\n\") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.026836,
+    "input": 2,
+    "cache_write": 1191,
+    "cache_read": 0,
+    "output": 865,
+    "thinking": 137
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

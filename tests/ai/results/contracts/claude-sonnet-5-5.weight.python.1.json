@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    W = int(data[0])\n    n = int(data[1])\n    dp = [0] * (W + 1)\n    idx = 2\n    for _ in range(n):\n        w = int(data[idx])\n        v = int(data[idx + 1])\n        idx += 2\n        if w > W:\n            continue\n        for c in range(W, w - 1, -1):\n            t = dp[c - w] + v\n            if t > dp[c]:\n                dp[c] = t\n    print(max(dp))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.0071,
+    "input": 2,
+    "cache_write": 989,
+    "cache_read": 0,
+    "output": 314,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

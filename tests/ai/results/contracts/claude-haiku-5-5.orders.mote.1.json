@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/lists;\n\nstruct Row {\n    String name;\n    int number;\n    int count;\n    long total;\n    long maxAmt;\n}\n\nboolean rowBefore(ref Row a, ref Row b) {\n    if (a.total != b.total) {\n        return a.total > b.total;\n    }\n    if (a.name != b.name) {\n        return a.name < b.name;\n    }\n    return a.number < b.number;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n\n    mut List<String> clean = [];\n    for (ref String raw : lines) {\n        String t = trim(ref raw);\n        if (t != \"\") {\n            add(mut ref clean, t);\n        }\n    }\n\n    int n = parseInt(ref clean[0])?;\n\n    mut List<int> numbers = [];\n    mut List<String> names = [];\n    mut List<int> counts = [];\n    mut List<long> totals = [];\n    mut List<long> biggest = [];\n    mut Map<int, int> index = Map {};\n\n    for (int i = 0; i < n; i++) {\n        List<String> parts = split(ref clean[i + 1], \" \");\n        int num = parseInt(ref parts[0])?;\n        add(mut ref numbers, num);\n        add(mut ref names, copy(ref parts[1]));\n        add(mut ref counts, 0);\n        add(mut ref totals, toLong(0));\n        add(mut ref biggest, toLong(0));\n        put(mut ref index, num, i);\n    }\n\n    mut List<int> unknownOrder = [];\n    mut Map<int, boolean> seenUnknown = Map {};\n    mut long sum = 0;\n\n    for (int j = 1 + n; j < clean.length; j++) {\n        List<String> parts = split(ref clean[j], \" \");\n        int c = parseInt(ref parts[0])?;\n        int amt = parseInt(ref parts[1])?;\n        int k = orElse(get(ref index, c), -1);\n        if (k >= 0) {\n            counts[k] += 1;\n            totals[k] += toLong(amt);\n            if (toLong(amt) > biggest[k]) {\n                biggest[k] = toLong(amt);\n            }\n            sum += toLong(amt);\n        } else {\n            if (!has(ref seenUnknown, c)) {\n                put(mut ref seenUnknown, c, true);\n                add(mut ref unknownOrder, c);\n            }\n        }\n    }\n\n    mut List<Row> rows = [];\n    for (int i = 0; i < n; i++) {\n        add(mut ref rows, Row {\n            name: copy(ref names[i]),\n            number: numbers[i],\n            count: counts[i],\n            total: totals[i],\n            maxAmt: biggest[i]\n        });\n    }\n\n    lists.sortBy(mut ref rows, rowBefore);\n\n    for (ref Row r : rows) {\n        print(r.name + \" \" + toString(r.count) + \" \" + toString(r.total) + \" \" + toString(r.maxAmt));\n    }\n\n    for (int c : unknownOrder) {\n        print(\"unknown \" + toString(c));\n    }\n\n    print(\"sum \" + toString(sum));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.00405,
+    "input": 2,
+    "cache_write": 1063,
+    "cache_read": 15280,
+    "output": 7369,
+    "thinking": 6297
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

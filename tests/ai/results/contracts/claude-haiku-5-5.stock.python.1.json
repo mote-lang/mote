@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\n\ndef main():\n    data = sys.stdin.read().split(\"\\n\")\n    stock = {}\n    net = {}\n    delivered = set()\n    refused = 0\n\n    for raw in data:\n        parts = raw.split()\n        if not parts:\n            continue\n        cmd = parts[0]\n        item = parts[1]\n        n = int(parts[2])\n\n        if cmd == \"deliver\":\n            delivered.add(item)\n            stock[item] = stock.get(item, 0) + n\n        elif cmd == \"sell\":\n            if stock.get(item, 0) < n:\n                refused += 1\n            else:\n                stock[item] -= n\n                net[item] = net.get(item, 0) + n\n        elif cmd == \"return\":\n            if net.get(item, 0) < n:\n                refused += 1\n            else:\n                stock[item] = stock.get(item, 0) + n\n                net[item] -= n\n        else:\n            refused += 1\n\n    out = []\n    for item in sorted(delivered):\n        out.append(f\"{item} {stock.get(item, 0)} {net.get(item, 0)}\")\n    out.append(f\"refused {refused}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000801,
+    "input": 2,
+    "cache_write": 1229,
+    "cache_read": 0,
+    "output": 1110,
+    "thinking": 593
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

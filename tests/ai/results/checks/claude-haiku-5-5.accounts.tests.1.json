@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "open a 5\ntransfer a a 5\ntransfer a b 1",
+   "output": "line 3 refused\na 5\ntotal 5"
+  },
+  {
+   "input": "open x 3\nopen y 4\ntransfer x y 3",
+   "output": "x 0\ny 7\ntotal 7"
+  },
+  {
+   "input": "open p 10\nopen p 5\nclose p p\nclose p q\nclose nobody p",
+   "output": "line 2 refused\nline 3 refused\nline 4 refused\nline 5 refused\np 10\ntotal 10"
+  },
+  {
+   "input": "open m 100\nopen n 1\nclose m n\nopen m 7\ndeposit m 2\nclose n m",
+   "output": "m 110\ntotal 110"
+  },
+  {
+   "input": "open k 50\nopen j 1\nclose k j\ntransfer k j 1\ndeposit k 1\nclose k j\ntransfer j k 1",
+   "output": "line 4 refused\nline 5 refused\nline 6 refused\nline 7 refused\nj 51\ntotal 51"
+  },
+  {
+   "input": "open a 10\nopen b 1\ntransfer a b 10\ntransfer a b 1\ntransfer b a 11",
+   "output": "line 4 refused\na 11\nb 0\ntotal 11"
+  },
+  {
+   "input": "open a 5\ntransfer a a 6\ntransfer a a 5",
+   "output": "line 2 refused\na 5\ntotal 5"
+  },
+  {
+   "input": "open big 1000000000\nopen huge 1000000000\ndeposit big 1000000000\ntransfer big huge 1000000000\nopen third 1000000000",
+   "output": "big 1000000000\nhuge 2000000000\nthird 1000000000\ntotal 4000000000"
+  },
+  {
+   "input": "deposit a 1\ntransfer a b 1\nclose a b",
+   "output": "line 1 refused\nline 2 refused\nline 3 refused\ntotal 0"
+  },
+  {
+   "input": "open b 1\nopen ab 2\nopen a 3\nopen aa 4\nclose b a",
+   "output": "a 4\naa 4\nab 2\ntotal 10"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"open a 5\\ntransfer a a 5\\ntransfer a b 1\",\n    \"output\": \"line 3 refused\\na 5\\ntotal 5\"\n  },\n  {\n    \"input\": \"open x 3\\nopen y 4\\ntransfer x y 3\",\n    \"output\": \"x 0\\ny 7\\ntotal 7\"\n  },\n  {\n    \"input\": \"open p 10\\nopen p 5\\nclose p p\\nclose p q\\nclose nobody p\",\n    \"output\": \"line 2 refused\\nline 3 refused\\nline 4 refused\\nline 5 refused\\np 10\\ntotal 10\"\n  },\n  {\n    \"input\": \"open m 100\\nopen n 1\\nclose m n\\nopen m 7\\ndeposit m 2\\nclose n m\",\n    \"output\": \"m 110\\ntotal 110\"\n  },\n  {\n    \"input\": \"open k 50\\nopen j 1\\nclose k j\\ntransfer k j 1\\ndeposit k 1\\nclose k j\\ntransfer j k 1\",\n    \"output\": \"line 4 refused\\nline 5 refused\\nline 6 refused\\nline 7 refused\\nj 51\\ntotal 51\"\n  },\n  {\n    \"input\": \"open a 10\\nopen b 1\\ntransfer a b 10\\ntransfer a b 1\\ntransfer b a 11\",\n    \"output\": \"line 4 refused\\na 11\\nb 0\\ntotal 11\"\n  },\n  {\n    \"input\": \"open a 5\\ntransfer a a 6\\ntransfer a a 5\",\n    \"output\": \"line 2 refused\\na 5\\ntotal 5\"\n  },\n  {\n    \"input\": \"open big 1000000000\\nopen huge 1000000000\\ndeposit big 1000000000\\ntransfer big huge 1000000000\\nopen third 1000000000\",\n    \"output\": \"big 1000000000\\nhuge 2000000000\\nthird 1000000000\\ntotal 4000000000\"\n  },\n  {\n    \"input\": \"deposit a 1\\ntransfer a b 1\\nclose a b\",\n    \"output\": \"line 1 refused\\nline 2 refused\\nline 3 refused\\ntotal 0\"\n  },\n  {\n    \"input\": \"open b 1\\nopen ab 2\\nopen a 3\\nopen aa 4\\nclose b a\",\n    \"output\": \"a 4\\naa 4\\nab 2\\ntotal 10\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001928,
+    "input": 2,
+    "cache_write": 1329,
+    "cache_read": 0,
+    "output": 3324,
+    "thinking": 2525
+   }
+  }
+ ]
+}

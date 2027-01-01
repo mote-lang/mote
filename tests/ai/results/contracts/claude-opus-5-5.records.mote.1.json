@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "records",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nstruct Rec {\n    String name;\n    int age;\n    int points;\n}\n\nint fieldOf(ref String s) {\n    if (s == \"name\") {\n        return 0;\n    }\n    if (s == \"age\") {\n        return 1;\n    }\n    return 2;\n}\n\nint cmpOne(ref Rec a, ref Rec b, int f, int dir) {\n    mut int r = 0;\n    if (f == 0) {\n        if (a.name < b.name) {\n            r = -1;\n        } else if (a.name > b.name) {\n            r = 1;\n        }\n    } else if (f == 1) {\n        if (a.age < b.age) {\n            r = -1;\n        } else if (a.age > b.age) {\n            r = 1;\n        }\n    } else {\n        if (a.points < b.points) {\n            r = -1;\n        } else if (a.points > b.points) {\n            r = 1;\n        }\n    }\n    return r * dir;\n}\n\nint cmpBoth(ref Rec a, ref Rec b, int f1, int d1, int f2, int d2) {\n    int c = cmpOne(ref a, ref b, f1, d1);\n    if (c != 0) {\n        return c;\n    }\n    return cmpOne(ref a, ref b, f2, d2);\n}\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> lines = strings.lines(ref input);\n    if (lines.length == 0) {\n        print(\"first: none\");\n        return Ok();\n    }\n    String header = trim(ref lines[0]);\n    List<String> rules = split(ref header, \" \");\n    String r1 = copy(ref rules[0]);\n    String r2 = copy(ref rules[1]);\n    mut int d1 = 1;\n    if (slice(ref r1, 0, 1) == \"-\") {\n        d1 = -1;\n    }\n    mut int d2 = 1;\n    if (slice(ref r2, 0, 1) == \"-\") {\n        d2 = -1;\n    }\n    int f1 = fieldOf(slice(ref r1, 1, countChars(ref r1)));\n    int f2 = fieldOf(slice(ref r2, 1, countChars(ref r2)));\n\n    mut List<Rec> recs = [];\n    for (int i = 1; i < lines.length; i++) {\n        String line = trim(ref lines[i]);\n        if (countChars(ref line) == 0) {\n            continue;\n        }\n        List<String> parts = split(ref line, \" \");\n        int age = parseInt(ref parts[1])?;\n        int pts = parseInt(ref parts[2])?;\n        add(mut ref recs, Rec { name: copy(ref parts[0]), age: age, points: pts });\n    }\n\n    for (int i = 1; i < recs.length; i++) {\n        mut int j = i;\n        while (j > 0 && cmpBoth(ref recs[j], ref recs[j - 1], f1, d1, f2, d2) < 0) {\n            swap(mut ref recs, j, j - 1);\n            j -= 1;\n        }\n    }\n\n    if (recs.length == 0) {\n        print(\"first: none\");\n        return Ok();\n    }\n\n    for (ref Rec r : recs) {\n        print(r.name + \" \" + toString(r.age) + \" \" + toString(r.points));\n    }\n\n    mut String out = \"first:\";\n    for (int i = 0; i < recs.length; i++) {\n        if (cmpBoth(ref recs[i], ref recs[0], f1, d1, f2, d2) == 0) {\n            out += \" \";\n            out += recs[i].name;\n        }\n    }\n    print(ref out);\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.049452,
+    "input": 2,
+    "cache_write": 1026,
+    "cache_read": 15280,
+    "output": 1909,
+    "thinking": 610
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

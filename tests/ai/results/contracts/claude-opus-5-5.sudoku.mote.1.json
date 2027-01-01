@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nstruct State {\n    List<int> grid;\n    List<boolean> rows;\n    List<boolean> cols;\n    List<boolean> boxes;\n}\n\nboolean canPut(ref State s, int cell, int d) {\n    int r = cell / 9;\n    int c = cell % 9;\n    int b = (r / 3) * 3 + c / 3;\n    return !s.rows[r * 9 + d - 1] && !s.cols[c * 9 + d - 1] && !s.boxes[b * 9 + d - 1];\n}\n\nvoid setCell(mut ref State s, int cell, int d, boolean on) {\n    int r = cell / 9;\n    int c = cell % 9;\n    int b = (r / 3) * 3 + c / 3;\n    s.rows[r * 9 + d - 1] = on;\n    s.cols[c * 9 + d - 1] = on;\n    s.boxes[b * 9 + d - 1] = on;\n    if (on) {\n        s.grid[cell] = d;\n    } else {\n        s.grid[cell] = 0;\n    }\n}\n\nboolean solve(mut ref State s) {\n    mut int best = -1;\n    mut int bestCount = 10;\n    for (int cell = 0; cell < 81; cell++) {\n        if (s.grid[cell] == 0) {\n            mut int cnt = 0;\n            for (int d = 1; d <= 9; d++) {\n                if (canPut(ref s, cell, d)) {\n                    cnt += 1;\n                }\n            }\n            if (cnt == 0) {\n                return false;\n            }\n            if (cnt < bestCount) {\n                bestCount = cnt;\n                best = cell;\n            }\n        }\n    }\n    if (best == -1) {\n        return true;\n    }\n    for (int d = 1; d <= 9; d++) {\n        if (canPut(ref s, best, d)) {\n            setCell(mut ref s, best, d, true);\n            if (solve(mut ref s)) {\n                return true;\n            }\n            setCell(mut ref s, best, d, false);\n        }\n    }\n    return false;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    mut List<String> rowsText = [];\n    for (String line : strings.lines(ref text)) {\n        String t = trim(ref line);\n        if (countBytes(ref t) > 0) {\n            add(mut ref rowsText, t);\n        }\n    }\n    if (rowsText.length < 9) {\n        print(\"none\");\n        return Ok();\n    }\n    mut List<int> grid = [];\n    mut List<boolean> rows = [];\n    mut List<boolean> cols = [];\n    mut List<boolean> boxes = [];\n    for (int i = 0; i < 81; i++) {\n        add(mut ref grid, 0);\n        add(mut ref rows, false);\n        add(mut ref cols, false);\n        add(mut ref boxes, false);\n    }\n    mut State s = State { grid: grid, rows: rows, cols: cols, boxes: boxes };\n    for (int r = 0; r < 9; r++) {\n        List<byte> bytes = toBytes(ref rowsText[r]);\n        if (bytes.length < 9) {\n            print(\"none\");\n            return Ok();\n        }\n        for (int c = 0; c < 9; c++) {\n            int v = bytes[c];\n            if (v >= 49 && v <= 57) {\n                int d = v - 48;\n                int cell = r * 9 + c;\n                if (!canPut(ref s, cell, d)) {\n                    print(\"none\");\n                    return Ok();\n                }\n                setCell(mut ref s, cell, d, true);\n            }\n        }\n    }\n    if (solve(mut ref s)) {\n        for (int r = 0; r < 9; r++) {\n            mut String line = \"\";\n            for (int c = 0; c < 9; c++) {\n                line += toString(s.grid[r * 9 + c]);\n            }\n            print(ref line);\n        }\n    } else {\n        print(\"none\");\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.064024,
+    "input": 2,
+    "cache_write": 975,
+    "cache_read": 15280,
+    "output": 2658,
+    "thinking": 1160
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

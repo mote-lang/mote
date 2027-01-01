@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "records",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::cmp::Ordering;\nuse std::io::{self, Read, Write};\n\nstruct Rec {\n    name: String,\n    age: i64,\n    points: i64,\n}\n\nstruct Rule {\n    asc: bool,\n    field: String,\n}\n\nfn parse_rule(s: &str, default: &str) -> Rule {\n    let s = if s.is_empty() { default } else { s };\n    let asc = !s.starts_with('-');\n    let field = s\n        .trim_start_matches(|c| c == '+' || c == '-')\n        .to_string();\n    Rule { asc, field }\n}\n\nfn cmp_field(a: &Rec, b: &Rec, f: &str) -> Ordering {\n    match f {\n        \"name\" => a.name.cmp(&b.name),\n        \"age\" => a.age.cmp(&b.age),\n        _ => a.points.cmp(&b.points),\n    }\n}\n\nfn rule_cmp(a: &Rec, b: &Rec, r: &Rule) -> Ordering {\n    let o = cmp_field(a, b, &r.field);\n    if r.asc {\n        o\n    } else {\n        o.reverse()\n    }\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n\n    let mut lines = input.lines();\n    let first_line = lines.next().unwrap_or(\"\");\n    let mut parts = first_line.split_whitespace();\n    let r1 = parse_rule(parts.next().unwrap_or(\"\"), \"+name\");\n    let r2 = parse_rule(parts.next().unwrap_or(\"\"), \"+age\");\n\n    let mut recs: Vec<Rec> = Vec::new();\n    for line in lines {\n        let t: Vec<&str> = line.split_whitespace().collect();\n        if t.len() < 3 {\n            continue;\n        }\n        recs.push(Rec {\n            name: t[0].to_string(),\n            age: t[1].parse().unwrap_or(0),\n            points: t[2].parse().unwrap_or(0),\n        });\n    }\n\n    // Stable sort: records equal in both rules keep input order.\n    recs.sort_by(|a, b| rule_cmp(a, b, &r1).then_with(|| rule_cmp(a, b, &r2)));\n\n    let mut out = String::new();\n    for r in &recs {\n        out.push_str(&format!(\"{} {} {}\\n\", r.name, r.age, r.points));\n    }\n\n    if recs.is_empty() {\n        out.push_str(\"first: none\\n\");\n    } else {\n        let first = &recs[0];\n        let names: Vec<&str> = recs\n            .iter()\n            .filter(|r| {\n                rule_cmp(first, r, &r1) == Ordering::Equal\n                    && rule_cmp(first, r, &r2) == Ordering::Equal\n            })\n            .map(|r| r.name.as_str())\n            .collect();\n        out.push_str(\"first: \");\n        out.push_str(&names.join(\" \"));\n        out.push('\\n');\n    }\n\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001685,
+    "input": 2,
+    "cache_write": 1244,
+    "cache_read": 0,
+    "output": 2872,
+    "thinking": 1734
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -8,6 +8,7 @@ from generate import ALL
 from shapes import GROUP, answered
 
 WANTED = 5
+LONGEST = 100000  # only so much of each output is kept and compared, as in MANY
 POOL = 300  # random inputs that decide whether a program is wrong, besides the ten hidden tests
 
 # Runs inside the container: one Python program on many inputs, each in a process of its own.
@@ -130,7 +131,7 @@ def right_answers(task, inputs):
 def make(task):
     tests = json.loads(read('tasks', GROUP[task], task, 'tests.json'))
     trying = right_answers(task, inputs_for(task, 'try', 105))[:100]
-    pool = [(t['input'], t['output']) for t in tests]
+    pool = [(t['input'], t['output'][:LONGEST]) for t in tests]
     used = {i for i, _ in trying + pool}
     pool += right_answers(task, inputs_for(task, 'choose', POOL + 20, used))[:POOL]
     texts = [i for i, _ in pool]
@@ -141,7 +142,7 @@ def make(task):
         else:
             got = []
             for i in range(0, len(texts), 60):
-                got += [r['out'] if r['code'] == 0 else None for r in judge(language, program, texts[i:i + 60])['runs']]
+                got += [r['out'][:LONGEST] if r['code'] == 0 else None for r in judge(language, program, texts[i:i + 60])['runs']]
         wrong = [i for i, (g, (_, a)) in enumerate(zip(got, pool)) if g is not None and not same(g, a)]
         stopped = got.count(None)
         if wrong or stopped:

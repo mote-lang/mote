@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "records",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    lines = sys.stdin.read().split(\"\\n\")\n    if not lines or not lines[0].strip():\n        print(\"first: none\")\n        return\n    rules = lines[0].split()\n    recs = []\n    for ln in lines[1:]:\n        ln = ln.strip()\n        if not ln:\n            continue\n        p = ln.split()\n        recs.append((p[0], int(p[1]), int(p[2]), ln))\n    idx = {\"name\": 0, \"age\": 1, \"points\": 2}\n    parsed = [(r[0] == '-', idx[r[1:]]) for r in rules]\n    for desc, i in reversed(parsed):\n        recs.sort(key=lambda r: r[i], reverse=desc)\n    if not recs:\n        print(\"first: none\")\n        return\n    out = [r[3] for r in recs]\n    f = recs[0]\n    names = [r[0] for r in recs if all(r[i] == f[i] for _, i in parsed)]\n    out.append(\"first: \" + \" \".join(names))\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.020544,
+    "input": 2,
+    "cache_write": 1202,
+    "cache_read": 0,
+    "output": 546,
+    "thinking": 113
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

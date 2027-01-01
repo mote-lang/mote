@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut it = s.split_whitespace();\n\n    let n: usize = match it.next() {\n        Some(x) => x.parse().unwrap(),\n        None => return,\n    };\n\n    // (number, name, count, total, max)\n    let mut cust: Vec<(u64, String, u64, u64, u64)> = Vec::new();\n    for _ in 0..n {\n        let num: u64 = it.next().unwrap().parse().unwrap();\n        let name = it.next().unwrap().to_string();\n        cust.push((num, name, 0, 0, 0));\n    }\n\n    let mut unknown: Vec<u64> = Vec::new();\n    let mut sum: u64 = 0;\n\n    while let Some(a) = it.next() {\n        let num: u64 = a.parse().unwrap();\n        let amt: u64 = match it.next() {\n            Some(x) => x.parse().unwrap(),\n            None => break,\n        };\n        if let Some(c) = cust.iter_mut().find(|c| c.0 == num) {\n            c.2 += 1;\n            c.3 += amt;\n            if amt > c.4 {\n                c.4 = amt;\n            }\n            sum += amt;\n        } else if !unknown.contains(&num) {\n            unknown.push(num);\n        }\n    }\n\n    // Larger total first, then name alphabetically, then smaller number.\n    cust.sort_by(|a, b| b.3.cmp(&a.3).then(a.1.cmp(&b.1)).then(a.0.cmp(&b.0)));\n\n    let mut out = String::new();\n    for c in &cust {\n        out.push_str(&format!(\"{} {} {} {}\\n\", c.1, c.2, c.3, c.4));\n    }\n    for u in &unknown {\n        out.push_str(&format!(\"unknown {}\\n\", u));\n    }\n    out.push_str(&format!(\"sum {}\\n\", sum));\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.02484,
+    "input": 2,
+    "cache_write": 1229,
+    "cache_read": 0,
+    "output": 750,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

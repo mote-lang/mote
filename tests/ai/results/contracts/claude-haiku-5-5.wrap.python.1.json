@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    W = int(data[0].strip())\n    rest = data[1:]\n\n    # Group words into paragraphs separated by lines without words.\n    paras = []\n    cur_words = []\n    for line in rest:\n        ws = line.split()\n        if ws:\n            cur_words.extend(ws)\n        else:\n            if cur_words:\n                paras.append(cur_words)\n                cur_words = []\n    if cur_words:\n        paras.append(cur_words)\n\n    out_paras = []\n    for words in paras:\n        lines = []\n        cur = \"\"\n        for w in words:\n            if cur and len(cur) + 1 + len(w) <= W:\n                cur += \" \" + w\n                continue\n            if cur:\n                lines.append(cur)\n                cur = \"\"\n            # Cut words longer than W into pieces of W characters.\n            while len(w) > W:\n                lines.append(w[:W])\n                w = w[W:]\n            cur = w\n        if cur:\n            lines.append(cur)\n        out_paras.append(lines)\n\n    result = []\n    for i, lines in enumerate(out_paras):\n        if i > 0:\n            result.append(\"\")\n        result.extend(lines)\n\n    if result:\n        sys.stdout.write(\"\\n\".join(result) + \"\\n\")\n\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001406,
+    "input": 2,
+    "cache_write": 1195,
+    "cache_read": 0,
+    "output": 2333,
+    "thinking": 1794
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

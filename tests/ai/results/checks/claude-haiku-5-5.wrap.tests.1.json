@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "3\nabc abc d",
+   "output": "abc\nabc\nd\n"
+  },
+  {
+   "input": "3\nabcdefgh ij",
+   "output": "abc\ndef\ngh\nij\n"
+  },
+  {
+   "input": "1\nab c",
+   "output": "a\nb\nc\n"
+  },
+  {
+   "input": "5\nabcdefghijk l",
+   "output": "abcde\nfghij\nk l\n"
+  },
+  {
+   "input": "4\nab abcdefghij",
+   "output": "ab\nabcd\nefgh\nij\n"
+  },
+  {
+   "input": "10\n\n   \nHi there\n \n \nx\n\n",
+   "output": "Hi there\n\nx\n"
+  },
+  {
+   "input": "6\na b\nc d e",
+   "output": "a b c\nd e\n"
+  },
+  {
+   "input": "3\n  a   b  ",
+   "output": "a b\n"
+  },
+  {
+   "input": "7\none two three",
+   "output": "one two\nthree\n"
+  },
+  {
+   "input": "2\nab\ncd\n\n\nef",
+   "output": "ab\ncd\n\nef\n"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"3\\nabc abc d\",\n    \"output\": \"abc\\nabc\\nd\\n\"\n  },\n  {\n    \"input\": \"3\\nabcdefgh ij\",\n    \"output\": \"abc\\ndef\\ngh\\nij\\n\"\n  },\n  {\n    \"input\": \"1\\nab c\",\n    \"output\": \"a\\nb\\nc\\n\"\n  },\n  {\n    \"input\": \"5\\nabcdefghijk l\",\n    \"output\": \"abcde\\nfghij\\nk l\\n\"\n  },\n  {\n    \"input\": \"4\\nab abcdefghij\",\n    \"output\": \"ab\\nabcd\\nefgh\\nij\\n\"\n  },\n  {\n    \"input\": \"10\\n\\n   \\nHi there\\n \\n \\nx\\n\\n\",\n    \"output\": \"Hi there\\n\\nx\\n\"\n  },\n  {\n    \"input\": \"6\\na b\\nc d e\",\n    \"output\": \"a b c\\nd e\\n\"\n  },\n  {\n    \"input\": \"3\\n  a   b  \",\n    \"output\": \"a b\\n\"\n  },\n  {\n    \"input\": \"7\\none two three\",\n    \"output\": \"one two\\nthree\\n\"\n  },\n  {\n    \"input\": \"2\\nab\\ncd\\n\\n\\nef\",\n    \"output\": \"ab\\ncd\\n\\nef\\n\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001533,
+    "input": 2,
+    "cache_write": 1232,
+    "cache_read": 0,
+    "output": 2573,
+    "thinking": 2147
+   }
+  }
+ ]
+}

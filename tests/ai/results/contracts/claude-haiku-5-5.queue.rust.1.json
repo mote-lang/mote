@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::HashMap;\nuse std::io::{self, Read, Write};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n\n    let mut waiting: HashMap<String, (i64, u64)> = HashMap::new();\n    let mut seq: u64 = 0;\n    let mut out = String::new();\n\n    for line in input.lines() {\n        let parts: Vec<&str> = line.split_whitespace().collect();\n        if parts.is_empty() {\n            continue;\n        }\n        match parts[0] {\n            \"add\" => {\n                let name = parts[1].to_string();\n                let p: i64 = parts[2].parse().unwrap();\n                if waiting.contains_key(&name) {\n                    out.push_str(\"refused\\n\");\n                } else {\n                    waiting.insert(name, (p, seq));\n                    seq += 1;\n                }\n            }\n            \"change\" => {\n                let name = parts[1];\n                let p: i64 = parts[2].parse().unwrap();\n                match waiting.get_mut(name) {\n                    Some(entry) => {\n                        entry.0 = p;\n                    }\n                    None => out.push_str(\"refused\\n\"),\n                }\n            }\n            \"leave\" => {\n                let name = parts[1];\n                if waiting.remove(name).is_none() {\n                    out.push_str(\"refused\\n\");\n                }\n            }\n            \"next\" => {\n                let mut best: Option<(&String, i64, u64)> = None;\n                for (name, &(p, s)) in waiting.iter() {\n                    match best {\n                        None => best = Some((name, p, s)),\n                        Some((_, bp, bs)) => {\n                            if p > bp || (p == bp && s < bs) {\n                                best = Some((name, p, s));\n                            }\n                        }\n                    }\n                }\n                match best {\n                    None => out.push_str(\"nobody\\n\"),\n                    Some((name, _, _)) => {\n                        let name = name.clone();\n                        waiting.remove(&name);\n                        out.push_str(&name);\n                        out.push('\\n');\n                    }\n                }\n            }\n            _ => {}\n        }\n    }\n\n    out.push_str(&format!(\"waiting {}\\n\", waiting.len()));\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000911,
+    "input": 2,
+    "cache_write": 1263,
+    "cache_read": 0,
+    "output": 1317,
+    "thinking": 421
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

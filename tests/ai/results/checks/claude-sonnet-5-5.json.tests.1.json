@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "json",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "{\"a\":1,\"a\":[ ],\"b\":[{},[]]}",
+   "output": "{\n  \"a\": 1,\n  \"a\": [],\n  \"b\": [\n    {},\n    []\n  ]\n}"
+  },
+  {
+   "input": "[01]",
+   "output": "invalid"
+  },
+  {
+   "input": "-0",
+   "output": "invalid"
+  },
+  {
+   "input": "1234567890123456",
+   "output": "invalid"
+  },
+  {
+   "input": "[\"a\\b\"]",
+   "output": "invalid"
+  },
+  {
+   "input": "\n\n  ",
+   "output": "invalid"
+  },
+  {
+   "input": "true false",
+   "output": "invalid"
+  },
+  {
+   "input": "[1,\t2]",
+   "output": "invalid"
+  },
+  {
+   "input": "\n[ true ,\n false , null , \"\" , 0 , -123456789012345 ]\n",
+   "output": "[\n  true,\n  false,\n  null,\n  \"\",\n  0,\n  -123456789012345\n]"
+  },
+  {
+   "input": "{ \"k\" : { \"x\" : [ { \"y\" : null } ] } }",
+   "output": "{\n  \"k\": {\n    \"x\": [\n      {\n        \"y\": null\n      }\n    ]\n  }\n}"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\"input\": \"{\\\"a\\\":1,\\\"a\\\":[ ],\\\"b\\\":[{},[]]}\", \"output\": \"{\\n  \\\"a\\\": 1,\\n  \\\"a\\\": [],\\n  \\\"b\\\": [\\n    {},\\n    []\\n  ]\\n}\"},\n  {\"input\": \"[01]\", \"output\": \"invalid\"},\n  {\"input\": \"-0\", \"output\": \"invalid\"},\n  {\"input\": \"1234567890123456\", \"output\": \"invalid\"},\n  {\"input\": \"[\\\"a\\\\b\\\"]\", \"output\": \"invalid\"},\n  {\"input\": \"\\n\\n  \", \"output\": \"invalid\"},\n  {\"input\": \"true false\", \"output\": \"invalid\"},\n  {\"input\": \"[1,\\t2]\", \"output\": \"invalid\"},\n  {\"input\": \"\\n[ true ,\\n false , null , \\\"\\\" , 0 , -123456789012345 ]\\n\", \"output\": \"[\\n  true,\\n  false,\\n  null,\\n  \\\"\\\",\\n  0,\\n  -123456789012345\\n]\"},\n  {\"input\": \"{ \\\"k\\\" : { \\\"x\\\" : [ { \\\"y\\\" : null } ] } }\", \"output\": \"{\\n  \\\"k\\\": {\\n    \\\"x\\\": [\\n      {\\n        \\\"y\\\": null\\n      }\\n    ]\\n  }\\n}\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01833,
+    "input": 2,
+    "cache_write": 1459,
+    "cache_read": 0,
+    "output": 1249,
+    "thinking": 814
+   }
+  }
+ ]
+}

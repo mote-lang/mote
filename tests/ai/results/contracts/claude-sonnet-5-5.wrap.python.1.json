@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    W = int(data[0].strip())\n    paras = []\n    cur_words = []\n    for line in data[1:]:\n        ws = [x for x in line.split(' ') if x != '']\n        if ws:\n            cur_words.extend(ws)\n        else:\n            if cur_words:\n                paras.append(cur_words)\n                cur_words = []\n    if cur_words:\n        paras.append(cur_words)\n\n    outs = []\n    for words in paras:\n        lines = []\n        cur = ''\n        for w in words:\n            if len(w) > W:\n                if cur:\n                    lines.append(cur)\n                    cur = ''\n                while len(w) > W:\n                    lines.append(w[:W])\n                    w = w[W:]\n                cur = w\n            else:\n                if not cur:\n                    cur = w\n                elif len(cur) + 1 + len(w) <= W:\n                    cur += ' ' + w\n                else:\n                    lines.append(cur)\n                    cur = w\n        if cur:\n            lines.append(cur)\n        outs.append('\\n'.join(lines))\n    if outs:\n        print('\\n\\n'.join(outs))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.0133,
+    "input": 2,
+    "cache_write": 1174,
+    "cache_read": 0,
+    "output": 860,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

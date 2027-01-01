@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "",
+   "output": "refused 0"
+  },
+  {
+   "input": "deliver x 1000000\ndeliver x 1000000\nsell x 1500000\nreturn x 1500000",
+   "output": "x 2000000 0\nrefused 0"
+  },
+  {
+   "input": "deliver b 3\nsell b 4\nsell b 3\nsell b 1\nreturn b 3\nreturn b 1",
+   "output": "b 3 0\nrefused 3"
+  },
+  {
+   "input": "deliver m 1\ndeliver z 10\nsell z 5\nsell z 6\nreturn z 6\nreturn z 5\nreturn z 1",
+   "output": "m 1 0\nz 10 0\nrefused 3"
+  },
+  {
+   "input": "deliver a 5\nsell a 5\nreturn a 2\nsell a 2\nreturn a 3\nreturn a 1",
+   "output": "a 4 1\nrefused 0"
+  },
+  {
+   "input": "deliver b 1\ndeliver ab 2\ndeliver a 3\nsell ab 1",
+   "output": "a 3 0\nab 1 1\nb 1 0\nrefused 0"
+  },
+  {
+   "input": "deliver q 5\nreturn q 1",
+   "output": "q 5 0\nrefused 1"
+  },
+  {
+   "input": "sell k 1\ndeliver k 1\nsell k 1",
+   "output": "k 0 1\nrefused 1"
+  },
+  {
+   "input": "deliver w 1000000\ndeliver w 1000000\ndeliver w 1000000\nsell w 1000000\nsell w 1000000\nsell w 1000000\nreturn w 1000000\nreturn w 2000000\nreturn w 1",
+   "output": "w 3000000 0\nrefused 1"
+  },
+  {
+   "input": "deliver x 5\ndeliver y 5\nsell x 3\nsell y 6\nreturn y 1\nreturn x 2\nsell x 4",
+   "output": "x 0 5\ny 5 0\nrefused 2"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"\",\"output\":\"refused 0\"},\n{\"input\":\"deliver x 1000000\\ndeliver x 1000000\\nsell x 1500000\\nreturn x 1500000\",\"output\":\"x 2000000 0\\nrefused 0\"},\n{\"input\":\"deliver b 3\\nsell b 4\\nsell b 3\\nsell b 1\\nreturn b 3\\nreturn b 1\",\"output\":\"b 3 0\\nrefused 3\"},\n{\"input\":\"deliver m 1\\ndeliver z 10\\nsell z 5\\nsell z 6\\nreturn z 6\\nreturn z 5\\nreturn z 1\",\"output\":\"m 1 0\\nz 10 0\\nrefused 3\"},\n{\"input\":\"deliver a 5\\nsell a 5\\nreturn a 2\\nsell a 2\\nreturn a 3\\nreturn a 1\",\"output\":\"a 4 1\\nrefused 0\"},\n{\"input\":\"deliver b 1\\ndeliver ab 2\\ndeliver a 3\\nsell ab 1\",\"output\":\"a 3 0\\nab 1 1\\nb 1 0\\nrefused 0\"},\n{\"input\":\"deliver q 5\\nreturn q 1\",\"output\":\"q 5 0\\nrefused 1\"},\n{\"input\":\"sell k 1\\ndeliver k 1\\nsell k 1\",\"output\":\"k 0 1\\nrefused 1\"},\n{\"input\":\"deliver w 1000000\\ndeliver w 1000000\\ndeliver w 1000000\\nsell w 1000000\\nsell w 1000000\\nsell w 1000000\\nreturn w 1000000\\nreturn w 2000000\\nreturn w 1\",\"output\":\"w 3000000 0\\nrefused 1\"},\n{\"input\":\"deliver x 5\\ndeliver y 5\\nsell x 3\\nsell y 6\\nreturn y 1\\nreturn x 2\\nsell x 4\",\"output\":\"x 0 5\\ny 5 0\\nrefused 2\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.02348,
+    "input": 2,
+    "cache_write": 1249,
+    "cache_read": 0,
+    "output": 1848,
+    "thinking": 1191
+   }
+  }
+ ]
+}

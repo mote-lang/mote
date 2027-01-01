@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(/\\r?\\n/);\nlet idx = 0;\nwhile (idx < lines.length && lines[idx].trim() === \"\") idx++;\nconst names = (lines[idx] ?? \"\").trim().split(/\\s+/).filter((s) => s.length > 0);\nidx++;\n\nconst adj = new Map<string, Set<string>>();\nconst indeg = new Map<string, number>();\nfor (const n of names) {\n  adj.set(n, new Set());\n  indeg.set(n, 0);\n}\nfor (; idx < lines.length; idx++) {\n  const parts = lines[idx].trim().split(/\\s+/).filter((s) => s.length > 0);\n  if (parts.length < 2) continue;\n  const [a, b] = parts;\n  if (!adj.has(a)) { adj.set(a, new Set()); indeg.set(a, 0); names.push(a); }\n  if (!adj.has(b)) { adj.set(b, new Set()); indeg.set(b, 0); names.push(b); }\n  const s = adj.get(a)!;\n  if (!s.has(b)) {\n    s.add(b);\n    indeg.set(b, indeg.get(b)! + 1);\n  }\n}\n\nconst done = new Set<string>();\nconst order: string[] = [];\nwhile (true) {\n  let best: string | null = null;\n  for (const n of names) {\n    if (!done.has(n) && indeg.get(n) === 0) {\n      if (best === null || n < best) best = n;\n    }\n  }\n  if (best === null) break;\n  done.add(best);\n  order.push(best);\n  for (const m of adj.get(best)!) indeg.set(m, indeg.get(m)! - 1);\n}\n\nlet out = \"order:\" + order.map((x) => \" \" + x).join(\"\") + \"\\n\";\nconst never = names.filter((n) => !done.has(n)).sort();\nif (never.length > 0) out += \"never:\" + never.map((x) => \" \" + x).join(\"\") + \"\\n\";\nprocess.stdout.write(out);\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.027628,
+    "input": 2,
+    "cache_write": 1085,
+    "cache_read": 0,
+    "output": 947,
+    "thinking": 90
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

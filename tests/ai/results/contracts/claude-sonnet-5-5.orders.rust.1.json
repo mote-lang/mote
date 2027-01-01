@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\nuse std::collections::HashMap;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut it = s.split_whitespace();\n    let n: usize = match it.next() {\n        Some(x) => x.parse().unwrap(),\n        None => 0,\n    };\n    let mut cs: Vec<(u64, String, u64, u64, u64)> = Vec::new();\n    let mut idx: HashMap<u64, usize> = HashMap::new();\n    for i in 0..n {\n        let id: u64 = it.next().unwrap().parse().unwrap();\n        let name = it.next().unwrap().to_string();\n        idx.insert(id, i);\n        cs.push((id, name, 0, 0, 0));\n    }\n    let mut unk: Vec<u64> = Vec::new();\n    let mut sum: u64 = 0;\n    while let Some(a) = it.next() {\n        let c: u64 = a.parse().unwrap();\n        let amt: u64 = match it.next() {\n            Some(x) => x.parse().unwrap(),\n            None => break,\n        };\n        if let Some(&i) = idx.get(&c) {\n            cs[i].2 += 1;\n            cs[i].3 += amt;\n            if amt > cs[i].4 {\n                cs[i].4 = amt;\n            }\n            sum += amt;\n        } else if !unk.contains(&c) {\n            unk.push(c);\n        }\n    }\n    cs.sort_by(|a, b| b.3.cmp(&a.3).then(a.1.cmp(&b.1)).then(a.0.cmp(&b.0)));\n    let mut o = String::new();\n    for c in &cs {\n        o.push_str(&format!(\"{} {} {} {}\\n\", c.1, c.2, c.3, c.4));\n    }\n    for u in &unk {\n        o.push_str(&format!(\"unknown {}\\n\", u));\n    }\n    o.push_str(&format!(\"sum {}\\n\", sum));\n    print!(\"{}\", o);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.013388,
+    "input": 2,
+    "cache_write": 1231,
+    "cache_read": 0,
+    "output": 846,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

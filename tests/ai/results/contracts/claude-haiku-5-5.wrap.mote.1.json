@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "// Prints the paragraphs of the input again, wrapped to the width on the first line.\n\nvoid wrap(ref List<String> words, int width) {\n    mut String cur = \"\";\n    for (ref String w : words) {\n        int n = countChars(ref w);\n        if (n > width) {\n            // A long word starts on a new line, so the current line is printed first.\n            if (countChars(ref cur) > 0) {\n                print(ref cur);\n                cur = \"\";\n            }\n            mut int pos = 0;\n            while (n - pos > width) {\n                print(slice(ref w, pos, pos + width));\n                pos += width;\n            }\n            // The last piece may be shorter, and the next words can continue on its line.\n            cur = slice(ref w, pos, n);\n        } else if (countChars(ref cur) == 0) {\n            cur = copy(ref w);\n        } else if (countChars(ref cur) + 1 + n <= width) {\n            cur = cur + \" \" + w;\n        } else {\n            print(ref cur);\n            cur = copy(ref w);\n        }\n    }\n    if (countChars(ref cur) > 0) {\n        print(ref cur);\n    }\n}\n\n// Adds the words of a line to out. Returns true if the line has at least one word.\nboolean addWords(mut ref List<String> out, ref String line) {\n    mut boolean any = false;\n    for (String part : split(ref line, \" \")) {\n        if (countChars(ref part) > 0) {\n            add(mut ref out, part);\n            any = true;\n        }\n    }\n    return any;\n}\n\nvoid emitPara(ref List<String> para, int width, mut ref boolean printedAny) {\n    if (printedAny) {\n        print(\"\");\n    }\n    wrap(ref para, width);\n    printedAny = true;\n}\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> lines = split(ref input, \"\\n\");\n    int width = parseInt(trim(ref lines[0]))?;\n\n    mut List<String> para = [];\n    mut boolean printedAny = false;\n\n    for (int i = 1; i < lines.length; i++) {\n        boolean any = addWords(mut ref para, ref lines[i]);\n        if (!any && para.length > 0) {\n            emitPara(ref para, width, mut ref printedAny);\n            para = [];\n        }\n    }\n\n    if (para.length > 0) {\n        emitPara(ref para, width, mut ref printedAny);\n    }\n\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.003493,
+    "input": 2,
+    "cache_write": 1021,
+    "cache_read": 15280,
+    "output": 6271,
+    "thinking": 5460
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

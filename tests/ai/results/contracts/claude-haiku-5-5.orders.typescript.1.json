@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\ninterface Customer {\n  num: number;\n  name: string;\n  count: number;\n  total: number;\n  max: number;\n}\n\nconst raw = fs.readFileSync(0, \"utf8\");\nconst lines = raw\n  .split(\"\\n\")\n  .map((l) => l.trim())\n  .filter((l) => l.length > 0);\n\nlet idx = 0;\nconst n = parseInt(lines[idx++], 10);\n\nconst customers: Customer[] = [];\nconst byNum = new Map<number, Customer>();\n\nfor (let i = 0; i < n; i++) {\n  const line = lines[idx++];\n  const sp = line.indexOf(\" \");\n  const num = Number(line.slice(0, sp).trim());\n  const name = line.slice(sp + 1).trim();\n  const c: Customer = { num, name, count: 0, total: 0, max: 0 };\n  customers.push(c);\n  byNum.set(num, c);\n}\n\nconst unknownOrder: number[] = [];\nconst unknownSeen = new Set<number>();\nlet sum = 0;\n\nwhile (idx < lines.length) {\n  const parts = lines[idx++].split(/\\s+/);\n  const c = Number(parts[0]);\n  const a = Number(parts[1]);\n  const cust = byNum.get(c);\n  if (cust !== undefined) {\n    cust.count += 1;\n    cust.total += a;\n    if (a > cust.max) cust.max = a;\n    sum += a;\n  } else {\n    if (!unknownSeen.has(c)) {\n      unknownSeen.add(c);\n      unknownOrder.push(c);\n    }\n  }\n}\n\ncustomers.sort((x, y) => {\n  if (x.total !== y.total) return y.total - x.total;\n  if (x.name !== y.name) return x.name < y.name ? -1 : 1;\n  return x.num - y.num;\n});\n\nconst out: string[] = [];\nfor (const c of customers) {\n  out.push(`${c.name} ${c.count} ${c.total} ${c.max}`);\n}\nfor (const c of unknownOrder) {\n  out.push(`unknown ${c}`);\n}\nout.push(`sum ${sum}`);\n\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001255,
+    "input": 2,
+    "cache_write": 1256,
+    "cache_read": 0,
+    "output": 2008,
+    "thinking": 1183
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

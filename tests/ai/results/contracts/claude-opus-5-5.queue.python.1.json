@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    waiting = {}  # name -> (priority, join_time)\n    t = 0\n    out = []\n    for line in data:\n        parts = line.split()\n        if not parts:\n            continue\n        cmd = parts[0]\n        if cmd == 'add':\n            name, p = parts[1], int(parts[2])\n            if name in waiting:\n                out.append('refused')\n            else:\n                t += 1\n                waiting[name] = (p, t)\n        elif cmd == 'change':\n            name, p = parts[1], int(parts[2])\n            if name not in waiting:\n                out.append('refused')\n            else:\n                waiting[name] = (p, waiting[name][1])\n        elif cmd == 'leave':\n            name = parts[1]\n            if name not in waiting:\n                out.append('refused')\n            else:\n                del waiting[name]\n        elif cmd == 'next':\n            if not waiting:\n                out.append('nobody')\n            else:\n                best = None\n                bk = None\n                for name, (p, jt) in waiting.items():\n                    k = (-p, jt)\n                    if bk is None or k < bk:\n                        bk = k\n                        best = name\n                del waiting[best]\n                out.append(best)\n    out.append('waiting %d' % len(waiting))\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.019608,
+    "input": 2,
+    "cache_write": 1220,
+    "cache_read": 0,
+    "output": 492,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "0\nremove 1\nundo\nreverse 1 1\nmove 1 1\ninsert 1 5\nundo\nundo",
+   "output": "invalid\ninvalid\ninvalid\ninvalid\n5\nempty\ninvalid"
+  },
+  {
+   "input": "3 1 2 3\nreverse 1 3\nundo\nundo\ninsert 4 0\nmove 4 1\nmove 1 1\nundo\nundo\nundo\nundo",
+   "output": "3 2 1\n1 2 3\ninvalid\n1 2 3 0\n0 1 2 3\n0 1 2 3\n0 1 2 3\n1 2 3 0\n1 2 3\ninvalid"
+  },
+  {
+   "input": "2 10 20\nremove 3\nremove 1\nundo\nreverse 2 1\ninsert 0 5\ninsert 3 5\nmove 1 4\nmove 1 3\nundo\nundo\nundo",
+   "output": "invalid\n20\n10 20\ninvalid\ninvalid\n10 20 5\ninvalid\n20 5 10\n10 20 5\n10 20\ninvalid"
+  },
+  {
+   "input": "1 5\ninsert 1 7\ninsert 3 8\nundo\nremove 1\nundo\nundo\nundo",
+   "output": "7 5\n7 5 8\n7 5\n5\n7 5\n5\ninvalid"
+  },
+  {
+   "input": "5 1 2 3 4 5\nmove 2 4\nmove 5 1\nreverse 2 4\nreverse 3 3\nundo\nundo\nmove 1 6\nmove 6 1\nmove 0 1",
+   "output": "1 3 4 2 5\n5 1 3 4 2\n5 4 3 1 2\n5 4 3 1 2\n5 4 3 1 2\n5 1 3 4 2\ninvalid\ninvalid\ninvalid"
+  },
+  {
+   "input": "3 -1 -2 -3\nremove 2\ninsert 1 -9\nreverse 1 2\nundo\nundo\nundo\nundo",
+   "output": "-1 -3\n-9 -1 -3\n-1 -9 -3\n-9 -1 -3\n-1 -3\n-1 -2 -3\ninvalid"
+  },
+  {
+   "input": "1 42\nmove 1 1\nreverse 1 1\nreverse 1 2\nundo\nundo\nundo\nremove 1\ninsert 2 1\ninsert 1 1",
+   "output": "42\n42\ninvalid\n42\n42\ninvalid\nempty\ninvalid\n1"
+  },
+  {
+   "input": "4 1 2 3 4\nreverse 3 2\nreverse 2 3\nremove -1\nremove 4\nremove 3\nremove 2\nremove 1\nundo\nundo\nundo\nundo\nundo\nundo",
+   "output": "invalid\n1 3 2 4\ninvalid\n1 3 2\n1 3\n1\nempty\n1\n1 3\n1 3 2\n1 3 2 4\n1 2 3 4\ninvalid"
+  },
+  {
+   "input": "6 1 1 2 2 3 3\nreverse 1 6\nmove 3 6\ninsert 7 9\nmove 7 1\nundo\nundo",
+   "output": "3 3 2 2 1 1\n3 3 2 1 1 2\n3 3 2 1 1 2 9\n9 3 3 2 1 1 2\n3 3 2 1 1 2 9\n3 3 2 1 1 2"
+  },
+  {
+   "input": "0\ninsert 1 1\ninsert 1 2\ninsert 3 3\nreverse 1 3\nundo\nundo\nundo\nundo\nundo",
+   "output": "1\n2 1\n2 1 3\n3 1 2\n2 1 3\n2 1\n1\nempty\ninvalid"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"0\\nremove 1\\nundo\\nreverse 1 1\\nmove 1 1\\ninsert 1 5\\nundo\\nundo\",\"output\":\"invalid\\ninvalid\\ninvalid\\ninvalid\\n5\\nempty\\ninvalid\"},\n{\"input\":\"3 1 2 3\\nreverse 1 3\\nundo\\nundo\\ninsert 4 0\\nmove 4 1\\nmove 1 1\\nundo\\nundo\\nundo\\nundo\",\"output\":\"3 2 1\\n1 2 3\\ninvalid\\n1 2 3 0\\n0 1 2 3\\n0 1 2 3\\n0 1 2 3\\n1 2 3 0\\n1 2 3\\ninvalid\"},\n{\"input\":\"2 10 20\\nremove 3\\nremove 1\\nundo\\nreverse 2 1\\ninsert 0 5\\ninsert 3 5\\nmove 1 4\\nmove 1 3\\nundo\\nundo\\nundo\",\"output\":\"invalid\\n20\\n10 20\\ninvalid\\ninvalid\\n10 20 5\\ninvalid\\n20 5 10\\n10 20 5\\n10 20\\ninvalid\"},\n{\"input\":\"1 5\\ninsert 1 7\\ninsert 3 8\\nundo\\nremove 1\\nundo\\nundo\\nundo\",\"output\":\"7 5\\n7 5 8\\n7 5\\n5\\n7 5\\n5\\ninvalid\"},\n{\"input\":\"5 1 2 3 4 5\\nmove 2 4\\nmove 5 1\\nreverse 2 4\\nreverse 3 3\\nundo\\nundo\\nmove 1 6\\nmove 6 1\\nmove 0 1\",\"output\":\"1 3 4 2 5\\n5 1 3 4 2\\n5 4 3 1 2\\n5 4 3 1 2\\n5 4 3 1 2\\n5 1 3 4 2\\ninvalid\\ninvalid\\ninvalid\"},\n{\"input\":\"3 -1 -2 -3\\nremove 2\\ninsert 1 -9\\nreverse 1 2\\nundo\\nundo\\nundo\\nundo\",\"output\":\"-1 -3\\n-9 -1 -3\\n-1 -9 -3\\n-9 -1 -3\\n-1 -3\\n-1 -2 -3\\ninvalid\"},\n{\"input\":\"1 42\\nmove 1 1\\nreverse 1 1\\nreverse 1 2\\nundo\\nundo\\nundo\\nremove 1\\ninsert 2 1\\ninsert 1 1\",\"output\":\"42\\n42\\ninvalid\\n42\\n42\\ninvalid\\nempty\\ninvalid\\n1\"},\n{\"input\":\"4 1 2 3 4\\nreverse 3 2\\nreverse 2 3\\nremove -1\\nremove 4\\nremove 3\\nremove 2\\nremove 1\\nundo\\nundo\\nundo\\nundo\\nundo\\nundo\",\"output\":\"invalid\\n1 3 2 4\\ninvalid\\n1 3 2\\n1 3\\n1\\nempty\\n1\\n1 3\\n1 3 2\\n1 3 2 4\\n1 2 3 4\\ninvalid\"},\n{\"input\":\"6 1 1 2 2 3 3\\nreverse 1 6\\nmove 3 6\\ninsert 7 9\\nmove 7 1\\nundo\\nundo\",\"output\":\"3 3 2 2 1 1\\n3 3 2 1 1 2\\n3 3 2 1 1 2 9\\n9 3 3 2 1 1 2\\n3 3 2 1 1 2 9\\n3 3 2 1 1 2\"},\n{\"input\":\"0\\ninsert 1 1\\ninsert 1 2\\ninsert 3 3\\nreverse 1 3\\nundo\\nundo\\nundo\\nundo\\nundo\",\"output\":\"1\\n2 1\\n2 1 3\\n3 1 2\\n2 1 3\\n2 1\\n1\\nempty\\ninvalid\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.03959,
+    "input": 2,
+    "cache_write": 1339,
+    "cache_read": 0,
+    "output": 3423,
+    "thinking": 2097
+   }
+  }
+ ]
+}

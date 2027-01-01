@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "interface Item {\n  stock: number;\n  sold: number;\n  returned: number;\n  delivered: boolean;\n}\n\nfunction main(data: string): void {\n  const items = new Map<string, Item>();\n  let refused = 0;\n\n  const getItem = (name: string): Item => {\n    let it = items.get(name);\n    if (it === undefined) {\n      it = { stock: 0, sold: 0, returned: 0, delivered: false };\n      items.set(name, it);\n    }\n    return it;\n  };\n\n  for (const line of data.split(\"\\n\")) {\n    const t = line.trim();\n    if (t.length === 0) {\n      continue;\n    }\n    const parts = t.split(/\\s+/);\n    if (parts.length < 3) {\n      continue;\n    }\n    const cmd = parts[0];\n    const name = parts[1];\n    const n = Number(parts[2]);\n    const it = getItem(name);\n\n    if (cmd === \"deliver\") {\n      it.stock += n;\n      it.delivered = true;\n    } else if (cmd === \"sell\") {\n      if (it.stock < n) {\n        refused++;\n      } else {\n        it.stock -= n;\n        it.sold += n;\n      }\n    } else if (cmd === \"return\") {\n      if (it.returned + n > it.sold) {\n        refused++;\n      } else {\n        it.returned += n;\n        it.stock += n;\n      }\n    }\n  }\n\n  const names = Array.from(items.keys()).filter((k) => {\n    const it = items.get(k);\n    return it !== undefined && it.delivered;\n  });\n  names.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));\n\n  const out: string[] = [];\n  for (const name of names) {\n    const it = items.get(name);\n    if (it === undefined) {\n      continue;\n    }\n    out.push(`${name} ${it.stock} ${it.sold - it.returned}`);\n  }\n  out.push(`refused ${refused}`);\n  process.stdout.write(out.join(\"\\n\") + \"\\n\");\n}\n\nlet input = \"\";\nprocess.stdin.setEncoding(\"utf8\");\nprocess.stdin.on(\"data\", (chunk: string) => {\n  input += chunk;\n});\nprocess.stdin.on(\"end\", () => {\n  main(input);\n});\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001402,
+    "input": 2,
+    "cache_write": 1251,
+    "cache_read": 0,
+    "output": 2303,
+    "thinking": 1382
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

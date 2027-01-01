@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "int indexOfName(ref List<String> names, ref String name) {\n    for (int i = 0; i < names.length; i++) {\n        if (names[i] == name) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    mut List<String> names = [];\n    mut List<int> prios = [];\n    mut List<int> seqs = [];\n    mut int counter = 0;\n    for (ref String raw : lines) {\n        String line = trim(ref raw);\n        if (countBytes(ref line) == 0) {\n            continue;\n        }\n        List<String> parts = split(ref line, \" \");\n        if (parts[0] == \"add\") {\n            int p = parseInt(ref parts[2])?;\n            int idx = indexOfName(ref names, ref parts[1]);\n            if (idx >= 0) {\n                print(\"refused\");\n            } else {\n                add(mut ref names, copy(ref parts[1]));\n                add(mut ref prios, p);\n                add(mut ref seqs, counter);\n                counter += 1;\n            }\n        } else if (parts[0] == \"change\") {\n            int p = parseInt(ref parts[2])?;\n            int idx = indexOfName(ref names, ref parts[1]);\n            if (idx < 0) {\n                print(\"refused\");\n            } else {\n                prios[idx] = p;\n            }\n        } else if (parts[0] == \"leave\") {\n            int idx = indexOfName(ref names, ref parts[1]);\n            if (idx < 0) {\n                print(\"refused\");\n            } else {\n                removeAt(mut ref names, idx);\n                removeAt(mut ref prios, idx);\n                removeAt(mut ref seqs, idx);\n            }\n        } else if (parts[0] == \"next\") {\n            mut int best = -1;\n            for (int i = 0; i < names.length; i++) {\n                if (best < 0) {\n                    best = i;\n                } else if (prios[i] > prios[best]) {\n                    best = i;\n                } else if (prios[i] == prios[best] && seqs[i] < seqs[best]) {\n                    best = i;\n                }\n            }\n            if (best < 0) {\n                print(\"nobody\");\n            } else {\n                print(ref names[best]);\n                removeAt(mut ref names, best);\n                removeAt(mut ref prios, best);\n                removeAt(mut ref seqs, best);\n            }\n        }\n    }\n    print(\"waiting \" + toString(names.length));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.02383,
+    "input": 2,
+    "cache_write": 1052,
+    "cache_read": 15280,
+    "output": 1809,
+    "thinking": 964
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

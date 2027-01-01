@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "0\n1\n",
+   "output": "bad\nI\nsum 1"
+  },
+  {
+   "input": "400\n900\n40\n90\n",
+   "output": "CD\nCM\nXL\nXC\nsum 1430"
+  },
+  {
+   "input": "MMMM\nMMM\n",
+   "output": "bad\nMMM\nsum 3000"
+  },
+  {
+   "input": "mcm\nCM\n",
+   "output": "bad\nCM\nsum 900"
+  },
+  {
+   "input": "XLII\n42\n",
+   "output": "42\nXLII\nsum 84"
+  },
+  {
+   "input": "-1\n-3999\n",
+   "output": "bad\nbad\nsum 0"
+  },
+  {
+   "input": "VV\nIIX\nVX\nXIIX\nIL\nMCMC\n",
+   "output": "bad\nbad\nbad\nbad\nbad\nbad\nsum 0"
+  },
+  {
+   "input": "MCMXCIX\n1999\n",
+   "output": "1999\nMCMXCIX\nsum 3998"
+  },
+  {
+   "input": "3888\nMMMDCCCLXXXVIII\n",
+   "output": "MMMDCCCLXXXVIII\n3888\nsum 7776"
+  },
+  {
+   "input": "3999\nMMMCMXCIX\nMMMCMXCIXX\n",
+   "output": "MMMCMXCIX\n3999\nbad\nsum 7998"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"0\\n1\\n\",\n    \"output\": \"bad\\nI\\nsum 1\"\n  },\n  {\n    \"input\": \"400\\n900\\n40\\n90\\n\",\n    \"output\": \"CD\\nCM\\nXL\\nXC\\nsum 1430\"\n  },\n  {\n    \"input\": \"MMMM\\nMMM\\n\",\n    \"output\": \"bad\\nMMM\\nsum 3000\"\n  },\n  {\n    \"input\": \"mcm\\nCM\\n\",\n    \"output\": \"bad\\nCM\\nsum 900\"\n  },\n  {\n    \"input\": \"XLII\\n42\\n\",\n    \"output\": \"42\\nXLII\\nsum 84\"\n  },\n  {\n    \"input\": \"-1\\n-3999\\n\",\n    \"output\": \"bad\\nbad\\nsum 0\"\n  },\n  {\n    \"input\": \"VV\\nIIX\\nVX\\nXIIX\\nIL\\nMCMC\\n\",\n    \"output\": \"bad\\nbad\\nbad\\nbad\\nbad\\nbad\\nsum 0\"\n  },\n  {\n    \"input\": \"MCMXCIX\\n1999\\n\",\n    \"output\": \"1999\\nMCMXCIX\\nsum 3998\"\n  },\n  {\n    \"input\": \"3888\\nMMMDCCCLXXXVIII\\n\",\n    \"output\": \"MMMDCCCLXXXVIII\\n3888\\nsum 7776\"\n  },\n  {\n    \"input\": \"3999\\nMMMCMXCIX\\nMMMCMXCIXX\\n\",\n    \"output\": \"MMMCMXCIX\\n3999\\nbad\\nsum 7998\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001161,
+    "input": 2,
+    "cache_write": 1161,
+    "cache_read": 0,
+    "output": 1857,
+    "thinking": 1326
+   }
+  }
+ ]
+}

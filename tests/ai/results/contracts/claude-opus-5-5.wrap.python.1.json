@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    if not data or data[0].strip() == '':\n        return\n    W = int(data[0].strip())\n    paras = []\n    cur = []\n    for line in data[1:]:\n        words = line.replace('\\r', '').split()\n        if words:\n            cur.extend(words)\n        else:\n            if cur:\n                paras.append(cur)\n                cur = []\n    if cur:\n        paras.append(cur)\n\n    out_blocks = []\n    for words in paras:\n        lines = []\n        line = \"\"\n        for w in words:\n            if len(w) > W:\n                if line:\n                    lines.append(line)\n                    line = \"\"\n                i = 0\n                while len(w) - i > W:\n                    lines.append(w[i:i + W])\n                    i += W\n                rest = w[i:]\n                if len(rest) == W:\n                    lines.append(rest)\n                    line = \"\"\n                else:\n                    line = rest\n            else:\n                if not line:\n                    line = w\n                elif len(line) + 1 + len(w) <= W:\n                    line += \" \" + w\n                else:\n                    lines.append(line)\n                    line = w\n        if line:\n            lines.append(line)\n        out_blocks.append(\"\\n\".join(lines))\n    if out_blocks:\n        sys.stdout.write(\"\\n\\n\".join(out_blocks) + \"\\n\")\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.030176,
+    "input": 2,
+    "cache_write": 1171,
+    "cache_read": 0,
+    "output": 1040,
+    "thinking": 289
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

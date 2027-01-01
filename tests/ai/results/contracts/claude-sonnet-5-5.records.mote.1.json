@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "records",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "struct Rec {\n    String name;\n    int age;\n    int points;\n}\n\nint fieldId(ref String rule) {\n    String f = slice(ref rule, 1, countChars(ref rule));\n    if (f == \"name\") {\n        return 0;\n    }\n    if (f == \"age\") {\n        return 1;\n    }\n    return 2;\n}\n\nint dirOf(ref String rule) {\n    if (slice(ref rule, 0, 1) == \"-\") {\n        return -1;\n    }\n    return 1;\n}\n\nint cmpField(ref Rec a, ref Rec b, int f) {\n    if (f == 0) {\n        if (a.name < b.name) {\n            return -1;\n        }\n        if (a.name > b.name) {\n            return 1;\n        }\n        return 0;\n    }\n    if (f == 1) {\n        if (a.age < b.age) {\n            return -1;\n        }\n        if (a.age > b.age) {\n            return 1;\n        }\n        return 0;\n    }\n    if (a.points < b.points) {\n        return -1;\n    }\n    if (a.points > b.points) {\n        return 1;\n    }\n    return 0;\n}\n\nint cmp(ref Rec a, ref Rec b, int f1, int d1, int f2, int d2) {\n    int c = cmpField(ref a, ref b, f1) * d1;\n    if (c != 0) {\n        return c;\n    }\n    return cmpField(ref a, ref b, f2) * d2;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    List<String> head = split(trim(ref lines[0]), \" \");\n    String r1 = copy(ref head[0]);\n    String r2 = copy(ref head[1]);\n    int f1 = fieldId(ref r1);\n    int d1 = dirOf(ref r1);\n    int f2 = fieldId(ref r2);\n    int d2 = dirOf(ref r2);\n\n    mut List<Rec> recs = [];\n    for (int i = 1; i < lines.length; i++) {\n        String line = trim(ref lines[i]);\n        if (countChars(ref line) == 0) {\n            continue;\n        }\n        List<String> parts = split(ref line, \" \");\n        int age = parseInt(ref parts[1])?;\n        int points = parseInt(ref parts[2])?;\n        add(mut ref recs, Rec { name: copy(ref parts[0]), age: age, points: points });\n    }\n\n    for (int i = 1; i < recs.length; i++) {\n        mut int j = i;\n        while (j > 0 && cmp(ref recs[j - 1], ref recs[j], f1, d1, f2, d2) > 0) {\n            swap(mut ref recs, j - 1, j);\n            j -= 1;\n        }\n    }\n\n    if (recs.length == 0) {\n        print(\"first: none\");\n        return Ok();\n    }\n\n    mut String out = \"first:\";\n    for (int i = 0; i < recs.length; i++) {\n        print(recs[i].name + \" \" + toString(recs[i].age) + \" \" + toString(recs[i].points));\n    }\n    for (int i = 0; i < recs.length; i++) {\n        if (cmp(ref recs[0], ref recs[i], f1, d1, f2, d2) == 0) {\n            out += \" \" + recs[i].name;\n        }\n    }\n    print(ref out);\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.03305,
+    "input": 2,
+    "cache_write": 1032,
+    "cache_read": 15280,
+    "output": 2739,
+    "thinking": 1613
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}
