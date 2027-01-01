@@ -27,6 +27,7 @@ long total(ref List<Item> items) {      // borrows the list, to read it
 | How programs are written | [Syntax](docs/SYNTAX.md). Section 2 shows the language on one page |
 | Why the language is the way it is | [Design](docs/DESIGN.md) |
 | What happens next, and what is undecided | [Roadmap](docs/ROADMAP.md) |
+| How small and fast it is, next to Rust, Go and C | [Measurements](docs/MEASUREMENTS.md) |
 | How the idea will be tested with AIs | [Step 0](docs/STEP0.md) |
 | How to download or build the compiler | [Building](docs/BUILDING.md) |
 | How the compiler should work, and what exists | [Compiler](docs/COMPILER.md) |

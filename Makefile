@@ -23,7 +23,7 @@ build/mote-compiler: compiler/mote.mt $(MODULES) $(RUNTIME) $(OLDER)
 	@mv build/second $@
 	@echo 'the compiler was built, and reproduces itself'
 
-.PHONY: test fuzz linux chain hooks package freeze clean
+.PHONY: test fuzz linux bench chain hooks package freeze clean
 test: build/mote-compiler
 	python3 tests/run.py
 	python3 tests/command.py
@@ -37,6 +37,10 @@ linux:
 	docker run --rm --network none -v "$(CURDIR)":/mote:ro python:3 sh -c 'mkdir /w && cd /mote && \
 		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime std tests /w && cd /w && \
 		make test && python3 tests/fuzz.py 1000'
+
+# Measures the compiler and its programs against Rust, Go and C, in a container.
+bench:
+	python3 tests/bench/bench.py
 
 # Rebuilds every stored compiler with the one before it, from the git history. See tests/chain.py.
 chain:

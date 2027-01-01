@@ -13,6 +13,7 @@ make            # bootstrap/<system> builds the compiler, which then rebuilds it
 make test       # run.py (compiler), command.py (bin/mote), reals.py (reading and printing doubles)
 make fuzz       # damaged programs, compared with what the compiler in bootstrap/ makes
 make linux      # build, test and fuzz on Linux in Docker
+make bench      # size, memory and speed against Rust, Go and C in Docker; update docs/MEASUREMENTS.md with what it prints
 make chain      # rebuild every stored compiler from the git history
 make freeze     # test, then store the current compiler in bootstrap/ for both systems
 make hooks      # once in each clone: turns on the git hooks

@@ -18,7 +18,8 @@ The compiler makes executable files itself, for macOS and Linux on 64-bit Intel.
 
 **Next, in this order:**
 
-1. **Step 7:** measure the size of programs, their memory and the time to compile, against Rust, Go and C.
+1. **Step 7, done:** the size of programs, their memory and the time to compile, against Rust, Go and C. `MEASUREMENTS.md` has
+   the results. Mote is small and compiles fast, but its machine code is long and slow.
 2. **Step 8:** write, compile and run programs in memory only, on Linux first.
 3. **Step 5, the rest:** permissions, then networking, until a small HTTP server works.
 4. **Step 6:** tasks, so that a server can answer many requests at once.
@@ -35,8 +36,8 @@ The test of contracts is paused, and can go on from its saved results. Step 2 is
 | 4 | Self-hosting | done |
 | 5 | Modules and permissions, then files and networking | modules work, with `import` and `public` |
 | 6 | Tasks | not started |
-| 7 | Measurements against other languages | next |
-| 8 | Working without a disk | not started |
+| 7 | Measurements against other languages | done, `make bench` repeats them |
+| 8 | Working without a disk | next |
 | 9 | ARM processors | not started |
 
 ## 2. Steps
@@ -164,7 +165,7 @@ These come from `AGENTIC_AI.md`.
 
 **Purpose**
 - Decided on 2027-01-01: programs for servers and edge devices first, and code by AI agents second.
-- How small is small enough? Set marks for size, memory and time to compile after step 7.
+- How small is small enough? There are no marks yet for size, memory and time to compile. `MEASUREMENTS.md` shows where Mote is.
 
 **Trust**
 - Who writes the contracts: a person, a second AI, or the same one with a person's approval?

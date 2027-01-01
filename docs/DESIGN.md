@@ -30,14 +30,14 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
 | Goal | Means | State |
 |---|---|---|
 | **Simple** | Few rules, and one way to write each thing | small, but ownership must be learned |
-| **Small programs** | A small executable file that needs nothing else | works: about 25 KB for the smallest on macOS |
-| **Little memory** | No garbage collector, and no large runtime | works for small programs, larger ones are not measured |
-| **Fast compiling** | Too short to notice | works: about 0.1 seconds for a small program |
+| **Small programs** | A small executable file that needs nothing else | works: 24 KB for the smallest. Larger programs have about three times the machine code of C |
+| **Little memory** | No garbage collector, and no large runtime | works for small programs, but text and growing lists need more than in C or Rust |
+| **Fast compiling** | Too short to notice | works: about 0.05 seconds for a small program, and 0.5 for 1,000 functions |
 | **Memory safe** | No program can read or write memory that is not its own, or that was freed | works, as far as the compiler has no mistakes |
 | **Servers and edge devices** | Networking, files, many tasks at once, and ARM processors | missing |
 | **No disk needed** | Write, compile and run a program in memory only. `mote build` still makes the same file as always | missing, see "Working without a disk" |
 
-These figures are from two small programs on one Mac. A fair comparison with other languages is the next step in `ROADMAP.md`.
+`MEASUREMENTS.md` compares Mote with Rust, Go and C.
 
 ### What the purpose rules out
 
