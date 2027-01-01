@@ -36,6 +36,7 @@ test: all
 	python3 tests/run.py
 	python3 tests/command.py
 	python3 tests/reals.py
+	python3 tests/network.py
 
 fuzz: build/mote-compiler
 	python3 tests/fuzz.py

@@ -3,7 +3,7 @@
 # always runs with a limit on time and memory.
 
 usage='usage: mote check [--json] file.mt       only look for mistakes
-       mote run   [--json] file.mt       compile and run; the program reads standard input
+       mote run   [--json] [--allow power] file.mt   compile and run; the program reads standard input
        mote build [--json] file.mt -o program
        mote outline [--json] file.mt     show what other files can use of it, or of std/strings
        mote version
@@ -11,7 +11,11 @@ usage='usage: mote check [--json] file.mt       only look for mistakes
 With `-` instead of a file, the program itself comes from standard input, and has no input of its own.
 `run` writes nothing to a disk.
 --json gives mistakes, and the reason why a program stopped, as JSON.
-MOTE_SECONDS (10) and MOTE_MEGABYTES (512) limit a program that is run.
+--allow lets a program do what it otherwise may not. It can be given several times:
+  listen:8080          be a server on this port, for programs on this computer only
+  listen-public:8080   the same, for everyone who can reach this computer
+A program that `build` made gets the same from MOTE_ALLOW, with commas between the powers.
+MOTE_SECONDS (10, or no limit for a server) and MOTE_MEGABYTES (512) limit a program that is run.
 
 Exit codes: 0 success, 1 the program returned Fail, 2 the program was stopped,
             3 the program has mistakes and was not run, 4 something else went wrong.'
@@ -46,10 +50,26 @@ esac
 format=text
 file=
 output=
+allow=
 while [ $# -gt 0 ]; do
     case $1 in
     --json) format=json ;;
     -o) [ $# -gt 1 ] || fail 'a name is missing after -o'; output=$2; shift ;;
+    --allow)
+        [ $# -gt 1 ] || fail 'a power is missing after --allow'
+        [ "$action" = run ] || fail 'only `mote run` takes --allow'
+        port=${2#*:}
+        case $2 in
+        listen:* | listen-public:*) ;;
+        *) fail 'the powers are listen:PORT and listen-public:PORT' ;;
+        esac
+        case $port in
+        '' | 0* | *[!0-9]* | ??????*) fail 'the port must be a number from 1 to 65535' ;;
+        esac
+        [ "$port" -le 65535 ] || fail 'the port must be a number from 1 to 65535'
+        allow=$allow${allow:+,}$2
+        shift
+        ;;
     -?*) echo "$usage" >&2; exit 4 ;;
     *) [ -z "$file" ] || fail 'give only one file'; file=$1 ;;
     esac
@@ -186,7 +206,10 @@ fi
 [ -x "$lib/mote-start" ] || fail 'the helper that starts programs has not been built: run make'
 MOTE_JSON=0
 [ "$format" = json ] && MOTE_JSON=1
-export MOTE_JSON MOTE_SECONDS="${MOTE_SECONDS:-10}" MOTE_MEGABYTES="${MOTE_MEGABYTES:-512}"
+# Only --allow counts here, so that nothing is allowed by a setting that was forgotten.
+seconds=10
+[ -z "$allow" ] || seconds=0
+export MOTE_ALLOW="$allow" MOTE_JSON MOTE_SECONDS="${MOTE_SECONDS:-$seconds}" MOTE_MEGABYTES="${MOTE_MEGABYTES:-512}"
 exec 3<&0
 compile 2>/dev/null 3<&- | "$lib/mote-start"
 code=$?

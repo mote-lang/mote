@@ -1,7 +1,7 @@
 # Mote: design and direction
 
 Written 2026-12-30, updated 2026-12-31. The language of `SYNTAX.md` works, and its compiler is written
-in Mote. Permissions, tasks and the sandbox do not exist yet. This document records what has been
+in Mote. Permissions exist for servers only. Tasks and the sandbox do not exist yet. This document records what has been
 decided about the language, what is proposed, and why.
 
 Mote is a simple, memory-safe language for servers and edge devices. Its programs should be small, need little memory
@@ -34,7 +34,7 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
 | **Little memory** | No garbage collector, and no large runtime | works for small programs, but text and growing lists need more than in C or Rust |
 | **Fast compiling** | Too short to notice | works: about 0.05 seconds for a small program, and 0.25 for 1,000 functions |
 | **Memory safe** | No program can read or write memory that is not its own, or that was freed | works, as far as the compiler has no mistakes |
-| **Servers and edge devices** | Networking, files, many tasks at once, and ARM processors | missing |
+| **Servers and edge devices** | Networking, files, many tasks at once, and ARM processors | a small web server works: see "Permissions". The rest is missing |
 | **No disk needed** | Write, compile and run a program in memory only. `mote build` still makes the same file as always | works: see "Working without a disk" |
 
 `MEASUREMENTS.md` compares Mote with Rust, Go and C.
@@ -271,3 +271,18 @@ two separate parts:
    was not declared.
 2. **Someone else grants.** The approval is kept outside the source, where the agent cannot write,
    and is given when the program is run. The operating system enforces it too.
+
+**Built on 2027-01-01, for the first power: being a server.**
+
+| Decision | Why |
+|---|---|
+| The import is the declaration. `import std/http;` is the only way to the network | Nothing new to learn, and every file that uses it shows it at the top |
+| The raw functions, such as `netListen`, can be called only from `std/` | A program never holds a socket, so it cannot forge, leak or forget one |
+| Allowed with `mote run --allow listen:8080`, or `MOTE_ALLOW` for a program that was built | It is outside the source, and names the port |
+| `listen` is for this computer only, and `listen-public` for all | Opening a program to the world is a separate step |
+| `mote run` ignores a `MOTE_ALLOW` that is already set | Nothing is allowed by a setting that was forgotten |
+| Not being allowed is a `Fail` and not a stop | The program can say what it needs |
+| `http.serve` calls a function for each request | Tasks can later answer several at once without a change to programs |
+
+**Missing:** the operating system does not enforce it yet. The runtime refuses, so a mistake in the compiler could get around it.
+That is step 2 of the roadmap. Connecting to other servers and using files will need powers of their own.

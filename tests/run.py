@@ -141,7 +141,7 @@ for name in "bad", "imports":
     check(f"modules/{name}", code == 1 and set(found) == set(expected),
           f"missing {[e for e in expected if e not in found]}, extra {[e for e in found if e not in expected]}")
 
-for part in "strings", "lists":
+for part in "strings", "lists", "http":
     public = set(re.findall(r"^public .*?(\w+)(?:<[^>]*>)?\(", dict(LIBRARY)[f"std/{part}"].decode(), re.M))
     known = set(re.findall(r"\w+", re.search(rf"String {part} = (.*?);", (ROOT / "compiler/library.mt").read_text(), re.S)[1]))
     listed = set(re.findall(rf"^\| `{part}\.(\w+)\(", (ROOT / "docs/SYNTAX.md").read_text(), re.M))

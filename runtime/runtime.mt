@@ -1294,6 +1294,157 @@ Result<List<byte>> $readBytes() {
     return Ok(bytes);
 }
 
+// ---- Network ----
+// Only the library can call these. A program may listen only if whoever started it allowed that.
+
+// Is `what` in the setting MOTE_ALLOW, which has words with commas between them?
+boolean $allowed(ref String what) {
+    long stack = $load8($global(15));
+    String name = "MOTE_ALLOW=";
+    long q = $load8($address(ref name));
+    long n = name.$length;
+    for (long at = stack + ($load8(stack) + 2) * 8; $load8(at) != 0; at += 8) {
+        long p = $load8(at);
+        mut long i = 0;
+        while (i < n && $load1(p + i) == $load1(q + i)) { i += 1; }
+        if (i < n) { continue; }
+        mut long size = n;
+        while ($load1(p + size) != 0) { size += 1; }
+        String given = $text(p + n, size - n);
+        for (ref String word : $split(ref given, ",", 0)) {
+            if (word == what) { return true; }
+        }
+    }
+    return false;
+}
+
+// Sets an option of a socket to one or two numbers.
+void $option(int socket, long level, long name, long value, long size) {
+    long p = $allocate(16);
+    $store8(p, value);
+    $store8(p + 8, 0);
+    mut long call = 105;
+    if ($linux()) { call = 54; }
+    $system(call, socket, level, name, p, size, 0);
+    $free(p, 16);
+}
+
+// Writing to someone who has left would otherwise end the program with a signal. The write fails all the same.
+void $ignoreLeaving() {
+    long p = $allocate(32);
+    $fill(p, 0, 32);
+    $store8(p, 1);
+    if ($linux()) { $system(13, 13, p, 0, 8, 0, 0); } else { $system(46, 13, p, 0, 0, 0, 0); }
+    $free(p, 32);
+}
+
+Result<int> $netListen(int port) {
+    String words = "listen:" + $fromLong(port);
+    boolean everywhere = $allowed("listen-public:" + $fromLong(port));
+    if (!everywhere && !$allowed(ref words)) {
+        return Fail("the program may not listen on port " + $fromLong(port) + ". Whoever starts it can allow it: --allow " + words);
+    }
+    if (port < 1 || port > 65535) { return Fail("there is no port " + $fromLong(port)); }
+    mut long open = 97;
+    mut long bind = 104;
+    mut long listen = 106;
+    if ($linux()) {
+        open = 41;
+        bind = 49;
+        listen = 50;
+    }
+    long socket = $system(open, 2, 1, 0, 0, 0, 0);
+    if (socket < 0) { return Fail("the system gives no socket"); }
+    $ignoreLeaving();
+    // After a restart, the port can be used again at once.
+    if ($linux()) { $option(toInt(socket), 1, 2, 1, 4); } else { $option(toInt(socket), 65535, 4, 1, 4); }
+    long p = $allocate(16);
+    $fill(p, 0, 16);
+    if ($linux()) {
+        $store1(p, 2);
+    } else {
+        $store1(p, 16);
+        $store1(p + 1, 2);
+    }
+    $store1(p + 2, port / 256);
+    $store1(p + 3, port % 256);
+    if (!everywhere) {                      // 127.0.0.1: only programs on the same computer
+        $store1(p + 4, 127);
+        $store1(p + 7, 1);
+    }
+    mut long result = $system(bind, socket, p, 16, 0, 0, 0);
+    $free(p, 16);
+    if (result == 0) { result = $system(listen, socket, 128, 0, 0, 0, 0); }
+    if (result != 0) {
+        $netClose(toInt(socket));
+        return Fail("port " + $fromLong(port) + " cannot be used. Another program may have it");
+    }
+    return Ok(toInt(socket));
+}
+
+// Waits for the next connection. Nobody can keep it waiting for data for more than 5 seconds at a time.
+Result<int> $netAccept(int listener) {
+    mut long call = 30;
+    mut long gone = -53;                    // the other side left before we came to it
+    if ($linux()) {
+        call = 43;
+        gone = -103;
+    }
+    while (true) {
+        long socket = $system(call, listener, 0, 0, 0, 0, 0);
+        if (socket == -4 || socket == gone) { continue; }
+        if (socket < 0) { return Fail("no more connections can be taken"); }
+        if ($linux()) {
+            $option(toInt(socket), 1, 20, 5, 16);
+            $option(toInt(socket), 1, 21, 5, 16);
+        } else {
+            $option(toInt(socket), 65535, 4102, 5, 16);
+            $option(toInt(socket), 65535, 4101, 5, 16);
+        }
+        return Ok(toInt(socket));
+    }
+    return Fail("");
+}
+
+// Up to `most` bytes, or none if the other side has sent everything.
+Result<List<byte>> $netRead(int socket, int most) {
+    mut long call = 29;
+    if ($linux()) { call = 45; }
+    long p = $allocate(most);
+    mut long n = -4;
+    while (n == -4) { n = $system(call, socket, p, most, 0, 0, 0); }
+    if (n < 0) {
+        $free(p, most);
+        return Fail("nothing came in time");
+    }
+    mut List<byte> bytes = [];
+    $store8($address(ref bytes), p);
+    $store4($address(ref bytes) + 8, n);
+    $store4($address(ref bytes) + 12, most);
+    return Ok(bytes);
+}
+
+boolean $netWrite(int socket, ref List<byte> bytes) {
+    mut long call = 133;
+    if ($linux()) { call = 44; }
+    mut long p = $load8($address(ref bytes));
+    mut long left = bytes.length;
+    while (left > 0) {
+        long n = $system(call, socket, p, left, 0, 0, 0);
+        if (n == -4) { continue; }
+        if (n <= 0) { return false; }
+        p += n;
+        left -= n;
+    }
+    return true;
+}
+
+void $netClose(int socket) {
+    mut long call = 6;
+    if ($linux()) { call = 3; }
+    $system(call, socket, 0, 0, 0, 0, 0);
+}
+
 // ---- Starting and ending ----
 
 // Finds `name=number` among the settings, which are texts that end with a zero byte.

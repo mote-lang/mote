@@ -10,7 +10,7 @@ with no C compiler, assembler, linker or system library. ARM is not supported.
 
 ```sh
 make            # bootstrap/<system> builds the compiler, which then rebuilds itself and must give the same bytes
-make test       # run.py (compiler), command.py (bin/mote), reals.py (reading and printing doubles)
+make test       # run.py (compiler), command.py (bin/mote), reals.py (reading and printing doubles), network.py (std/http)
 make fuzz       # damaged programs, compared with what the compiler in bootstrap/ makes
 make linux      # build, test and fuzz on Linux in Docker
 make bench      # size, memory and speed against Rust, Go and C in Docker; update docs/MEASUREMENTS.md with what it prints
@@ -77,7 +77,8 @@ The checker and the generator must visit expressions in the same order, or owner
 use raw memory: the lexer accepts names that start with `$` only there, and that is the whole safety barrier. The memory
 layouts at its top must match `sizeOf`, `caseSpot` and `nativePlace` in the compiler.
 
-**`std/`** is the library that programs import, `std/strings` and `std/lists`, in ordinary Mote. `bin/mote` takes these files from
+**`std/`** is the library that programs import, `std/strings`, `std/lists` and `std/http`, in ordinary Mote. Only its files may call the
+built-in functions in `libraryMarks`, which reach the network, and the runtime asks `$allowed` first. `bin/mote` takes these files from
 here and never from the program's folder. A new function there also goes into `compiler/library.mt`, which lets
 errors point to it, and into section 19 of `docs/SYNTAX.md`. `run.py` checks that the three agree.
 

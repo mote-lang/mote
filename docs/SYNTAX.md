@@ -752,7 +752,7 @@ comments, without the bodies.
 ## 19. The library that comes with Mote
 
 It is written in ordinary Mote, in the folder `std/`, and a program imports the parts that it uses. Nothing has to be
-installed. It has two parts so far. `mote outline std/strings` and `mote outline std/lists` show them.
+installed. It has three parts so far, and `mote outline std/strings` shows one of them.
 
 ```java
 import std/strings;
@@ -805,6 +805,55 @@ It stops the program, and the message names the line of the call.
 | `lists.contains(ref list, ref x)` | says whether an item equals `x` |
 | `lists.unique(ref list)` | returns a new list with the first of all items that are equal, in the same order |
 | `lists.sortBy(mut ref list, before)` | puts the items in order. `before(ref a, ref b)` says whether `a` comes before `b`. Equal items keep their order. This works for every type |
+
+### `std/http`
+
+A web server. This one counts its visitors:
+
+```java
+import std/http;
+
+struct Counter { int visits; }
+
+http.Response answer(mut ref Counter counter, ref http.Request request) {
+    if (request.path == "/") {
+        counter.visits += 1;
+        return http.text(200, "visit " + toString(counter.visits) + "\n");
+    }
+    return http.text(404, "nothing here\n");
+}
+
+Result<void> main() {
+    mut Counter counter = Counter { visits: 0 };
+    return http.serve(8080, mut ref counter, answer);
+}
+```
+
+**A program may be a server only if whoever starts it allows that**, and for which port. Otherwise `http.serve` returns a `Fail`:
+
+```sh
+mote run --allow listen:8080 server.mt              # for programs on this computer only
+mote run --allow listen-public:8080 server.mt       # for everyone who can reach this computer
+MOTE_ALLOW=listen:8080 ./server                     # the same for a program that `mote build` made
+```
+
+| Function | Does |
+|---|---|
+| `http.serve(port, mut ref state, answer)` | waits for requests, and calls `answer(mut ref state, ref request)` for each. Returns `Result<void>`, but only if it cannot go on |
+| `http.text(status, body)` | makes a `Response` of plain text |
+| `http.html(status, body)` | the same for a page |
+| `http.json(status, body)` | the same for JSON, which the program writes itself |
+| `http.parameter(ref request, name)` | returns `Option<String>` with a value from the query: `pen` for `item` in `?item=pen&count=2` |
+
+- **A `Request`** has `method`, `path`, `query`, `headers` and `body`. The names of headers have small letters. `body` is a
+  `List<byte>`, which `fromBytes` turns into text.
+- **A `Response`** has `status`, `headers` and `body`. More headers are added with `put(mut ref response.headers, name, value)`.
+- **`state`** is kept between requests, in memory only. It can be of any type.
+- **One request after the other.** A slow `answer` makes all others wait, and so does a slow visitor: nobody can be silent for more
+  than 5 seconds, but one who sends a little every few seconds can hold the server much longer. Until Mote has
+  tasks, put a server such as nginx in front of it on the open internet. That is also needed for HTTPS.
+- A mistake in the program, such as a bad index, stops the whole server.
+- A request can have up to 16 KB of headers and 1 MB of body. What is wrong or too large is answered without calling `answer`.
 
 ## 20. Functions for any type
 

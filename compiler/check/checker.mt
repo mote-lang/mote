@@ -200,6 +200,18 @@ Map<String, String> builtinMarks() {
     return marks;
 }
 
+// Built-in functions that reach the network. Only the library that comes with Mote can call them, so a file that
+// uses the network shows it with `import std/http;`. Elsewhere these names mean nothing.
+Map<String, String> libraryMarks() {
+    mut Map<String, String> marks = Map {};
+    put(mut ref marks, "netListen", "v");
+    put(mut ref marks, "netAccept", "v");
+    put(mut ref marks, "netRead", "vv");
+    put(mut ref marks, "netWrite", "vr");
+    put(mut ref marks, "netClose", "v");
+    return marks;
+}
+
 void checkArgument(ref syntax.Tree p, mut ref messages.Errors errors, ref syntax.Item arg, ref String wanted,
                    long declared) {
     boolean named = parser.isPlace(ref p, arg.value);
@@ -313,6 +325,7 @@ Option<String> marksOf(ref Map<String, String> builtins, ref String name) {
 
 public void checkCalls(ref syntax.Tree p, mut ref Checker c, mut ref messages.Errors errors) {
     Map<String, String> builtins = builtinMarks();
+    Map<String, String> powers = libraryMarks();
     for (int k = p.calls.length - 1; k >= 0; k--) {
         int e = p.calls[k];
         mut List<String> marks = [];
@@ -336,7 +349,12 @@ public void checkCalls(ref syntax.Tree p, mut ref Checker c, mut ref messages.Er
                              visible(ref p, ref c, "function", p.exprs[e].at, ref prefix));
             continue;
         } else {
-            switch (marksOf(ref builtins, ref p.exprs[e].text)) {
+            mut Option<String> known = marksOf(ref builtins, ref p.exprs[e].text);
+            int file = messages.fileOf(p.exprs[e].at);
+            if (file > 0 && has(ref powers, ref p.exprs[e].text) && slice(p.paths[file] + "    ", 0, 4) == "std/") {
+                known = get(ref powers, ref p.exprs[e].text);
+            }
+            switch (ref known) {
                 case Some(letters) -> { marks = chars(ref letters); }
                 case None -> {
                     put(mut ref c.bad, e, true);

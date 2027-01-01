@@ -10,7 +10,7 @@ checked at run time. Steps 0 and 2 were passed over, so two things are missing:
 - **Only a small test with AIs.** They can write correct Mote, but need more tokens than for other languages. Whether
   Mote helps them is still open. `STEP0.md` has the results.
 - **There is no sandbox.** Programs have limits on time and memory. The language gives them no way to
-  use files or the network, but nothing stops them if the compiler has a mistake.
+  use files, or to be a server without permission, but nothing stops them if the compiler has a mistake.
 
 The compiler makes executable files itself, for macOS and Linux on 64-bit Intel. The C that it started from is gone.
 
@@ -21,7 +21,7 @@ The compiler makes executable files itself, for macOS and Linux on 64-bit Intel.
 1. **Step 7, done:** the size of programs, their memory and the time to compile, against Rust, Go and C. `MEASUREMENTS.md` has
    the results. Mote is small and compiles fast, but its programs run slowly.
 2. **Step 8, done:** compile and run programs in memory only.
-3. **Step 5, the rest:** permissions, then networking, until a small HTTP server works.
+3. **Step 5, first part done:** a small HTTP server works, and needs permission. Next are files, and connecting to others.
 4. **Step 6:** tasks, so that a server can answer many requests at once.
 5. **Step 9:** ARM.
 
@@ -34,7 +34,7 @@ The test of contracts is paused, and can go on from its saved results. Step 2 is
 | 2 | A sandbox worth trusting | only the limits on time and memory |
 | 3 | Contracts, then the decision whether to continue | contracts work, the test with AIs is open |
 | 4 | Self-hosting | done |
-| 5 | Modules and permissions, then files and networking | modules work, with `import` and `public` |
+| 5 | Modules and permissions, then files and networking | modules and a web server work, with a permission for it |
 | 6 | Tasks | not started |
 | 7 | Measurements against other languages | done, `make bench` repeats them |
 | 8 | Working without a disk | done for programs of one file, and for running all others |
@@ -153,7 +153,7 @@ Many edge devices and servers use 64-bit ARM. The compiler needs a second part t
   `countChars`. Changing between capital and small letters, and replacing text, are not covered.
 - **Named constants.** There are none, because there are no globals. The compiler writes the numbers of
   its types as plain `7`, which is hard to read. A constant could be allowed without allowing globals.
-- **Syntax for later features.** Permissions, tasks and bitwise operators have none yet.
+- **Syntax for later features.** Tasks and bitwise operators have none yet.
 - Do functions as values (closures) belong in the language? They are natural in JavaScript, but they
   can hold on to borrowed data. Not at first.
 - **Checking one file of a library alone.** Paths start at the folder of the program, so `mote check shop/prices.mt`
