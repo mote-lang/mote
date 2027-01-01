@@ -99,7 +99,7 @@ deleted. `COMPILER.md` section 3 says where to find it.
 3. **Done:** `mote outline file.mt` shows only the public declarations, contracts and comments, so that an agent need
    not read a whole library.
 4. Functions and types that take a type. Without them a library cannot offer `Set<T>`, or sort any list by a rule. The
-   second also needs a way to pass a function.
+   second also needs a way to pass a function. `GENERICS.md` has a proposal, which is not decided.
 5. Libraries of others, together with permissions.
 
 Permissions belong to modules, so programs of several files come first. Design permissions before
