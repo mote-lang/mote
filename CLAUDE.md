@@ -97,5 +97,6 @@ needs an entry in `builtinMarks`, its types in `checkBuiltin` or `checkTextCall`
 
 ## Documents
 
-`docs/DESIGN.md` holds the decisions, `docs/ROADMAP.md` what is next and undecided, `docs/COMPILER.md` compiler notes and
+`docs/STEP0.md` has the test with AIs and its results, and `tests/ai/` its programs, which use up the limits of a Claude
+subscription: only start them when asked. `docs/DESIGN.md` holds the decisions, `docs/ROADMAP.md` what is next and undecided, `docs/COMPILER.md` compiler notes and
 the steps of a release, and `docs/BUILDING.md` how to build. Documents and comments use plain, simple English.

@@ -179,7 +179,7 @@ one using an existing language.** These would test it:
 
 The first two questions can be tested by giving AIs the same tasks in Mote, Rust, Python and TypeScript.
 The one about contracts can be tested by trying contracts written by AIs on programs known to be wrong.
-Both are step 0 in `ROADMAP.md`, and `STEP0.md` has the plan. Nothing has been run yet.
+Both are step 0 in `ROADMAP.md`, and `STEP0.md` has the plan and the first results.
 
 ## Related
 

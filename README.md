@@ -6,8 +6,8 @@ A programming language for code written by AI agents: strict enough to catch man
 before running, and limited enough that unreviewed code can do little harm.
 
 **Status: early, but it works.** The compiler is written in Mote and compiles itself. Programs can
-have several files, but can only print and read their input. Whether Mote really helps AIs
-[has not been tested yet](docs/STEP0.md).
+have several files, but can only print and read their input. In a [first small test](docs/STEP0.md), AIs
+wrote correct Mote from its description alone, but needed more tokens than for Rust. Whether Mote really helps them is still open.
 
 ```java
 long total(ref List<Item> items) {      // borrows the list, to read it

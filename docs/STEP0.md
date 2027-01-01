@@ -1,7 +1,8 @@
 # Step 0: can AIs write Mote, and does it help them?
 
-Draft 2, written 2026-12-31. **Nothing has been run yet.** The first draft was made before Mote could run, and used
-another language in its place. Mote can now be tested itself, so this plan replaces it.
+Written 2026-12-31. The plan in sections 1 to 5 was agreed before the first run. **Two trials have been run**, and section
+6 has their results: AIs write correct Mote, but need more tokens for it than for other languages. Section 7 says what should
+change because of that. The programs and all results are in `tests/ai/`.
 
 ## 1. What the test should answer
 
@@ -119,36 +120,69 @@ This does not show whether contracts help an agent correct itself while it works
 
 ## 5. Order and cost
 
-| | Runs | Opus | Sonnet | Haiku | Together |
-|---|---|---|---|---|---|
-| **Trial:** 8 other tasks, once in each language | 96 | $8 | $4 | $0.20 | **$12** |
-| **Part A** | 720 | $60 | $30 | $1.60 | **$92** |
-| **Part B** | 360 | $18 | $9 | $0.50 | **$28** |
-| Together | 1176 | $86 | $43 | $2.30 | **about $132** |
+**A trial comes first**, with tasks that are not used again. It finds mistakes in the test program, measures the cost, and
+shows whether the tasks are too easy. After it, the new estimate is agreed before part A starts.
 
-Repeating Mote once after improvements would add about $23.
+The runs use a Claude subscription and not the API, so they cost no extra money, but they use up its limits for 5
+hours and for a week. The program stops when 80% of either is used, never goes on to paid extra use, and can continue later.
+Costs below are what the API would have charged. They are limited to $20 for the trials and $200 in total. The
+first guess was $12 for the trial, $92 for part A and $28 for part B.
 
-**The trial comes first**, because the numbers above are guesses: 5,000 tokens of output for each attempt, two attempts
-for each run of part A, and fewer for part B. The trial measures them. It also shows whether the tasks are too easy, and
-finds mistakes in the test program. Its tasks are not used again, so Mote's description may be improved after it. Real
-costs could be twice the guess.
+```sh
+docker build -t mote-ai -f tests/ai/Dockerfile .   # the container with the four languages
+python3 tests/ai/agree.py trial --check            # both solutions of each task still agree
+python3 tests/ai/perform.py trial --fake           # try the program without an AI
+python3 tests/ai/perform.py trial                  # the real runs, which use the subscription
+python3 tests/ai/report.py trial                   # the results as tables
+```
 
-**Limits:** the program that performs the runs counts what it spends. It stops at **$20** for the trial and **$200** in
-total. After the trial, the new estimate is agreed before part A starts.
+## 6. Results of the trials
 
-Prices for a million tokens, as listed on 2026-11-03: Opus $4 in and $20 out, Sonnet $2 and $10, Haiku $0.10 and $0.50.
-`SYNTAX.md` is about 13,000 tokens, but reading it again from the cache costs less than one cent for each attempt.
+One run for each task, language and model. **Trial 1** had 8 tasks of about 50 to 100 lines. All were accepted, so they
+were too easy. **Trial 2** had 3 much larger ones of about 250 to 600 lines: an interpreter for a small language, a
+spreadsheet whose formulas follow moved rows, and a file system with `undo`.
 
-## 6. Before it can run
+| | Mote | Rust | Python | TypeScript |
+|---|---|---|---|---|
+| Solved, of 33 | **33** | 33 | 31 | 32 |
+| Solved at the first attempt | 28 | 31 | 29 | 32 |
+| Programs with a silent mistake | 0 | 0 | 1 | 1 |
 
-**To agree:**
-- the tasks, the pass marks and the decisions in sections 3 and 4
-- the models and the limits on cost
+| Tokens of output for each run, thinking included | Mote | Rust | Python | TypeScript |
+|---|---|---|---|---|
+| Trial 1, Opus | 2,027 | 1,380 | 854 | 1,009 |
+| Trial 1, Sonnet | 2,878 | 1,497 | 924 | 928 |
+| Trial 1, Haiku | 10,378 | 3,411 | 1,890 | 2,593 |
+| Trial 2, Opus | 19,639 | 7,403 | 8,302 | 6,116 |
+| Trial 2, Sonnet | 28,588 | 9,248 | 5,330 | 6,476 |
+| Trial 2, Haiku | 75,078 | 37,149 | 21,673 | 30,368 |
 
-**To build, without cost:**
-- the wording, examples, hidden tests and two solutions for 30 tasks, and for 8 in the trial
-- the container with Mote, Rust, Python and TypeScript
-- the program that performs the runs, tried first with fixed answers in place of an AI
-- for part B, the `solve` functions and the random inputs
+**What this shows:**
+- **AIs can write Mote from its description alone.** Even the smallest model wrote an interpreter and a spreadsheet of
+  several hundred lines without a mistake in the hidden tests.
+- **Ownership was no obstacle.** No attempt failed because of a move or a borrow. Six attempts in Mote failed: three forgot
+  `mut` on a variable, one left out braces, one was written in Python, and one had no program. Whether a forgotten
+  `mut` counts as ownership was not settled beforehand. If it does, it is half of them.
+- **Mote is expensive to write.** It needs 1.5 to 3 times as many tokens as Rust, and more than that against Python. Most
+  of this is thinking, and not the program: for Sonnet in trial 2, 21,774 tokens of thinking against 2,552 for Rust.
+- **The main claim is still open.** Fewer silent mistakes in Mote would support it, but 0 against 1 is chance.
 
-All of it goes into this repository, with every program that the AIs write, so that others can check the result.
+**What it does not show:** 11 tasks are few. They were written by the same AI that works on the compiler, and each described
+its rules exactly. Large projects, changes to existing programs and AIs of other companies were not tried.
+
+**Corrected during the trials:** one example of the interpreter broke the rules of its own task, and both stored solutions crashed
+on it. The runs of that task were thrown away and repeated, and `agree.py` now refuses such a case. All runs
+together would have cost about $7, and the trial of 8 tasks $2.14 instead of the $12 that was guessed.
+
+## 7. Recommended change
+
+**Do not run part A as planned.** Its 720 runs would mostly show that every language solves every task. Instead:
+
+1. **Part B next**, because contracts are the claim that is still open. It needs about 20 tasks: the 11 from the trials
+   and 9 more from the table in section 2. AIs made only two silent mistakes in 132 runs, so nearly all wrong
+   programs must be made by changing correct ones, and the result must say so. Cost: about $10.
+2. **Then make Mote cheaper to write.** Repeat trial 2 with Sonnet after each change, such as a shorter description, one
+   with more complete programs, or functions that were missing. **Goal:** no more than 1.5 times the tokens of Rust. Cost: about
+   $1 for each repeat.
+3. **Later, changes to existing programs.** Agents mostly change code that exists, and strict rules should help most
+   there. This needs the same larger program in each language, so it is more work to prepare.

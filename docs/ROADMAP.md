@@ -7,17 +7,18 @@ Written 2026-12-30, updated 2026-12-31. This document says what happens next, an
 **The compiler is written in Mote and compiles itself.** Steps 1 and 4 are done, and contracts are
 checked at run time. Steps 0 and 2 were passed over, so two things are missing:
 
-- **Nothing has been tested with AIs.** Whether Mote helps them is as open as before.
+- **Only a small test with AIs.** They can write correct Mote, but need more tokens than for other languages. Whether
+  Mote helps them is still open. `STEP0.md` has the results.
 - **There is no sandbox.** Programs have limits on time and memory. The language gives them no way to
   use files or the network, but nothing stops them if the compiler has a mistake.
 
 The compiler makes executable files itself, for macOS and Linux on 64-bit Intel. The C that it started from is gone.
 
-**Next, recommended:** test with AIs, which is now easier because Mote runs. Then step 2, on Linux.
+**Next, recommended:** test contracts with AIs, then make Mote cheaper to write. Then step 2, on Linux.
 
 | Step | Builds | State |
 |---|---|---|
-| 0 | A test of the idea with AIs | planned, not run |
+| 0 | A test of the idea with AIs | two trials done, contracts not tested |
 | 1 | A small language, complete enough for real tasks | done |
 | 2 | A sandbox worth trusting | only the limits on time and memory |
 | 3 | Contracts, then the decision whether to continue | contracts work, the test with AIs is open |
@@ -112,7 +113,7 @@ Decide how many may run at once, and whether they share a pool of threads.
 ## 3. Open questions
 
 ### Before step 0
-- The tasks, pass marks, AI models and budget. See section 6 of `STEP0.md`.
+- Whether to change the plan after the two trials. See section 7 of `STEP0.md`.
 
 ### Built one way, but not final
 - **Is a borrow written `ref` or `&`?** The compiler uses `ref`. Section 4 shows both. `&` is only

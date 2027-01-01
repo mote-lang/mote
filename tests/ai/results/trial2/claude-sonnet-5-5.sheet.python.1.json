@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "sheet",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys, re\nsys.setrecursionlimit(10000)\n\ncells = {}\nversion = 0\ncache = {}\n\ndef parse_cell(s):\n    return (s[0], int(s[1:]))\n\ndef rewrite(f, kind, n):\n    def rng(m):\n        c1, r1, c2, r2 = m.group(1), int(m.group(2)), m.group(3), int(m.group(4))\n        if kind == 'i':\n            if r1 >= n: r1 += 1\n            if r2 >= n: r2 += 1\n        else:\n            if r1 == n and r2 == n:\n                return '#REF'\n            if r1 == n:\n                pass\n            elif r1 > n:\n                r1 -= 1\n            if r2 == n:\n                r2 -= 1\n            elif r2 > n:\n                r2 -= 1\n        return \"%s%d:%s%d\" % (c1, r1, c2, r2)\n    def single(m):\n        c, r = m.group(5), int(m.group(6))\n        if kind == 'i':\n            if r >= n: r += 1\n        else:\n            if r == n:\n                return '#REF'\n            if r > n: r -= 1\n        return \"%s%d\" % (c, r)\n    def sub(m):\n        if m.group(1):\n            return rng(m)\n        return single(m)\n    return re.sub(r'([A-Z])(\\d+):([A-Z])(\\d+)|(([A-Z])(\\d+))', lambda m: sub2(m), f) if False else re.sub(r'(?:([A-Z])(\\d+):([A-Z])(\\d+))|(?:([A-Z])(\\d+))', sub, f)\n\nclass Err(Exception):\n    pass\n\ndef range_cells(c1, r1, c2, r2):\n    for r in range(r1, r2 + 1):\n        for c in range(ord(c1), ord(c2) + 1):\n            yield (chr(c), r)\n\ndef deps_of(f):\n    res = set()\n    for m in re.finditer(r'(?:([A-Z])(\\d+):([A-Z])(\\d+))|(?:([A-Z])(\\d+))', f):\n        if m.group(1):\n            for k in range_cells(m.group(1), int(m.group(2)), m.group(3), int(m.group(4))):\n                res.add(k)\n        else:\n            res.add((m.group(5), int(m.group(6))))\n    return res\n\ndef get_cyc():\n    if 'cyc' in cache:\n        return cache['cyc']\n    fnodes = [k for k, v in cells.items() if v[0] == 'f']\n    fs = set(fnodes)\n    out = {k: deps_of(cells[k][1]) & fs for k in fnodes}\n    rev = {k: [] for k in fnodes}\n    cnt = {}\n    for k in fnodes:\n        cnt[k] = len(out[k])\n        for d in out[k]:\n            rev[d].append(k)\n    stack = [k for k in fnodes if cnt[k] == 0]\n    removed = set()\n    while stack:\n        k = stack.pop()\n        removed.add(k)\n        for p in rev[k]:\n            cnt[p] -= 1\n            if cnt[p] == 0:\n                stack.append(p)\n    cyc = fs - removed\n    cache['cyc'] = cyc\n    return cyc\n\ndef value(k):\n    # returns int, str (text), or error string starting with '#'; None for empty\n    v = cells.get(k)\n    if v is None:\n        return None\n    if v[0] == 'n':\n        return v[1]\n    if v[0] == 't':\n        return v[1]\n    memo = cache.setdefault('val', {})\n    if k in memo:\n        return memo[k]\n    if k in get_cyc():\n        r = '#CYCLE'\n    else:\n        r = evalf(v[1])\n    memo[k] = r\n    return r\n\ndef tdiv(a, b):\n    q = abs(a) // abs(b)\n    return q if (a < 0) == (b < 0) else -q\n\ndef evalf(f):\n    toks = re.findall(r'\\d+|[A-Z]+\\d+|SUM|COUNT|MAX|#REF|[-+*/():]', f)\n    pos = [0]\n    def peek():\n        return toks[pos[0]] if pos[0] < len(toks) else None\n    def nxt():\n        t = toks[pos[0]]\n        pos[0] += 1\n        return t\n    def single(t):\n        v = value(parse_cell(t))\n        if v is None:\n            return 0\n        if isinstance(v, str):\n            if v.startswith('#') and v in ('#REF', '#DIV', '#CYCLE', '#TEXT'):\n                raise Err(v)\n            raise Err('#TEXT')\n        return v\n    def expr():\n        a = term()\n        while peek() in ('+', '-'):\n            op = nxt()\n            b = term()\n            a = a + b if op == '+' else a - b\n        return a\n    def term():\n        a = unary()\n        while peek() in ('*', '/'):\n            op = nxt()\n            b = unary()\n            if op == '*':\n                a = a * b\n            else:\n                if b == 0:\n                    raise Err('#DIV')\n                a = tdiv(a, b)\n        return a\n    def unary():\n        if peek() == '-':\n            nxt()\n            return -unary()\n        return atom()\n    def atom():\n        t = nxt()\n        if t == '(':\n            v = expr()\n            nxt()\n            return v\n        if t == '#REF':\n            raise Err('#REF')\n        if t in ('SUM', 'COUNT', 'MAX'):\n            nxt()  # (\n            a = nxt()\n            if a == '#REF':\n                raise Err('#REF')\n            nxt()  # :\n            b = nxt()\n            nxt()  # )\n            c1, r1 = parse_cell(a)\n            c2, r2 = parse_cell(b)\n            nums = []\n            for k in range_cells(c1, r1, c2, r2):\n                v = value(k)\n                if v is None:\n                    continue\n                if isinstance(v, str):\n                    if v in ('#REF', '#DIV', '#CYCLE', '#TEXT') and cells[k][0] == 'f':\n                        raise Err(v)\n                    continue\n                nums.append(v)\n            if t == 'SUM':\n                return sum(nums)\n            if t == 'COUNT':\n                return len(nums)\n            return max(nums) if nums else 0\n        if t[0].isdigit():\n            return int(t)\n        return single(t)\n    try:\n        return expr()\n    except Err as e:\n        return e.args[0]\n\ndef main():\n    global cells, cache\n    out = []\n    for line in sys.stdin.read().split('\\n'):\n        if not line:\n            continue\n        p = line.split(' ', 2)\n        cmd = p[0]\n        if cmd == 'set':\n            k = parse_cell(p[1])\n            c = p[2]\n            if re.fullmatch(r'-?\\d+', c):\n                cells[k] = ('n', int(c))\n            elif c.startswith('='):\n                cells[k] = ('f', c[1:].replace(' ', ''))\n            else:\n                cells[k] = ('t', c)\n            cache = {}\n        elif cmd == 'clear':\n            cells.pop(parse_cell(p[1]), None)\n            cache = {}\n        elif cmd in ('insert', 'delete'):\n            n = int(p[1])\n            new = {}\n            for (c, r), v in cells.items():\n                if v[0] == 'f':\n                    v = ('f', rewrite(v[1], 'i' if cmd == 'insert' else 'd', n))\n                if cmd == 'insert':\n                    if r >= n: r += 1\n                    new[(c, r)] = v\n                else:\n                    if r == n:\n                        continue\n                    if r > n: r -= 1\n                    new[(c, r)] = v\n            cells = new\n            cache = {}\n        elif cmd == 'get':\n            v = value(parse_cell(p[1]))\n            out.append('' if v is None else str(v))\n        elif cmd == 'show':\n            v = cells.get(parse_cell(p[1]))\n            if v is None:\n                out.append('')\n            elif v[0] == 'f':\n                out.append('=' + v[1])\n            else:\n                out.append(str(v[1]))\n    print('\\n'.join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.058254,
+    "input": 2,
+    "cache_write": 2335,
+    "cache_read": 0,
+    "output": 4891,
+    "thinking": 2121
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}
