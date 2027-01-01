@@ -849,9 +849,13 @@ MOTE_ALLOW=listen:8080 ./server                     # the same for a program tha
   `List<byte>`, which `fromBytes` turns into text.
 - **A `Response`** has `status`, `headers` and `body`. More headers are added with `put(mut ref response.headers, name, value)`.
 - **`state`** is kept between requests, in memory only. It can be of any type.
-- **One request after the other.** A slow `answer` makes all others wait, and so does a slow visitor: nobody can be silent for more
-  than 5 seconds, but one who sends a little every few seconds can hold the server much longer. Until Mote has
-  tasks, put a server such as nginx in front of it on the open internet. That is also needed for HTTPS.
+- **Many connections, one answer at a time.** The server watches up to 1,000 connections at once, and calls `answer` when a
+  request is complete. So slow visitors do not hold up the others, and two answers never change `state` at the same time.
+  But a slow `answer` makes all others wait.
+- **Limits on time:** 10 seconds for the headers of a request, 60 seconds for its body, and 60 seconds for the response, or more if it is large.
+- **Limits on memory:** the server answers 503 by itself when the bodies that are still coming would need more than 16 MB
+  together, or when more than 64 MB of responses wait to be sent.
+- There is no HTTPS. On the open internet, put a server such as nginx in front, which also handles far more connections.
 - A mistake in the program, such as a bad index, stops the whole server.
 - A request can have up to 16 KB of headers and 1 MB of body. What is wrong or too large is answered without calling `answer`.
 

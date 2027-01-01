@@ -282,7 +282,12 @@ two separate parts:
 | `listen` is for this computer only, and `listen-public` for all | Opening a program to the world is a separate step |
 | `mote run` ignores a `MOTE_ALLOW` that is already set | Nothing is allowed by a setting that was forgotten |
 | Not being allowed is a `Fail` and not a stop | The program can say what it needs |
-| `http.serve` calls a function for each request | Tasks can later answer several at once without a change to programs |
+| `http.serve` calls a function for each request | How the server waits can change without a change to programs |
+| One worker watches all connections, and answers run one at a time | `state` needs no locks, the language needs nothing new, and a connection costs little memory. Waiting was the limit, not the processor |
+
+Three other ways to answer many requests were considered. Several copies of the server could use more cores, but each would have its own `state`:
+this may come as a choice when a server is started. Threads that share `state` need locks, and a runtime made for
+threads. Tasks that send messages need new syntax. An `answer` that waits for another server will need one of them.
 
 **Missing:** the operating system does not enforce it yet. The runtime refuses, so a mistake in the compiler could get around it.
 That is step 2 of the roadmap. Connecting to other servers and using files will need powers of their own.

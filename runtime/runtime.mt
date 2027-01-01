@@ -1338,6 +1338,31 @@ void $ignoreLeaving() {
     $free(p, 32);
 }
 
+// From now on, a call for this socket returns at once, even if there is nothing to do.
+void $neverWait(int socket) {
+    if ($linux()) { $system(72, socket, 4, 2048, 0, 0, 0); } else { $system(92, socket, 4, 4, 0, 0, 0); }
+}
+
+// macOS allows only 256 open files and sockets at first. Asks for 4,096, or as many as it may have.
+void $moreFiles() {
+    long p = $allocate(16);
+    mut long which = 8;
+    mut long get = 194;
+    mut long set = 195;
+    if ($linux()) {
+        which = 7;
+        get = 97;
+        set = 160;
+    }
+    if ($system(get, which, p, 0, 0, 0, 0) == 0 && $load8(p) >= 0 && $load8(p) < 4096) {
+        mut long most = $load8(p + 8);
+        if (most < 0 || most > 4096) { most = 4096; }
+        $store8(p, most);
+        $system(set, which, p, 0, 0, 0, 0);
+    }
+    $free(p, 16);
+}
+
 Result<int> $netListen(int port) {
     String words = "listen:" + $fromLong(port);
     boolean everywhere = $allowed("listen-public:" + $fromLong(port));
@@ -1375,6 +1400,8 @@ Result<int> $netListen(int port) {
     mut long result = $system(bind, socket, p, 16, 0, 0, 0);
     $free(p, 16);
     if (result == 0) { result = $system(listen, socket, 128, 0, 0, 0, 0); }
+    $neverWait(toInt(socket));
+    $moreFiles();
     if (result != 0) {
         $netClose(toInt(socket));
         return Fail("port " + $fromLong(port) + " cannot be used. Another program may have it");
@@ -1382,61 +1409,97 @@ Result<int> $netListen(int port) {
     return Ok(toInt(socket));
 }
 
-// Waits for the next connection. Nobody can keep it waiting for data for more than 5 seconds at a time.
-Result<int> $netAccept(int listener) {
+// Has the system nothing to give now, but may have later?
+boolean $later(long result) {
+    if ($linux()) { return result == -11 || result == -4; }
+    return result == -35 || result == -4;
+}
+
+// The next connection that waits, or none. -1 if the system cannot give one, such as when too many files are open.
+Option<int> $netAccept(int listener) {
     mut long call = 30;
     mut long gone = -53;                    // the other side left before we came to it
     if ($linux()) {
         call = 43;
         gone = -103;
     }
-    while (true) {
-        long socket = $system(call, listener, 0, 0, 0, 0, 0);
-        if (socket == -4 || socket == gone) { continue; }
-        if (socket < 0) { return Fail("no more connections can be taken"); }
-        if ($linux()) {
-            $option(toInt(socket), 1, 20, 5, 16);
-            $option(toInt(socket), 1, 21, 5, 16);
-        } else {
-            $option(toInt(socket), 65535, 4102, 5, 16);
-            $option(toInt(socket), 65535, 4101, 5, 16);
-        }
-        return Ok(toInt(socket));
-    }
-    return Fail("");
+    long socket = $system(call, listener, 0, 0, 0, 0, 0);
+    if ($later(socket) || socket == gone) { return None; }
+    if (socket < 0) { return Some(-1); }
+    $neverWait(toInt(socket));
+    return Some(toInt(socket));
 }
 
-// Up to `most` bytes, or none if the other side has sent everything.
-Result<List<byte>> $netRead(int socket, int most) {
+// Waits until something can be done, or for so many milliseconds, or without an end for -1. Each item of `wanted` is a
+// socket times 2, plus 1 to write to it instead of reading. Returns the positions in `wanted` of those that are ready.
+Result<List<int>> $netReady(ref List<int> wanted, int milliseconds) {
+    mut long call = 230;
+    if ($linux()) { call = 7; }
+    long size = 8 * toLong(wanted.length);
+    long p = $allocate(size);
+    for (int i = 0; i < wanted.length; i++) {
+        $store8(p + 8 * i, toLong(wanted[i]) / 2 + 4294967296 * (1 + 3 * toLong(wanted[i] % 2)));
+    }
+    long n = $system(call, p, wanted.length, milliseconds, 0, 0, 0);
+    mut List<int> ready = [];
+    for (int i = 0; i < wanted.length && n > 0; i++) {
+        if ($load1(p + 8 * i + 6) != 0) { add(mut ref ready, i); }
+    }
+    $free(p, size);
+    if (n < 0 && !$later(n)) { return Fail("the system cannot wait for connections"); }
+    return Ok(ready);
+}
+
+// Up to `most` bytes that have come, or none if there is nothing yet. An empty list means that nothing more will come.
+Option<List<byte>> $netRead(int socket, int most) {
     mut long call = 29;
     if ($linux()) { call = 45; }
     long p = $allocate(most);
-    mut long n = -4;
-    while (n == -4) { n = $system(call, socket, p, most, 0, 0, 0); }
-    if (n < 0) {
-        $free(p, most);
-        return Fail("nothing came in time");
-    }
+    long n = $system(call, socket, p, most, 0, 0, 0);
     mut List<byte> bytes = [];
+    if (n <= 0) {
+        $free(p, most);
+        if ($later(n)) { return None; }
+        return Some(bytes);
+    }
     $store8($address(ref bytes), p);
     $store4($address(ref bytes) + 8, n);
     $store4($address(ref bytes) + 12, most);
-    return Ok(bytes);
+    return Some(bytes);
 }
 
-boolean $netWrite(int socket, ref List<byte> bytes) {
+// Sends what comes after the first `from` bytes, and returns how many could be sent now, or -1 if the other side has left.
+int $netWrite(int socket, ref List<byte> bytes, int from) {
     mut long call = 133;
     if ($linux()) { call = 44; }
-    mut long p = $load8($address(ref bytes));
-    mut long left = bytes.length;
-    while (left > 0) {
-        long n = $system(call, socket, p, left, 0, 0, 0);
-        if (n == -4) { continue; }
-        if (n <= 0) { return false; }
-        p += n;
-        left -= n;
+    if (from < 0 || from >= bytes.length) { return 0; }
+    long n = $system(call, socket, $load8($address(ref bytes)) + from, bytes.length - from, 0, 0, 0);
+    if ($later(n)) { return 0; }
+    if (n <= 0) { return -1; }
+    return toInt(n);
+}
+
+// Says that nothing more will be sent. The other side can still send.
+void $netFinish(int socket) {
+    mut long call = 134;
+    if ($linux()) { call = 48; }
+    $system(call, socket, 1, 0, 0, 0, 0);
+}
+
+// Milliseconds, to see how much time has passed. On macOS, they jump if somebody changes the clock.
+long $netTime() {
+    long p = $allocate(16);
+    $fill(p, 0, 16);
+    mut long part = 1000;
+    if ($linux()) {
+        $system(228, 1, p, 0, 0, 0, 0);
+        part = 1000000;
+    } else {
+        $system(116, p, 0, 0, 0, 0, 0);
     }
-    return true;
+    long time = $load8(p) * 1000 + $load4(p + 8) / part;
+    $free(p, 16);
+    return time;
 }
 
 void $netClose(int socket) {

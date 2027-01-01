@@ -5,6 +5,7 @@ usage: python3 tests/network.py
 import http.client
 import os
 import pathlib
+import resource
 import socket
 import subprocess
 import sys
@@ -31,6 +32,11 @@ http.Response answer(mut ref State state, ref http.Request request) {
     if (request.path == "/header") {
         mut http.Response r = http.json(200, "{}");
         put(mut ref r.headers, "x-copy", orElse(http.parameter(ref request, "v"), ""));
+        return r;
+    }
+    if (request.path == "/large") {
+        mut http.Response r = http.text(200, "");
+        for (int i = 0; i < 8000000; i++) { add(mut ref r.body, toByte(i % 251)); }
         return r;
     }
     if (request.path == "/stop") { stop("asked to"); }
@@ -149,14 +155,83 @@ with tempfile.TemporaryDirectory() as folder:
         check(name, got.startswith(b"HTTP/1.1 %d " % status), got[:200])
     check("the end of a request is missing", raw(get) == b"")
     check("half a body", raw(get + b"content-length: 10\r\n\r\nabc") == b"")
-    check("a wait before the body", raw(b"POST /echo HTTP/1.1\r\nexpect: 100-continue\r\ncontent-length: 2\r\n\r\n", end=False)
-          .startswith(b"HTTP/1.1 100 Continue\r\n\r\n"))
+    with socket.create_connection(("127.0.0.1", port), timeout=20) as s:
+        s.sendall(b"POST /echo HTTP/1.1\r\nexpect: 100-continue\r\ncontent-length: 2\r\n\r\n")
+        first = s.recv(1000)
+        s.sendall(b"ab")
+        check("a wait before the body", first == b"HTTP/1.1 100 Continue\r\n\r\n" and s.recv(1000).endswith(b"ab"), first)
 
+    # Silent and slow visitors must not hold up the others.
+    def connect():
+        return socket.create_connection(("127.0.0.1", port), timeout=30)
+    silent = [connect() for _ in range(100)]
+    for c in silent[:50]:
+        c.sendall(b"GET /")
+    body = connect()
+    body.sendall(b"POST /echo HTTP/1.1\r\ncontent-length: 6\r\n\r\nabc")
+    large = connect()                       # it asks for 8 MB, and does not read them yet
+    large.sendall(b"GET /large HTTP/1.1\r\n\r\n")
+    time.sleep(0.5)
     begin = time.time()
-    with socket.create_connection(("127.0.0.1", port)) as slow:
-        slow.sendall(b"GET /")
-        check("after a slow one", ask("GET", "/name")[0] == 200)
-    check("a slow one cannot wait for ever", time.time() - begin < 15, time.time() - begin)
+    good = all(ask("GET", "/name")[0] == 200 for _ in range(20))
+    check("silent visitors hold up nobody", good and time.time() - begin < 2, time.time() - begin)
+    body.sendall(b"def")
+    check("a body in two parts", body.recv(1000).startswith(b"HTTP/1.1 201 "))
+    got = b""
+    while more := large.recv(65536):
+        got += more
+    large.close()
+    check("a large response, read late", got.partition(b"\r\n\r\n")[2] == bytes(i % 251 for i in range(8000000)), len(got))
+
+    # Many that do not read their large responses cannot use up the memory.
+    lazy = [connect() for _ in range(20)]
+    for c in lazy:
+        c.sendall(b"GET /large HTTP/1.1\r\n\r\n")
+    time.sleep(0.5)
+    check("too much is waiting", ask("GET", "/name")[0] == 503)
+    for c in lazy:
+        c.close()
+    for _ in range(50):
+        if ask("GET", "/name")[0] == 200:
+            break
+        time.sleep(0.1)
+    check("nothing is waiting any more", ask("GET", "/name")[0] == 200)
+
+    # One byte a second does not keep a connection for ever.
+    drip = connect()
+    begin = time.time()
+    try:
+        while time.time() - begin < 20:
+            drip.sendall(b"G")
+            drip.settimeout(1)
+            try:
+                if not drip.recv(10):
+                    break
+            except TimeoutError:
+                pass
+    except ConnectionError:
+        pass
+    check("a slow request has an end", 8 < time.time() - begin < 15, time.time() - begin)
+    silent[0].settimeout(5)
+    check("a silent one is closed", silent[0].recv(10) == b"")
+    for c in silent:
+        c.close()
+
+    # More than the server takes at once: the rest wait, and are answered when others have gone.
+    _, most = resource.getrlimit(resource.RLIMIT_NOFILE)
+    resource.setrlimit(resource.RLIMIT_NOFILE, (2000 if most < 0 else min(2000, most), most))
+    crowd = []
+    try:
+        for _ in range(1050):
+            crowd.append(connect())
+    except OSError as e:
+        check("1050 connections", False, (len(crowd), e))
+    for c in crowd[:200]:
+        c.close()
+    check("after a crowd", ask("GET", "/name")[0] == 200)
+    for c in crowd:
+        c.close()
+
     for _ in range(200):  # they leave before the answer
         s = socket.create_connection(("127.0.0.1", port))
         s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\1\0\0\0\0\0\0\0")
@@ -167,6 +242,8 @@ with tempfile.TemporaryDirectory() as folder:
     def memory():
         return int(subprocess.run(["ps", "-o", "rss=", "-p", str(server.pid)], capture_output=True, text=True).stdout or 0)
     try:
+        for i in range(1000):               # first, what the tests above left behind is used again
+            ask("GET", f"/name?name={i}")
         before = memory()
         for i in range(1000):
             ask("GET", f"/name?name={i}")

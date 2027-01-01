@@ -207,8 +207,11 @@ Map<String, String> libraryMarks() {
     put(mut ref marks, "netListen", "v");
     put(mut ref marks, "netAccept", "v");
     put(mut ref marks, "netRead", "vv");
-    put(mut ref marks, "netWrite", "vr");
+    put(mut ref marks, "netWrite", "vrv");
+    put(mut ref marks, "netReady", "rv");
+    put(mut ref marks, "netFinish", "v");
     put(mut ref marks, "netClose", "v");
+    put(mut ref marks, "netTime", "");
     return marks;
 }
 
