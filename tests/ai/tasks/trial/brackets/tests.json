@@ -1,0 +1,54 @@
+[
+ {
+  "input": "3\na(b[c]d)e\nif (x] {\nf({[\n",
+  "output": "ok\nwrong at 6\nmissing ]})\n"
+ },
+ {
+  "input": "2\n\n)\n",
+  "output": "ok\nwrong at 1\n"
+ },
+ {
+  "input": "0\n",
+  "output": ""
+ },
+ {
+  "input": "3\nno brackets\n  \n\n",
+  "output": "ok\nok\nok\n"
+ },
+ {
+  "input": "2\n((((((((((\n))))\n",
+  "output": "missing ))))))))))\nwrong at 1\n"
+ },
+ {
+  "input": "4\n(]\n(a)]\n[(])\n{[()]}{\n",
+  "output": "wrong at 2\nwrong at 4\nwrong at 3\nmissing }\n"
+ },
+ {
+  "input": "1\n\n",
+  "output": "ok\n"
+ },
+ {
+  "input": "2\n\"(\" \\ <>\nit's (fine)\n",
+  "output": "missing )\nok\n"
+ },
+ {
+  "input": "2\n(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))\n[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n",
+  "output": "ok\nmissing ]\n"
+ },
+ {
+  "input": "1\n()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()()]\n",
+  "output": "wrong at 201\n"
+ },
+ {
+  "input": "3\n  )\n(  \n{ ] }\n",
+  "output": "wrong at 3\nmissing )\nwrong at 3\n"
+ },
+ {
+  "input": "100\n[(]{\n((b}\n])\n{a){{ab\n)bb{}[\na\n[b]{()bb\n)b){)[{{\n}\na\n\n[[])({b{\n{[(])a\na\n(bb\na(\n{})[\nb\nb}ab((\n){[b))\n])b][\n)}\n]{a{a(()\n[[(\n(a}b]}}\n{)a)((\n(a]])\n\na))b)[\n]a)(\n\n{}[{\n](}]{}]\n\n(aa{[){}\n\n[){[)][[\nb}ab[\nb()b)a]\n{(]\n)]{(}[aa\n)\n[](\n((ba\n)ab\n(}}[\n](}}b\n)\n{\n\n{[b])}{\nba[\n[\naaaba)\n]{a{\n(\n[(bb]\n))(\n])b]\n(a}b){)\n\n{(){]{[{\n[[[]\n[bb[)\n}b[\naa}]}]]\na}b[ba]\na[)b([\n[{{]a{\n]}{b))\n{a[){)\nb]]{[(\nbb){(\nb(}{){}b\na\nb)\n\n\n))\nb)}b(]\n)b)\nb}ab\nb((}[b\n{[}])]\n\na)b{{[a]\n\n\n(b{]]\n}\nb\n]}]]\n[b)ba]\nb\n(b(})]a\n]b}{]b\n{\n{}\n)\na)}{[}(a\n",
+  "output": "wrong at 3\nwrong at 4\nwrong at 1\nwrong at 3\nwrong at 1\nok\nmissing }\nwrong at 1\nwrong at 1\nok\nok\nwrong at 4\nwrong at 4\nok\nmissing )\nmissing )\nwrong at 3\nok\nwrong at 2\nwrong at 1\nwrong at 1\nwrong at 1\nwrong at 1\nmissing )]]\nwrong at 3\nwrong at 2\nwrong at 3\nok\nwrong at 2\nwrong at 1\nok\nmissing }]\nwrong at 1\nok\nwrong at 6\nok\nwrong at 2\nwrong at 2\nwrong at 5\nwrong at 3\nwrong at 1\nwrong at 1\nmissing )\nmissing ))\nwrong at 1\nwrong at 2\nwrong at 1\nwrong at 1\nmissing }\nok\nwrong at 5\nmissing ]\nmissing ]\nwrong at 6\nwrong at 1\nmissing )\nwrong at 5\nwrong at 1\nwrong at 1\nwrong at 3\nok\nwrong at 5\nmissing ]]\nwrong at 5\nwrong at 1\nwrong at 3\nwrong at 2\nwrong at 3\nwrong at 4\nwrong at 1\nwrong at 4\nwrong at 2\nwrong at 3\nwrong at 3\nok\nwrong at 2\nok\nok\nwrong at 1\nwrong at 2\nwrong at 1\nwrong at 2\nwrong at 4\nwrong at 3\nok\nwrong at 2\nok\nok\nwrong at 4\nwrong at 1\nok\nwrong at 1\nwrong at 3\nok\nwrong at 4\nwrong at 1\nmissing }\nok\nwrong at 1\nwrong at 2\n"
+ },
+ {
+  "input": "50\n{{({({{{{[[{{((([{{([[[((([\n[(({{{[((({{[{([[[[([[\n{{{[[[{[([{[\n{{[{(({({[{({{\n([[([[[(({([(([[[(((([([{{(\n({({({{{{[({({{({{[[(\n[(({[{[{([{[({{{({(({\n[{{{({[(({[({{{(([([[{[{{{{\n[{((({{(([{{(({({(\n{(((([([{{{({{[{[[([[{{{[\n([\n([[[(({{[(\n{({{([{{([[([(([([\n{{([{[{((([{{[[([{{[{\n{((([(([[[[[{[{[({{[(((([\n{[{{{{{[(({[{[{{({{([[{{({{\n((({([([\n({[[[[[[\n({[[[{\n([[{(({([{([[(({{\n[([((({[[([({[({([([[{(\n{[[(([[[({([[([[[[[[[{([(((\n([{[(({{{[(({(([{((\n[\n{\n({{(([{[[({({{{[[[[[{\n[{(({{[({\n(([[[[(([((({[({{[[[{{{({{[([\n({[[{({{\n{[{[({[{([[[{{[(\n{{({{[{{{{{(({\n{{[({{{\n((({[{{{{([{(([[(([[({(\n{([[({{(\n{{{[(([({[([[({(({({({{[([\n{{[{{[\n{[[({{[{\n(({([{({[[[(({({{({((({[[([[{\n[{[({([(({[[[([[[[[{([[[{((\n({[{{{[(\n{{{[{(((({([([[{(({([[{[({{{[\n{({([[[({{(({([{({{\n((([{([([([{{[{{\n{[([(\n[{[{({({[{{[[[[({{((({[[{[{([(\n({[(({{{(((([([[{[([([\n[[{((([[[[{[{((({[[[{((\n({{{[({[(({{((([[(({{{{\n(({[([[[(\n{(([[[{[[{(({{{{[(([[{[{\n",
+  "output": "missing ])))]]])}}])))}}]]}}}})})}}\nmissing ]])]]]])}]}})))]}}}))]\nmissing ]}])]}]]]}}}\nmissing }})}]})}))}]}}\nmissing )}}])]))))]]]))])}))]]])]])\nmissing )]]}})}})})]}}}})})})\nmissing }))})}}})]}])}]}]}))]\nmissing }}}}]}]])]))}}})]}))]})}}}]\nmissing )})}))}}]))}})))}]\nmissing ]}}}]])]]}]}})}}}])]))))}\nmissing ])\nmissing )]}}))]]])\nmissing ])]))])]])}}])}})}\nmissing }]}}])]]}}])))}]}])}}\nmissing ]))))]}})]}]}]]]]]))])))}\nmissing }})}}]])}})}}]}]}))]}}}}}]}\nmissing ])])})))\nmissing ]]]]]]})\nmissing }]]]})\nmissing }}))]])}])}))}]])\nmissing )}]])])})]})])]]})))])]\nmissing )))])}]]]]]]])]])})]]]))]]}\nmissing ))}]))}))]}}}))]}])\nmissing ]\nmissing }\nmissing }]]]]]}}})})]]}]))}})\nmissing })]}}))}]\nmissing ])]}})}}}]]]}})]})))]))]]]]))\nmissing }})}]]})\nmissing )]}}]]])}]})]}]}\nmissing }))}}}}}]}})}}\nmissing }}})]}}\nmissing )})]]))]]))}])}}}}]})))\nmissing )}})]])}\nmissing ])]}})})}))})]])]})]))]}}}\nmissing ]}}]}}\nmissing }]}})]]}\nmissing }]])]]})))})}})}))]]]})}])}))\nmissing ))}]]])}]]]]])]]]}))])})]}]\nmissing )]}}}]})\nmissing ]}}})]}]])}))}]])])}))))}]}}}\nmissing }})}])}))}})]]])})}\nmissing }}]}}])])])}])))\nmissing )])]}\nmissing )])}]}]]})))}})]]]]}}]})})}]}]\nmissing ])])]}]])]))))}}}))]})\nmissing ))}]]]})))}]}]]]])))}]]\nmissing }}}}))]])))}}))]})]}}})\nmissing )]]])]}))\nmissing }]}]]))]}}}}))}]]}]]]))}\n"
+ }
+]
