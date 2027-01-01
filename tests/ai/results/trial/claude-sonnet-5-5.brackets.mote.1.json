@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "Result<void> main() {\n    String all = readInput()?;\n    List<String> parts = split(ref all, \"\\n\");\n    int n = parseInt(trim(ref parts[0]))?;\n    for (int k = 1; k <= n; k++) {\n        mut List<byte> bytes = [];\n        if (k < parts.length) {\n            bytes = toBytes(ref parts[k]);\n        }\n        mut List<int> stack = [];\n        mut int wrongAt = 0;\n        for (int i = 0; i < bytes.length; i++) {\n            int c = bytes[i];\n            if (c == 40) {\n                add(mut ref stack, 41);\n            } else if (c == 91) {\n                add(mut ref stack, 93);\n            } else if (c == 123) {\n                add(mut ref stack, 125);\n            } else if (c == 41 || c == 93 || c == 125) {\n                if (stack.length == 0) {\n                    wrongAt = i + 1;\n                    break;\n                }\n                if (stack[stack.length - 1] != c) {\n                    wrongAt = i + 1;\n                    break;\n                }\n                removeLast(mut ref stack);\n            }\n        }\n        if (wrongAt > 0) {\n            print(\"wrong at \" + toString(wrongAt));\n        } else if (stack.length == 0) {\n            print(\"ok\");\n        } else {\n            mut String out = \"missing \";\n            for (int j = stack.length - 1; j >= 0; j--) {\n                int e = stack[j];\n                if (e == 41) {\n                    out += \")\";\n                } else if (e == 93) {\n                    out += \"]\";\n                } else {\n                    out += \"}\";\n                }\n            }\n            print(ref out);\n        }\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.02107,
+    "input": 2,
+    "cache_write": 922,
+    "cache_read": 15280,
+    "output": 1585,
+    "thinking": 1006
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

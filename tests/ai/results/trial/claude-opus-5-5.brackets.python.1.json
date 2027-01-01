@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().decode('ascii', errors='replace')\n    lines = data.split('\\n')\n    if not lines or lines[0].strip() == '':\n        return\n    n = int(lines[0].strip())\n    pairs = {')': '(', ']': '[', '}': '{'}\n    close = {'(': ')', '[': ']', '{': '}'}\n    out = []\n    for i in range(1, n + 1):\n        line = lines[i] if i < len(lines) else ''\n        if line.endswith('\\r'):\n            line = line[:-1]\n        stack = []\n        res = None\n        for pos, ch in enumerate(line, 1):\n            if ch in '([{':\n                stack.append(ch)\n            elif ch in ')]}':\n                if not stack or stack[-1] != pairs[ch]:\n                    res = \"wrong at %d\" % pos\n                    break\n                stack.pop()\n        if res is None:\n            if stack:\n                res = \"missing \" + ''.join(close[c] for c in reversed(stack))\n            else:\n                res = \"ok\"\n        out.append(res)\n    sys.stdout.write('\\n'.join(out) + ('\\n' if out else ''))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.022644,
+    "input": 2,
+    "cache_write": 1092,
+    "cache_read": 0,
+    "output": 695,
+    "thinking": 73
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

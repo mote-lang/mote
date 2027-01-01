@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "long amountOf(ref String s) {\n    mut long v = 0;\n    switch (parseLong(ref s)) {\n        case Ok(x) -> { v = x; }\n        case Fail(m) -> { stop(ref m); }\n    }\n    return v;\n}\n\nString readAll() {\n    mut String text = \"\";\n    switch (readInput()) {\n        case Ok(t) -> { text = t; }\n        case Fail(m) -> { stop(ref m); }\n    }\n    return text;\n}\n\nboolean runLine(mut ref Map<String, long> b, ref String line) {\n    List<String> parts = split(ref line, \" \");\n\n    if (parts[0] == \"open\") {\n        if (parts.length != 3 || has(ref b, ref parts[1])) {\n            return false;\n        }\n        long amt = amountOf(ref parts[2]);\n        put(mut ref b, copy(ref parts[1]), amt);\n        return true;\n    }\n\n    if (parts[0] == \"deposit\") {\n        if (parts.length != 3 || !has(ref b, ref parts[1])) {\n            return false;\n        }\n        long amt = amountOf(ref parts[2]);\n        long cur = orElse(get(ref b, ref parts[1]), 0);\n        put(mut ref b, copy(ref parts[1]), cur + amt);\n        return true;\n    }\n\n    if (parts[0] == \"transfer\") {\n        if (parts.length != 4 || !has(ref b, ref parts[1]) || !has(ref b, ref parts[2])) {\n            return false;\n        }\n        long amt = amountOf(ref parts[3]);\n        long fromBal = orElse(get(ref b, ref parts[1]), 0);\n        if (fromBal < amt) {\n            return false;\n        }\n        put(mut ref b, copy(ref parts[1]), fromBal - amt);\n        long toBal = orElse(get(ref b, ref parts[2]), 0);\n        put(mut ref b, copy(ref parts[2]), toBal + amt);\n        return true;\n    }\n\n    if (parts[0] == \"close\") {\n        if (parts.length != 3 || parts[1] == parts[2]\n            || !has(ref b, ref parts[1]) || !has(ref b, ref parts[2])) {\n            return false;\n        }\n        long gone = orElse(remove(mut ref b, ref parts[1]), 0);\n        long toBal = orElse(get(ref b, ref parts[2]), 0);\n        put(mut ref b, copy(ref parts[2]), toBal + gone);\n        return true;\n    }\n\n    return false;\n}\n\nvoid main() {\n    String text = readAll();\n    List<String> lines = split(ref text, \"\\n\");\n    mut Map<String, long> balances = Map {};\n\n    for (int i = 0; i < lines.length; i++) {\n        String line = trim(ref lines[i]);\n        if (countBytes(ref line) == 0) {\n            continue;\n        }\n        if (!runLine(mut ref balances, ref line)) {\n            print(\"line \" + toString(i + 1) + \" refused\");\n        }\n    }\n\n    mut List<String> names = keys(ref balances);\n    sort(mut ref names);\n    mut long total = 0;\n    for (ref String name : names) {\n        long amt = orElse(get(ref balances, ref name), 0);\n        print(name + \" \" + toString(amt));\n        total += amt;\n    }\n    print(\"total \" + toString(total));\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.007095,
+    "input": 2,
+    "cache_write": 16398,
+    "cache_read": 0,
+    "output": 7630,
+    "thinking": 6495
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

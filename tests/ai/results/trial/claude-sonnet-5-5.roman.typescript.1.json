@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst vals: [number, string][] = [\n  [1000, \"M\"], [900, \"CM\"], [500, \"D\"], [400, \"CD\"],\n  [100, \"C\"], [90, \"XC\"], [50, \"L\"], [40, \"XL\"],\n  [10, \"X\"], [9, \"IX\"], [5, \"V\"], [4, \"IV\"], [1, \"I\"],\n];\n\nfunction toRoman(n: number): string {\n  let s = \"\";\n  for (const [v, r] of vals) {\n    while (n >= v) {\n      s += r;\n      n -= v;\n    }\n  }\n  return s;\n}\n\nfunction fromRoman(s: string): number {\n  const m: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };\n  let total = 0;\n  for (let i = 0; i < s.length; i++) {\n    const a = m[s[i]];\n    const b = i + 1 < s.length ? m[s[i + 1]] : 0;\n    if (a < b) total -= a;\n    else total += a;\n  }\n  return total;\n}\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(\"\\n\").map((l) => l.trim()).filter((l) => l.length > 0);\nconst out: string[] = [];\nlet sum = 0;\nfor (const line of lines) {\n  if (/^-?\\d+$/.test(line)) {\n    const digits = line.replace(/^-/, \"\").replace(/^0+/, \"\");\n    const neg = line.startsWith(\"-\");\n    if (neg || digits.length === 0 || digits.length > 4) {\n      out.push(\"bad\");\n      continue;\n    }\n    const n = parseInt(digits, 10);\n    if (n >= 1 && n <= 3999) {\n      out.push(toRoman(n));\n      sum += n;\n    } else {\n      out.push(\"bad\");\n    }\n  } else if (/^[IVXLCDM]+$/.test(line)) {\n    const n = fromRoman(line);\n    if (n >= 1 && n <= 3999 && toRoman(n) === line) {\n      out.push(String(n));\n      sum += n;\n    } else {\n      out.push(\"bad\");\n    }\n  } else {\n    out.push(\"bad\");\n  }\n}\nout.push(\"sum \" + sum);\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01492,
+    "input": 2,
+    "cache_write": 1124,
+    "cache_read": 0,
+    "output": 1042,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "json",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": null,
+   "result": "no-program",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.020252,
+    "input": 2,
+    "cache_write": 1422,
+    "cache_read": 0,
+    "output": 1456,
+    "thinking": 0
+   }
+  },
+  {
+   "program": "import sys\ndef main():\n    s = sys.stdin.read()\n    n = len(s)\n    sys.setrecursionlimit(10000)\n    WS = ' \\n\\r'\n    pos = 0\n    class E(Exception):\n        pass\n    def ws():\n        nonlocal pos\n        while pos < n and s[pos] in WS:\n            pos += 1\n    def string():\n        nonlocal pos\n        j = pos + 1\n        while j < n and s[j] != '\"':\n            o = ord(s[j])\n            if o < 32 or o > 126 or s[j] == '\\\\':\n                raise E\n            j += 1\n        if j >= n:\n            raise E\n        r = s[pos:j+1]\n        pos = j + 1\n        return r\n    def value(ind):\n        nonlocal pos\n        ws()\n        if pos >= n:\n            raise E\n        c = s[pos]\n        if c == '{':\n            pos += 1\n            ws()\n            if pos < n and s[pos] == '}':\n                pos += 1\n                return '{}'\n            items = []\n            while True:\n                ws()\n                if pos >= n or s[pos] != '\"':\n                    raise E\n                k = string()\n                ws()\n                if pos >= n or s[pos] != ':':\n                    raise E\n                pos += 1\n                v = value(ind + 2)\n                items.append(' ' * (ind + 2) + k + ': ' + v)\n                ws()\n                if pos >= n:\n                    raise E\n                if s[pos] == ',':\n                    pos += 1\n                    continue\n                if s[pos] == '}':\n                    pos += 1\n                    break\n                raise E\n            return '{\\n' + ',\\n'.join(items) + '\\n' + ' ' * ind + '}'\n        if c == '[':\n            pos += 1\n            ws()\n            if pos < n and s[pos] == ']':\n                pos += 1\n                return '[]'\n            items = []\n            while True:\n                v = value(ind + 2)\n                items.append(' ' * (ind + 2) + v)\n                ws()\n                if pos >= n:\n                    raise E\n                if s[pos] == ',':\n                    pos += 1\n                    continue\n                if s[pos] == ']':\n                    pos += 1\n                    break\n                raise E\n            return '[\\n' + ',\\n'.join(items) + '\\n' + ' ' * ind + ']'\n        if c == '\"':\n            return string()\n        for lit in ('true', 'false', 'null'):\n            if s.startswith(lit, pos):\n                pos += len(lit)\n                return lit\n        j = pos\n        if j < n and s[j] == '-':\n            j += 1\n        st = j\n        if j < n and s[j] == '0':\n            j += 1\n        elif j < n and s[j] in '123456789':\n            while j < n and s[j] in '0123456789':\n                j += 1\n        else:\n            raise E\n        if j - st > 15:\n            raise E\n        if s[pos] == '-' and s[st:j] == '0':\n            raise E\n        r = s[pos:j]\n        pos = j\n        return r\n    try:\n        out = value(0)\n        ws()\n        if pos != n:\n            raise E\n        print(out)\n    except (E, RecursionError):\n        print(\"invalid\")\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01671,
+    "input": 4,
+    "cache_write": 1480,
+    "cache_read": 1421,
+    "output": 1064,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

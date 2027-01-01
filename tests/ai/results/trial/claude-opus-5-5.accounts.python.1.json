@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    acc = {}\n    out = []\n    for i, line in enumerate(data, 1):\n        p = line.split()\n        if not p:\n            continue\n        cmd = p[0]\n        ok = True\n        if cmd == 'open':\n            n, a = p[1], int(p[2])\n            if n in acc:\n                ok = False\n            else:\n                acc[n] = a\n        elif cmd == 'deposit':\n            n, a = p[1], int(p[2])\n            if n not in acc:\n                ok = False\n            else:\n                acc[n] += a\n        elif cmd == 'transfer':\n            f, t, a = p[1], p[2], int(p[3])\n            if f not in acc or t not in acc or acc[f] < a:\n                ok = False\n            else:\n                acc[f] -= a\n                acc[t] += a\n        elif cmd == 'close':\n            n, t = p[1], p[2]\n            if n not in acc or t not in acc or n == t:\n                ok = False\n            else:\n                acc[t] += acc.pop(n)\n        else:\n            ok = False\n        if not ok:\n            out.append(f\"line {i} refused\")\n    for n in sorted(acc):\n        out.append(f\"{n} {acc[n]}\")\n    out.append(f\"total {sum(acc.values())}\")\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.019664,
+    "input": 2,
+    "cache_write": 1267,
+    "cache_read": 0,
+    "output": 476,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

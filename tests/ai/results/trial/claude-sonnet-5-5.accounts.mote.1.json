@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "Result<boolean> process(mut ref Map<String, long> acc, ref List<String> parts) {\n    String cmd = copy(ref parts[0]);\n    if (cmd == \"open\") {\n        if (parts.length != 3) {\n            return Ok(false);\n        }\n        String name = copy(ref parts[1]);\n        long amt = parseLong(ref parts[2])?;\n        if (has(ref acc, ref name)) {\n            return Ok(false);\n        }\n        put(mut ref acc, name, amt);\n        return Ok(true);\n    }\n    if (cmd == \"deposit\") {\n        if (parts.length != 3) {\n            return Ok(false);\n        }\n        String name = copy(ref parts[1]);\n        long amt = parseLong(ref parts[2])?;\n        if (!has(ref acc, ref name)) {\n            return Ok(false);\n        }\n        long bal = orStop(get(ref acc, ref name), \"missing\");\n        put(mut ref acc, name, bal + amt);\n        return Ok(true);\n    }\n    if (cmd == \"transfer\") {\n        if (parts.length != 4) {\n            return Ok(false);\n        }\n        String from = copy(ref parts[1]);\n        String to = copy(ref parts[2]);\n        long amt = parseLong(ref parts[3])?;\n        if (!has(ref acc, ref from) || !has(ref acc, ref to)) {\n            return Ok(false);\n        }\n        long fb = orStop(get(ref acc, ref from), \"missing\");\n        if (fb < amt) {\n            return Ok(false);\n        }\n        if (from == to) {\n            return Ok(true);\n        }\n        long tb = orStop(get(ref acc, ref to), \"missing\");\n        put(mut ref acc, from, fb - amt);\n        put(mut ref acc, to, tb + amt);\n        return Ok(true);\n    }\n    if (cmd == \"close\") {\n        if (parts.length != 3) {\n            return Ok(false);\n        }\n        String name = copy(ref parts[1]);\n        String to = copy(ref parts[2]);\n        if (!has(ref acc, ref name) || !has(ref acc, ref to)) {\n            return Ok(false);\n        }\n        if (name == to) {\n            return Ok(false);\n        }\n        long nb = orStop(get(ref acc, ref name), \"missing\");\n        long tb = orStop(get(ref acc, ref to), \"missing\");\n        put(mut ref acc, to, tb + nb);\n        Option<long> gone = remove(mut ref acc, ref name);\n        return Ok(true);\n    }\n    return Ok(false);\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    mut Map<String, long> acc = Map {};\n    for (int i = 0; i < lines.length; i++) {\n        String line = trim(ref lines[i]);\n        if (countBytes(ref line) == 0) {\n            continue;\n        }\n        List<String> parts = split(ref line, \" \");\n        boolean ok = process(mut ref acc, ref parts)?;\n        if (!ok) {\n            print(\"line \" + toString(i + 1) + \" refused\");\n        }\n    }\n    mut List<String> names = keys(ref acc);\n    sort(mut ref names);\n    mut long total = 0;\n    for (ref String n : names) {\n        long bal = orStop(get(ref acc, ref n), \"missing\");\n        total += bal;\n        print(n + \" \" + toString(bal));\n    }\n    print(\"total \" + toString(total));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.089626,
+    "input": 2,
+    "cache_write": 16378,
+    "cache_read": 0,
+    "output": 2411,
+    "thinking": 1216
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

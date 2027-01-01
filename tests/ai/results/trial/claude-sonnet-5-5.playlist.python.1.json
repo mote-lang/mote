@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\ndef main():\n    lines = sys.stdin.read().split('\\n')\n    first = lines[0].split()\n    n = int(first[0])\n    lst = [int(x) for x in first[1:1+n]]\n    hist = []\n    out = []\n    for line in lines[1:]:\n        t = line.split()\n        if not t:\n            continue\n        c = t[0]\n        L = len(lst)\n        try:\n            if c == 'insert':\n                p = int(t[1]); x = int(t[2])\n                if not (1 <= p <= L+1):\n                    out.append('invalid'); continue\n                hist.append(lst[:])\n                lst.insert(p-1, x)\n            elif c == 'remove':\n                p = int(t[1])\n                if not (1 <= p <= L):\n                    out.append('invalid'); continue\n                hist.append(lst[:])\n                lst.pop(p-1)\n            elif c == 'move':\n                p = int(t[1]); q = int(t[2])\n                if not (1 <= p <= L and 1 <= q <= L):\n                    out.append('invalid'); continue\n                hist.append(lst[:])\n                x = lst.pop(p-1)\n                lst.insert(q-1, x)\n            elif c == 'reverse':\n                p = int(t[1]); q = int(t[2])\n                if not (1 <= p <= q <= L):\n                    out.append('invalid'); continue\n                hist.append(lst[:])\n                lst[p-1:q] = lst[p-1:q][::-1]\n            elif c == 'undo':\n                if not hist:\n                    out.append('invalid'); continue\n                lst = hist.pop()\n            else:\n                out.append('invalid'); continue\n        except (IndexError, ValueError):\n            out.append('invalid'); continue\n        out.append(' '.join(map(str, lst)) if lst else 'empty')\n    print('\\n'.join(out))\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01426,
+    "input": 2,
+    "cache_write": 1299,
+    "cache_read": 0,
+    "output": 906,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

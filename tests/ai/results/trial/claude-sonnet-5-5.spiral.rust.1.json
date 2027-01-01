@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut it = s.split_whitespace();\n    let r: usize = it.next().unwrap().parse().unwrap();\n    let c: usize = it.next().unwrap().parse().unwrap();\n    let mut g = vec![vec![String::new(); c]; r];\n    for i in 0..r {\n        for j in 0..c {\n            g[i][j] = it.next().unwrap().to_string();\n        }\n    }\n    let mut out: Vec<String> = Vec::new();\n    if r > 0 && c > 0 {\n        let (mut t, mut b, mut l, mut rt) = (0i32, r as i32 - 1, 0i32, c as i32 - 1);\n        while t <= b && l <= rt {\n            for j in l..=rt {\n                out.push(g[t as usize][j as usize].clone());\n            }\n            t += 1;\n            for i in t..=b {\n                out.push(g[i as usize][rt as usize].clone());\n            }\n            rt -= 1;\n            if t <= b {\n                for j in (l..=rt).rev() {\n                    out.push(g[b as usize][j as usize].clone());\n                }\n                b -= 1;\n            }\n            if l <= rt {\n                for i in (t..=b).rev() {\n                    out.push(g[i as usize][l as usize].clone());\n                }\n                l += 1;\n            }\n        }\n    }\n    println!(\"{}\", out.join(\" \"));\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.009994,
+    "input": 2,
+    "cache_write": 1055,
+    "cache_read": 0,
+    "output": 577,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

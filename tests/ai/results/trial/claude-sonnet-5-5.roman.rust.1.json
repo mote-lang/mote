@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn to_roman(mut n: i64) -> String {\n    let t = [\n        (1000, \"M\"),\n        (900, \"CM\"),\n        (500, \"D\"),\n        (400, \"CD\"),\n        (100, \"C\"),\n        (90, \"XC\"),\n        (50, \"L\"),\n        (40, \"XL\"),\n        (10, \"X\"),\n        (9, \"IX\"),\n        (5, \"V\"),\n        (4, \"IV\"),\n        (1, \"I\"),\n    ];\n    let mut s = String::new();\n    for (v, r) in t.iter() {\n        while n >= *v {\n            s.push_str(r);\n            n -= *v;\n        }\n    }\n    s\n}\n\nfn val(c: char) -> Option<i64> {\n    Some(match c {\n        'I' => 1,\n        'V' => 5,\n        'X' => 10,\n        'L' => 50,\n        'C' => 100,\n        'D' => 500,\n        'M' => 1000,\n        _ => return None,\n    })\n}\n\nfn main() {\n    let mut inp = String::new();\n    stdin().read_to_string(&mut inp).unwrap();\n    let mut out = String::new();\n    let mut sum: i64 = 0;\n    for line in inp.lines() {\n        let l = line.trim();\n        if l.is_empty() {\n            continue;\n        }\n        let isnum = {\n            let d = l.strip_prefix('-').unwrap_or(l);\n            !d.is_empty() && d.chars().all(|c| c.is_ascii_digit())\n        };\n        if isnum {\n            match l.parse::<i64>() {\n                Ok(n) if (1..=3999).contains(&n) => {\n                    sum += n;\n                    out.push_str(&to_roman(n));\n                    out.push('\\n');\n                }\n                _ => out.push_str(\"bad\\n\"),\n            }\n            continue;\n        }\n        let vs: Option<Vec<i64>> = l.chars().map(val).collect();\n        match vs {\n            Some(v) if v.len() <= 20 => {\n                let mut total = 0;\n                for i in 0..v.len() {\n                    if i + 1 < v.len() && v[i] < v[i + 1] {\n                        total -= v[i];\n                    } else {\n                        total += v[i];\n                    }\n                }\n                if (1..=3999).contains(&total) && to_roman(total) == l {\n                    sum += total;\n                    out.push_str(&format!(\"{}\\n\", total));\n                } else {\n                    out.push_str(\"bad\\n\");\n                }\n            }\n            _ => out.push_str(\"bad\\n\"),\n        }\n    }\n    out.push_str(&format!(\"sum {}\\n\", sum));\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.016596,
+    "input": 2,
+    "cache_write": 1123,
+    "cache_read": 0,
+    "output": 1210,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

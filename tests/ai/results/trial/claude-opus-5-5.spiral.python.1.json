@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print()\n        return\n    r, c = int(data[0]), int(data[1])\n    vals = data[2:2 + r * c]\n    if r == 0 or c == 0:\n        print()\n        return\n    g = [vals[i * c:(i + 1) * c] for i in range(r)]\n    out = []\n    top, bot, left, right = 0, r - 1, 0, c - 1\n    while top <= bot and left <= right:\n        for j in range(left, right + 1):\n            out.append(g[top][j])\n        for i in range(top + 1, bot + 1):\n            out.append(g[i][right])\n        if top < bot:\n            for j in range(right - 1, left - 1, -1):\n                out.append(g[bot][j])\n        if left < right:\n            for i in range(bot - 1, top, -1):\n                out.append(g[i][left])\n        top += 1; bot -= 1; left += 1; right -= 1\n    print(\" \".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.01516,
+    "input": 2,
+    "cache_write": 1034,
+    "cache_read": 0,
+    "output": 344,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

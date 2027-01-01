@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split(\"\\n\")\n    n = int(data[0].strip())\n    lines = data[1:1 + n]\n    while len(lines) < n:\n        lines.append(\"\")\n    pairs = {')': '(', ']': '[', '}': '{'}\n    close = {'(': ')', '[': ']', '{': '}'}\n    out = []\n    for line in lines:\n        line = line.rstrip(\"\\r\")\n        st = []\n        bad = None\n        for i, c in enumerate(line):\n            if c in close:\n                st.append(c)\n            elif c in pairs:\n                if st and st[-1] == pairs[c]:\n                    st.pop()\n                else:\n                    bad = i + 1\n                    break\n        if bad is not None:\n            out.append(\"wrong at %d\" % bad)\n        elif st:\n            out.append(\"missing \" + \"\".join(close[c] for c in reversed(st)))\n        else:\n            out.append(\"ok\")\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.00892,
+    "input": 2,
+    "cache_write": 1094,
+    "cache_read": 0,
+    "output": 454,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

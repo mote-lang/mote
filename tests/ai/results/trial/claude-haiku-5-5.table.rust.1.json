@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::cmp::Ordering;\nuse std::io::{self, Read, Write};\n\nfn norm(v: &mut Vec<u8>) {\n    while let Some(&0) = v.last() {\n        v.pop();\n    }\n}\n\n// Little-endian decimal magnitudes (each element is 0..=9).\nfn add_mag(a: &[u8], b: &[u8]) -> Vec<u8> {\n    let n = a.len().max(b.len());\n    let mut r = Vec::with_capacity(n + 1);\n    let mut carry = 0u8;\n    for i in 0..n {\n        let s = a.get(i).copied().unwrap_or(0) + b.get(i).copied().unwrap_or(0) + carry;\n        r.push(s % 10);\n        carry = s / 10;\n    }\n    if carry > 0 {\n        r.push(carry);\n    }\n    norm(&mut r);\n    r\n}\n\n// Requires a >= b.\nfn sub_mag(a: &[u8], b: &[u8]) -> Vec<u8> {\n    let mut r = Vec::with_capacity(a.len());\n    let mut borrow = 0i32;\n    for i in 0..a.len() {\n        let mut d = a[i] as i32 - b.get(i).copied().unwrap_or(0) as i32 - borrow;\n        if d < 0 {\n            d += 10;\n            borrow = 1;\n        } else {\n            borrow = 0;\n        }\n        r.push(d as u8);\n    }\n    norm(&mut r);\n    r\n}\n\nfn cmp_mag(a: &[u8], b: &[u8]) -> Ordering {\n    if a.len() != b.len() {\n        return a.len().cmp(&b.len());\n    }\n    for i in (0..a.len()).rev() {\n        if a[i] != b[i] {\n            return a[i].cmp(&b[i]);\n        }\n    }\n    Ordering::Equal\n}\n\nfn split_cells(s: &str) -> Vec<String> {\n    s.split('|').map(|c| c.trim_matches(' ').to_string()).collect()\n}\n\nfn is_int(s: &str) -> bool {\n    let d = s.strip_prefix('-').unwrap_or(s);\n    !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit())\n}\n\nfn fmt_row(cells: &[String], widths: &[usize], numeric: &[bool]) -> String {\n    let mut out = String::new();\n    for c in 0..cells.len() {\n        if c > 0 {\n            out.push_str(\"  \");\n        }\n        let s = &cells[c];\n        let pad = widths[c] - s.len();\n        if numeric[c] {\n            out.push_str(&\" \".repeat(pad));\n            out.push_str(s);\n        } else {\n            out.push_str(s);\n            out.push_str(&\" \".repeat(pad));\n        }\n    }\n    let trimmed = out.trim_end_matches(' ').to_string();\n    trimmed\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut lines = input.lines();\n    let header_line = match lines.next() {\n        Some(l) => l,\n        None => return,\n    };\n    let headers = split_cells(header_line);\n    let n = headers.len();\n\n    let mut rows: Vec<Vec<String>> = Vec::new();\n    for line in lines {\n        let mut cells = split_cells(line);\n        cells.resize(n, String::new());\n        cells.truncate(n);\n        rows.push(cells);\n    }\n\n    // Determine numeric columns.\n    let mut numeric = vec![false; n];\n    for c in 0..n {\n        let mut any = false;\n        let mut all_int = true;\n        for row in &rows {\n            let s = &row[c];\n            if !s.is_empty() {\n                any = true;\n                if !is_int(s) {\n                    all_int = false;\n                }\n            }\n        }\n        numeric[c] = any && all_int;\n    }\n\n    // Column widths.\n    let mut widths = vec![0usize; n];\n    for c in 0..n {\n        widths[c] = headers[c].len();\n        for row in &rows {\n            widths[c] = widths[c].max(row[c].len());\n        }\n    }\n\n    let mut out = String::new();\n    out.push_str(&fmt_row(&headers, &widths, &numeric));\n    out.push('\\n');\n\n    let sep: Vec<String> = widths.iter().map(|&w| \"-\".repeat(w)).collect();\n    let no_num = vec![false; n];\n    out.push_str(&fmt_row(&sep, &widths, &no_num));\n    out.push('\\n');\n\n    for row in &rows {\n        out.push_str(&fmt_row(row, &widths, &numeric));\n        out.push('\\n');\n    }\n\n    // Sums for numeric columns.\n    for c in 0..n {\n        if !numeric[c] {\n            continue;\n        }\n        let mut pos: Vec<u8> = Vec::new();\n        let mut neg: Vec<u8> = Vec::new();\n        for row in &rows {\n            let s = &row[c];\n            if s.is_empty() {\n                continue;\n            }\n            let (negf, digits) = match s.strip_prefix('-') {\n                Some(d) => (true, d),\n                None => (false, s.as_str()),\n            };\n            let mut mag: Vec<u8> = digits.bytes().rev().map(|b| b - b'0').collect();\n            norm(&mut mag);\n            if negf {\n                neg = add_mag(&neg, &mag);\n            } else {\n                pos = add_mag(&pos, &mag);\n            }\n        }\n        let (is_neg, mag) = if cmp_mag(&pos, &neg) != Ordering::Less {\n            (false, sub_mag(&pos, &neg))\n        } else {\n            (true, sub_mag(&neg, &pos))\n        };\n        let mut sum = String::new();\n        if mag.is_empty() {\n            sum.push('0');\n        } else {\n            if is_neg {\n                sum.push('-');\n            }\n            for &d in mag.iter().rev() {\n                sum.push((b'0' + d) as char);\n            }\n        }\n        out.push_str(&format!(\"{}: {}\\n\", headers[c], sum));\n    }\n\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.003411,
+    "input": 2,
+    "cache_write": 1314,
+    "cache_read": 0,
+    "output": 6296,
+    "thinking": 4072
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

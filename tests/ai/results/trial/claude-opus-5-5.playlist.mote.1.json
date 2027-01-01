@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nString show(ref List<long> list) {\n    if (list.length == 0) {\n        return \"empty\";\n    }\n    mut String s = \"\";\n    for (int i = 0; i < list.length; i++) {\n        if (i > 0) {\n            s += \" \";\n        }\n        s += toString(list[i]);\n    }\n    return s;\n}\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> lines = split(ref input, \"\\n\");\n    mut List<long> list = [];\n    List<String> first = strings.words(ref lines[0]);\n    if (first.length > 0) {\n        long n = parseLong(ref first[0])?;\n        for (int i = 1; i <= toInt(n); i++) {\n            add(mut ref list, parseLong(ref first[i])?);\n        }\n    }\n    mut List<List<long>> history = [];\n    for (int li = 1; li < lines.length; li++) {\n        List<String> w = strings.words(ref lines[li]);\n        if (w.length == 0) {\n            continue;\n        }\n        mut boolean ok = false;\n        long len = toLong(list.length);\n        if (w[0] == \"insert\" && w.length >= 3) {\n            long p = parseLong(ref w[1])?;\n            long x = parseLong(ref w[2])?;\n            if (p >= 1 && p <= len + 1) {\n                add(mut ref history, copy(ref list));\n                insert(mut ref list, toInt(p - 1), x);\n                ok = true;\n            }\n        } else if (w[0] == \"remove\" && w.length >= 2) {\n            long p = parseLong(ref w[1])?;\n            if (p >= 1 && p <= len) {\n                add(mut ref history, copy(ref list));\n                long v = removeAt(mut ref list, toInt(p - 1));\n                ok = true;\n            }\n        } else if (w[0] == \"move\" && w.length >= 3) {\n            long p = parseLong(ref w[1])?;\n            long q = parseLong(ref w[2])?;\n            if (p >= 1 && p <= len && q >= 1 && q <= len) {\n                add(mut ref history, copy(ref list));\n                long v = removeAt(mut ref list, toInt(p - 1));\n                insert(mut ref list, toInt(q - 1), v);\n                ok = true;\n            }\n        } else if (w[0] == \"reverse\" && w.length >= 3) {\n            long p = parseLong(ref w[1])?;\n            long q = parseLong(ref w[2])?;\n            if (p >= 1 && q <= len && p <= q) {\n                add(mut ref history, copy(ref list));\n                mut int i = toInt(p - 1);\n                mut int j = toInt(q - 1);\n                while (i < j) {\n                    swap(mut ref list, i, j);\n                    i += 1;\n                    j -= 1;\n                }\n                ok = true;\n            }\n        } else if (w[0] == \"undo\") {\n            switch (removeLast(mut ref history)) {\n                case Some(prev) -> {\n                    list = prev;\n                    ok = true;\n                }\n                case None -> { }\n            }\n        }\n        if (ok) {\n            print(show(ref list));\n        } else {\n            print(\"invalid\");\n        }\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.055576,
+    "input": 2,
+    "cache_write": 1124,
+    "cache_read": 15280,
+    "output": 2176,
+    "thinking": 1011
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nvoid emit(mut ref List<String> out, ref List<int> grid, int cols, int r, int c) {\n    int v = grid[r * cols + c];\n    add(mut ref out, toString(v));\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> tokens = strings.words(ref text);\n    int rows = parseInt(ref tokens[0])?;\n    int cols = parseInt(ref tokens[1])?;\n\n    mut List<int> grid = [];\n    for (int k = 0; k < rows * cols; k++) {\n        int v = parseInt(ref tokens[k + 2])?;\n        add(mut ref grid, v);\n    }\n\n    mut List<String> out = [];\n    mut int top = 0;\n    mut int bottom = rows - 1;\n    mut int left = 0;\n    mut int right = cols - 1;\n\n    while (top <= bottom && left <= right) {\n        for (int c = left; c <= right; c++) {\n            emit(mut ref out, ref grid, cols, top, c);\n        }\n        top += 1;\n\n        for (int r = top; r <= bottom; r++) {\n            emit(mut ref out, ref grid, cols, r, right);\n        }\n        right -= 1;\n\n        if (top <= bottom) {\n            for (int c = right; c >= left; c--) {\n                emit(mut ref out, ref grid, cols, bottom, c);\n            }\n            bottom -= 1;\n        }\n\n        if (left <= right) {\n            for (int r = bottom; r >= top; r--) {\n                emit(mut ref out, ref grid, cols, r, left);\n            }\n        }\n        left += 1;\n    }\n\n    print(join(ref out, \" \"));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.002161,
+    "input": 2,
+    "cache_write": 886,
+    "cache_read": 15280,
+    "output": 3661,
+    "thinking": 3082
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

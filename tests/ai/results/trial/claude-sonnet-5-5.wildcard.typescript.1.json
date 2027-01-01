@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(\"\\n\");\nconst out: string[] = [];\nlet count = 0;\n\nfor (let raw of lines) {\n  const line = raw.replace(/\\r$/, \"\");\n  if (line.length === 0) continue;\n  const sp = line.indexOf(\" \");\n  if (sp < 0) continue;\n  const p = line.slice(0, sp);\n  const t = line.slice(sp + 1).trim();\n  const n = t.length;\n  let old = new Uint8Array(n + 1);\n  let cur = new Uint8Array(n + 1);\n  old[0] = 1;\n  for (let i = 0; i < p.length; i++) {\n    const c = p[i];\n    if (c === \"*\") {\n      cur[0] = old[0];\n      for (let j = 1; j <= n; j++) {\n        cur[j] = old[j] | cur[j - 1];\n      }\n    } else if (c === \"?\") {\n      cur[0] = 0;\n      for (let j = 1; j <= n; j++) cur[j] = old[j - 1];\n    } else {\n      cur[0] = 0;\n      for (let j = 1; j <= n; j++) {\n        cur[j] = old[j - 1] && t[j - 1] === c ? 1 : 0;\n      }\n    }\n    const tmp = old;\n    old = cur;\n    cur = tmp;\n  }\n  if (old[n]) {\n    out.push(\"yes\");\n    count++;\n  } else {\n    out.push(\"no\");\n  }\n}\n\nout.push(\"matches \" + count);\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01233,
+    "input": 2,
+    "cache_write": 1044,
+    "cache_read": 0,
+    "output": 815,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

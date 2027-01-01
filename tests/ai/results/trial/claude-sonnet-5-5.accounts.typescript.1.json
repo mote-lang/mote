@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(\"\\n\");\nconst acc = new Map<string, bigint>();\nconst out: string[] = [];\nfor (let i = 0; i < lines.length; i++) {\n  const line = lines[i].replace(/\\r$/, \"\").trim();\n  if (line === \"\") continue;\n  const p = line.split(/\\s+/);\n  const n = i + 1;\n  let ok = true;\n  const cmd = p[0];\n  if (cmd === \"open\") {\n    if (acc.has(p[1])) ok = false;\n    else acc.set(p[1], BigInt(p[2]));\n  } else if (cmd === \"deposit\") {\n    const b = acc.get(p[1]);\n    if (b === undefined) ok = false;\n    else acc.set(p[1], b + BigInt(p[2]));\n  } else if (cmd === \"transfer\") {\n    const f = acc.get(p[1]);\n    const t = acc.get(p[2]);\n    const a = BigInt(p[3]);\n    if (f === undefined || t === undefined || f < a) ok = false;\n    else if (p[1] !== p[2]) {\n      acc.set(p[1], f - a);\n      acc.set(p[2], t + a);\n    }\n  } else if (cmd === \"close\") {\n    const f = acc.get(p[1]);\n    const t = acc.get(p[2]);\n    if (f === undefined || t === undefined || p[1] === p[2]) ok = false;\n    else {\n      acc.set(p[2], t + f);\n      acc.delete(p[1]);\n    }\n  }\n  if (!ok) out.push(`line ${n} refused`);\n}\nconst names = [...acc.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));\nlet total = 0n;\nfor (const k of names) {\n  const v = acc.get(k)!;\n  total += v;\n  out.push(`${k} ${v}`);\n}\nout.push(`total ${total}`);\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.014064,
+    "input": 2,
+    "cache_write": 1290,
+    "cache_read": 0,
+    "output": 890,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nvoid show(ref List<long> items) {\n    if (items.length == 0) {\n        print(\"empty\");\n        return;\n    }\n    mut String out = \"\";\n    for (int k = 0; k < items.length; k++) {\n        if (k > 0) {\n            out += \" \";\n        }\n        out += toString(items[k]);\n    }\n    print(ref out);\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    List<String> head = strings.words(ref lines[0]);\n    long count = parseLong(ref head[0])?;\n\n    mut List<long> items = [];\n    for (int k = 1; k <= toInt(count); k++) {\n        long v = parseLong(ref head[k])?;\n        add(mut ref items, v);\n    }\n\n    // Each entry is a copy of the list from before an allowed command.\n    mut List<List<long> > history = [];\n\n    for (int li = 1; li < lines.length; li++) {\n        List<String> w = strings.words(ref lines[li]);\n        if (w.length == 0) {\n            continue;\n        }\n        String op = copy(ref w[0]);\n        mut boolean good = false;\n\n        if (op == \"undo\") {\n            if (history.length > 0) {\n                List<long> snap = orStop(removeLast(mut ref history), \"history is empty\");\n                items = snap;\n                good = true;\n            }\n        } else if (op == \"insert\") {\n            long p = parseLong(ref w[1])?;\n            long x = parseLong(ref w[2])?;\n            if (p >= 1 && p <= toLong(items.length) + 1) {\n                add(mut ref history, copy(ref items));\n                insert(mut ref items, toInt(p - 1), x);\n                good = true;\n            }\n        } else if (op == \"remove\") {\n            long p = parseLong(ref w[1])?;\n            if (p >= 1 && p <= toLong(items.length)) {\n                add(mut ref history, copy(ref items));\n                removeAt(mut ref items, toInt(p - 1));\n                good = true;\n            }\n        } else if (op == \"move\") {\n            long p = parseLong(ref w[1])?;\n            long q = parseLong(ref w[2])?;\n            long n = toLong(items.length);\n            if (p >= 1 && p <= n && q >= 1 && q <= n) {\n                add(mut ref history, copy(ref items));\n                long moved = removeAt(mut ref items, toInt(p - 1));\n                insert(mut ref items, toInt(q - 1), moved);\n                good = true;\n            }\n        } else if (op == \"reverse\") {\n            long p = parseLong(ref w[1])?;\n            long q = parseLong(ref w[2])?;\n            long n = toLong(items.length);\n            if (p >= 1 && p <= q && q <= n) {\n                add(mut ref history, copy(ref items));\n                mut int lo = toInt(p - 1);\n                mut int hi = toInt(q - 1);\n                while (lo < hi) {\n                    swap(mut ref items, lo, hi);\n                    lo += 1;\n                    hi -= 1;\n                }\n                good = true;\n            }\n        }\n\n        if (good) {\n            show(ref items);\n        } else {\n            print(\"invalid\");\n        }\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.005193,
+    "input": 2,
+    "cache_write": 1147,
+    "cache_read": 15280,
+    "output": 9622,
+    "thinking": 8522
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

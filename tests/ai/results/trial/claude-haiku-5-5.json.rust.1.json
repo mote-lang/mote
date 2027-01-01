@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "json",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read, Write};\n\nconst MAX_DEPTH: usize = 100;\n\nenum Value {\n    Scalar(String),\n    Arr(Vec<Value>),\n    Obj(Vec<(String, Value)>),\n}\n\nfn ws(b: &[u8], p: &mut usize) {\n    while *p < b.len() && (b[*p] == b' ' || b[*p] == b'\\n' || b[*p] == b'\\r') {\n        *p += 1;\n    }\n}\n\nfn peek(b: &[u8], p: usize) -> Option<u8> {\n    b.get(p).copied()\n}\n\nfn parse_string(b: &[u8], p: &mut usize) -> Option<String> {\n    if peek(b, *p) != Some(b'\"') {\n        return None;\n    }\n    *p += 1;\n    let mut s = String::new();\n    loop {\n        let c = peek(b, *p)?;\n        *p += 1;\n        if c == b'\"' {\n            return Some(s);\n        }\n        if c < 0x20 || c > 0x7e || c == b'\\\\' {\n            return None;\n        }\n        s.push(c as char);\n    }\n}\n\nfn lit(b: &[u8], p: &mut usize, w: &[u8]) -> bool {\n    if b[*p..].starts_with(w) {\n        *p += w.len();\n        true\n    } else {\n        false\n    }\n}\n\nfn parse_number(b: &[u8], p: &mut usize) -> Option<Value> {\n    let start = *p;\n    let neg = peek(b, *p) == Some(b'-');\n    if neg {\n        *p += 1;\n    }\n    let ds = *p;\n    match peek(b, *p)? {\n        b'0' => {\n            *p += 1;\n        }\n        b'1'..=b'9' => {\n            while let Some(c) = peek(b, *p) {\n                if c.is_ascii_digit() {\n                    *p += 1;\n                } else {\n                    break;\n                }\n            }\n        }\n        _ => return None,\n    }\n    let nd = *p - ds;\n    if nd > 15 {\n        return None;\n    }\n    if neg && b[ds] == b'0' {\n        return None;\n    }\n    let text = String::from_utf8(b[start..*p].to_vec()).ok()?;\n    Some(Value::Scalar(text))\n}\n\nfn parse_value(b: &[u8], p: &mut usize, depth: usize) -> Option<Value> {\n    match peek(b, *p)? {\n        b'{' => {\n            if depth + 1 > MAX_DEPTH {\n                return None;\n            }\n            *p += 1;\n            let mut m: Vec<(String, Value)> = Vec::new();\n            ws(b, p);\n            if peek(b, *p) == Some(b'}') {\n                *p += 1;\n                return Some(Value::Obj(m));\n            }\n            loop {\n                ws(b, p);\n                let k = parse_string(b, p)?;\n                ws(b, p);\n                if peek(b, *p) != Some(b':') {\n                    return None;\n                }\n                *p += 1;\n                ws(b, p);\n                let v = parse_value(b, p, depth + 1)?;\n                m.push((k, v));\n                ws(b, p);\n                match peek(b, *p)? {\n                    b',' => *p += 1,\n                    b'}' => {\n                        *p += 1;\n                        return Some(Value::Obj(m));\n                    }\n                    _ => return None,\n                }\n            }\n        }\n        b'[' => {\n            if depth + 1 > MAX_DEPTH {\n                return None;\n            }\n            *p += 1;\n            let mut a: Vec<Value> = Vec::new();\n            ws(b, p);\n            if peek(b, *p) == Some(b']') {\n                *p += 1;\n                return Some(Value::Arr(a));\n            }\n            loop {\n                ws(b, p);\n                let v = parse_value(b, p, depth + 1)?;\n                a.push(v);\n                ws(b, p);\n                match peek(b, *p)? {\n                    b',' => *p += 1,\n                    b']' => {\n                        *p += 1;\n                        return Some(Value::Arr(a));\n                    }\n                    _ => return None,\n                }\n            }\n        }\n        b'\"' => {\n            let s = parse_string(b, p)?;\n            Some(Value::Scalar(format!(\"\\\"{}\\\"\", s)))\n        }\n        b'-' | b'0'..=b'9' => parse_number(b, p),\n        b't' => {\n            if lit(b, p, b\"true\") {\n                Some(Value::Scalar(\"true\".to_string()))\n            } else {\n                None\n            }\n        }\n        b'f' => {\n            if lit(b, p, b\"false\") {\n                Some(Value::Scalar(\"false\".to_string()))\n            } else {\n                None\n            }\n        }\n        b'n' => {\n            if lit(b, p, b\"null\") {\n                Some(Value::Scalar(\"null\".to_string()))\n            } else {\n                None\n            }\n        }\n        _ => None,\n    }\n}\n\nfn fmt(v: &Value, ind: usize, out: &mut String) {\n    match v {\n        Value::Scalar(s) => out.push_str(s),\n        Value::Obj(m) => {\n            if m.is_empty() {\n                out.push_str(\"{}\");\n                return;\n            }\n            out.push_str(\"{\\n\");\n            for (i, (k, val)) in m.iter().enumerate() {\n                out.push_str(&\" \".repeat(ind + 2));\n                out.push('\"');\n                out.push_str(k);\n                out.push_str(\"\\\": \");\n                fmt(val, ind + 2, out);\n                if i + 1 < m.len() {\n                    out.push(',');\n                }\n                out.push('\\n');\n            }\n            out.push_str(&\" \".repeat(ind));\n            out.push('}');\n        }\n        Value::Arr(a) => {\n            if a.is_empty() {\n                out.push_str(\"[]\");\n                return;\n            }\n            out.push_str(\"[\\n\");\n            for (i, val) in a.iter().enumerate() {\n                out.push_str(&\" \".repeat(ind + 2));\n                fmt(val, ind + 2, out);\n                if i + 1 < a.len() {\n                    out.push(',');\n                }\n                out.push('\\n');\n            }\n            out.push_str(&\" \".repeat(ind));\n            out.push(']');\n        }\n    }\n}\n\nfn main() {\n    let mut input = Vec::new();\n    io::stdin().read_to_end(&mut input).unwrap();\n    let b = &input[..];\n    let mut p = 0usize;\n    ws(b, &mut p);\n    let result = parse_value(b, &mut p, 0);\n    let mut ok = false;\n    let mut out = String::new();\n    if let Some(v) = result {\n        ws(b, &mut p);\n        if p == b.len() {\n            ok = true;\n            fmt(&v, 0, &mut out);\n        }\n    }\n    let stdout = io::stdout();\n    let mut h = stdout.lock();\n    if ok {\n        out.push('\\n');\n        h.write_all(out.as_bytes()).unwrap();\n    } else {\n        h.write_all(b\"invalid\\n\").unwrap();\n    }\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.004046,
+    "input": 2,
+    "cache_write": 1460,
+    "cache_read": 0,
+    "output": 7507,
+    "thinking": 4967
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

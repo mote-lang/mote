@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut it = s.split_whitespace();\n    let r: usize = it.next().map(|x| x.parse().unwrap()).unwrap_or(0);\n    let c: usize = it.next().map(|x| x.parse().unwrap()).unwrap_or(0);\n    let mut g: Vec<Vec<&str>> = Vec::new();\n    if r > 0 && c > 0 {\n        for _ in 0..r {\n            let mut row = Vec::new();\n            for _ in 0..c {\n                row.push(it.next().unwrap_or(\"0\"));\n            }\n            g.push(row);\n        }\n    }\n    let mut out: Vec<&str> = Vec::new();\n    if r > 0 && c > 0 {\n        let (mut top, mut bot, mut left, mut right) = (0i64, r as i64 - 1, 0i64, c as i64 - 1);\n        while top <= bot && left <= right {\n            for j in left..=right {\n                out.push(g[top as usize][j as usize]);\n            }\n            for i in top + 1..=bot {\n                out.push(g[i as usize][right as usize]);\n            }\n            if top < bot {\n                let mut j = right - 1;\n                while j >= left {\n                    out.push(g[bot as usize][j as usize]);\n                    j -= 1;\n                }\n            }\n            if left < right {\n                let mut i = bot - 1;\n                while i > top {\n                    out.push(g[i as usize][left as usize]);\n                    i -= 1;\n                }\n            }\n            top += 1;\n            bot -= 1;\n            left += 1;\n            right -= 1;\n        }\n    }\n    println!(\"{}\", out.join(\" \"));\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.022628,
+    "input": 2,
+    "cache_write": 1050,
+    "cache_read": 0,
+    "output": 711,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef to_roman(n):\n    vals = [(1000,\"M\"),(900,\"CM\"),(500,\"D\"),(400,\"CD\"),(100,\"C\"),(90,\"XC\"),\n            (50,\"L\"),(40,\"XL\"),(10,\"X\"),(9,\"IX\"),(5,\"V\"),(4,\"IV\"),(1,\"I\")]\n    out = []\n    for v, s in vals:\n        while n >= v:\n            out.append(s)\n            n -= v\n    return \"\".join(out)\n\ndef main():\n    rev = {}\n    for i in range(1, 4000):\n        rev[to_roman(i)] = i\n    data = sys.stdin.read().split(\"\\n\")\n    res = []\n    total = 0\n    for line in data:\n        s = line.strip()\n        if s == \"\":\n            continue\n        body = s[1:] if s.startswith(\"-\") else s\n        if body.isdigit() and body.isascii():\n            n = int(s)\n            if 1 <= n <= 3999:\n                res.append(to_roman(n))\n                total += n\n            else:\n                res.append(\"bad\")\n        elif s in rev:\n            res.append(str(rev[s]))\n            total += rev[s]\n        else:\n            res.append(\"bad\")\n    res.append(\"sum %d\" % total)\n    sys.stdout.write(\"\\n\".join(res) + \"\\n\")\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.021876,
+    "input": 2,
+    "cache_write": 1101,
+    "cache_read": 0,
+    "output": 653,
+    "thinking": 113
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

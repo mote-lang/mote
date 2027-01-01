@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    cnt = 0\n    out = []\n    for line in sys.stdin.read().split('\\n'):\n        line = line.strip()\n        if not line:\n            continue\n        parts = line.split()\n        if len(parts) < 2:\n            continue\n        p, t = parts[0], parts[1]\n        n = len(t)\n        mask = (1 << (n + 1)) - 1\n        eq = {}\n        for j, ch in enumerate(t):\n            eq[ch] = eq.get(ch, 0) | (1 << (j + 1))\n        s = 1\n        for c in p:\n            if c == '*':\n                low = s & -s\n                s = mask & ~(low - 1)\n            elif c == '?':\n                s = (s << 1) & mask\n            else:\n                s = (s << 1) & eq.get(c, 0)\n            if not s:\n                break\n        if (s >> n) & 1:\n            out.append(\"yes\")\n            cnt += 1\n        else:\n            out.append(\"no\")\n    out.append(\"matches %d\" % cnt)\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.011504,
+    "input": 2,
+    "cache_write": 1025,
+    "cache_read": 0,
+    "output": 740,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

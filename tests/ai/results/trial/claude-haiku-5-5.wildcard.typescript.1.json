@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nfunction matches(p: string, t: string): boolean {\n  let i = 0;\n  let j = 0;\n  let star = -1;\n  let mark = 0;\n  while (i < t.length) {\n    if (j < p.length && (p[j] === \"?\" || p[j] === t[i])) {\n      i++;\n      j++;\n    } else if (j < p.length && p[j] === \"*\") {\n      star = j;\n      mark = i;\n      j++;\n    } else if (star !== -1) {\n      j = star + 1;\n      mark++;\n      i = mark;\n    } else {\n      return false;\n    }\n  }\n  while (j < p.length && p[j] === \"*\") j++;\n  return j === p.length;\n}\n\nfunction main(): void {\n  const input = fs.readFileSync(0, \"utf8\");\n  const lines = input.split(\"\\n\");\n  const out: string[] = [];\n  let count = 0;\n  for (let raw of lines) {\n    const line = raw.replace(/\\r$/, \"\");\n    if (line.length === 0) continue;\n    const sp = line.indexOf(\" \");\n    let pattern: string;\n    let text: string;\n    if (sp === -1) {\n      pattern = line;\n      text = \"\";\n    } else {\n      pattern = line.substring(0, sp);\n      text = line.substring(sp + 1);\n    }\n    if (matches(pattern, text)) {\n      out.push(\"yes\");\n      count++;\n    } else {\n      out.push(\"no\");\n    }\n  }\n  out.push(`matches ${count}`);\n  process.stdout.write(out.join(\"\\n\") + \"\\n\");\n}\n\nmain();\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000823,
+    "input": 2,
+    "cache_write": 1065,
+    "cache_read": 0,
+    "output": 1219,
+    "thinking": 535
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

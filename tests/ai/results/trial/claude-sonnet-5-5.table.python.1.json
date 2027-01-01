@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\nimport re\n\ndef main():\n    lines = sys.stdin.read().split(\"\\n\")\n    while lines and lines[-1] == \"\" and len(lines) > 1:\n        lines.pop()\n    header = [c.strip() for c in lines[0].split(\"|\")]\n    n = len(header)\n    rows = []\n    for l in lines[1:]:\n        cells = [c.strip() for c in l.split(\"|\")]\n        cells += [\"\"] * (n - len(cells))\n        rows.append(cells[:n])\n    pat = re.compile(r\"-?[0-9]+\\Z\")\n    isnum = []\n    for j in range(n):\n        vals = [r[j] for r in rows if r[j] != \"\"]\n        isnum.append(len(vals) > 0 and all(pat.match(v) for v in vals))\n    widths = []\n    for j in range(n):\n        w = len(header[j])\n        for r in rows:\n            w = max(w, len(r[j]))\n        widths.append(w)\n\n    def fmt(cells):\n        parts = []\n        for j in range(n):\n            if isnum[j]:\n                parts.append(cells[j].rjust(widths[j]))\n            else:\n                parts.append(cells[j].ljust(widths[j]))\n        return \"  \".join(parts).rstrip()\n\n    out = [fmt(header), fmt([\"-\" * w for w in widths])]\n    for r in rows:\n        out.append(fmt(r))\n    for j in range(n):\n        if isnum[j]:\n            s = sum(int(r[j]) for r in rows if r[j] != \"\")\n            out.append(header[j] + \": \" + str(s))\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.013038,
+    "input": 2,
+    "cache_write": 1276,
+    "cache_read": 0,
+    "output": 793,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

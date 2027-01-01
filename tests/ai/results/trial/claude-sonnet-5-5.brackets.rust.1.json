@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut lines = s.split('\\n');\n    let n: usize = lines.next().unwrap_or(\"0\").trim().parse().unwrap_or(0);\n    let mut out = String::new();\n    for _ in 0..n {\n        let l = lines.next().unwrap_or(\"\");\n        let l = l.strip_suffix('\\r').unwrap_or(l);\n        let mut st: Vec<u8> = Vec::new();\n        let mut wrong = 0usize;\n        for (i, &c) in l.as_bytes().iter().enumerate() {\n            match c {\n                b'(' | b'[' | b'{' => st.push(c),\n                b')' | b']' | b'}' => {\n                    let o = match c {\n                        b')' => b'(',\n                        b']' => b'[',\n                        _ => b'{',\n                    };\n                    if st.last() == Some(&o) {\n                        st.pop();\n                    } else {\n                        wrong = i + 1;\n                        break;\n                    }\n                }\n                _ => {}\n            }\n        }\n        if wrong > 0 {\n            out.push_str(&format!(\"wrong at {}\\n\", wrong));\n        } else if st.is_empty() {\n            out.push_str(\"ok\\n\");\n        } else {\n            let mut r = String::new();\n            for &c in st.iter().rev() {\n                r.push(match c {\n                    b'(' => ')',\n                    b'[' => ']',\n                    _ => '}',\n                });\n            }\n            out.push_str(&format!(\"missing {}\\n\", r));\n        }\n    }\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.012286,
+    "input": 2,
+    "cache_write": 1113,
+    "cache_read": 0,
+    "output": 783,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

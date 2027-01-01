@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "json",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().decode('latin-1')\n    n = len(data)\n    pos = 0\n\n    class Bad(Exception):\n        pass\n\n    def ws():\n        nonlocal pos\n        while pos < n and data[pos] in ' \\n\\r':\n            pos += 1\n\n    def parse_string():\n        nonlocal pos\n        if pos >= n or data[pos] != '\"':\n            raise Bad\n        pos += 1\n        start = pos\n        while True:\n            if pos >= n:\n                raise Bad\n            c = data[pos]\n            if c == '\"':\n                s = data[start:pos]\n                pos += 1\n                return ('s', s)\n            o = ord(c)\n            if c == '\\\\' or o < 0x20 or o > 0x7E:\n                raise Bad\n            pos += 1\n\n    def parse_value():\n        nonlocal pos\n        ws()\n        if pos >= n:\n            raise Bad\n        c = data[pos]\n        if c == '{':\n            pos += 1\n            members = []\n            ws()\n            if pos < n and data[pos] == '}':\n                pos += 1\n                return ('o', members)\n            while True:\n                ws()\n                k = parse_string()\n                ws()\n                if pos >= n or data[pos] != ':':\n                    raise Bad\n                pos += 1\n                v = parse_value()\n                members.append((k[1], v))\n                ws()\n                if pos >= n:\n                    raise Bad\n                if data[pos] == ',':\n                    pos += 1\n                    continue\n                if data[pos] == '}':\n                    pos += 1\n                    return ('o', members)\n                raise Bad\n        if c == '[':\n            pos += 1\n            items = []\n            ws()\n            if pos < n and data[pos] == ']':\n                pos += 1\n                return ('a', items)\n            while True:\n                v = parse_value()\n                items.append(v)\n                ws()\n                if pos >= n:\n                    raise Bad\n                if data[pos] == ',':\n                    pos += 1\n                    continue\n                if data[pos] == ']':\n                    pos += 1\n                    return ('a', items)\n                raise Bad\n        if c == '\"':\n            return parse_string()\n        for w in ('true', 'false', 'null'):\n            if data.startswith(w, pos):\n                pos += len(w)\n                return ('w', w)\n        start = pos\n        neg = False\n        if c == '-':\n            neg = True\n            pos += 1\n        ds = pos\n        while pos < n and '0' <= data[pos] <= '9':\n            pos += 1\n        digits = data[ds:pos]\n        if not digits or len(digits) > 15:\n            raise Bad\n        if digits[0] == '0' and (len(digits) > 1 or neg):\n            raise Bad\n        return ('n', data[start:pos])\n\n    try:\n        v = parse_value()\n        ws()\n        if pos != n:\n            raise Bad\n    except Bad:\n        print(\"invalid\")\n        return\n\n    out = []\n\n    def fmt(v, ind, prefix, suffix):\n        t = v[0]\n        sp = ' ' * ind\n        if t == 's':\n            out.append(sp + prefix + '\"' + v[1] + '\"' + suffix)\n        elif t in ('n', 'w'):\n            out.append(sp + prefix + v[1] + suffix)\n        elif t == 'a':\n            items = v[1]\n            if not items:\n                out.append(sp + prefix + '[]' + suffix)\n                return\n            out.append(sp + prefix + '[')\n            for i, it in enumerate(items):\n                fmt(it, ind + 2, '', ',' if i < len(items) - 1 else '')\n            out.append(sp + ']' + suffix)\n        else:\n            mem = v[1]\n            if not mem:\n                out.append(sp + prefix + '{}' + suffix)\n                return\n            out.append(sp + prefix + '{')\n            for i, (k, it) in enumerate(mem):\n                fmt(it, ind + 2, '\"' + k + '\": ', ',' if i < len(mem) - 1 else '')\n            out.append(sp + '}' + suffix)\n\n    fmt(v, 0, '', '')\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nsys.setrecursionlimit(10000)\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.04726,
+    "input": 2,
+    "cache_write": 1419,
+    "cache_read": 0,
+    "output": 1795,
+    "thinking": 179
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

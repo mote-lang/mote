@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "int romanValue(int c) {\n    if (c == 73) { return 1; }\n    if (c == 86) { return 5; }\n    if (c == 88) { return 10; }\n    if (c == 76) { return 50; }\n    if (c == 67) { return 100; }\n    if (c == 68) { return 500; }\n    if (c == 77) { return 1000; }\n    return 0;\n}\n\nString toRoman(int v) {\n    mut String out = \"\";\n    mut int rem = v;\n    while (rem >= 1000) { out += \"M\"; rem -= 1000; }\n    if (rem >= 900) { out += \"CM\"; rem -= 900; }\n    if (rem >= 500) { out += \"D\"; rem -= 500; }\n    if (rem >= 400) { out += \"CD\"; rem -= 400; }\n    while (rem >= 100) { out += \"C\"; rem -= 100; }\n    if (rem >= 90) { out += \"XC\"; rem -= 90; }\n    if (rem >= 50) { out += \"L\"; rem -= 50; }\n    if (rem >= 40) { out += \"XL\"; rem -= 40; }\n    while (rem >= 10) { out += \"X\"; rem -= 10; }\n    if (rem >= 9) { out += \"IX\"; rem -= 9; }\n    if (rem >= 5) { out += \"V\"; rem -= 5; }\n    if (rem >= 4) { out += \"IV\"; rem -= 4; }\n    while (rem >= 1) { out += \"I\"; rem -= 1; }\n    return out;\n}\n\nvoid handle(ref String raw, mut ref long sum) {\n    String s = trim(ref raw);\n    List<byte> bs = toBytes(ref s);\n    int n = bs.length;\n    if (n == 0) {\n        return;\n    }\n\n    // Numeric form: optional minus sign, then digits.\n    mut boolean neg = false;\n    mut int k = 0;\n    if (bs[0] == 45) {\n        neg = true;\n        k = 1;\n    }\n    mut boolean numeric = k < n;\n    mut int v = 0;\n    for (int i = k; i < n; i++) {\n        int d = bs[i] - 48;\n        if (d < 0 || d > 9) {\n            numeric = false;\n        }\n        if (v < 100000) {\n            v = v * 10 + d;\n        }\n    }\n\n    if (numeric) {\n        if (neg || v < 1 || v > 3999) {\n            print(\"bad\");\n            return;\n        }\n        print(toRoman(v));\n        sum += toLong(v);\n        return;\n    }\n\n    // Roman numeral form.\n    mut int total = 0;\n    mut boolean ok = true;\n    for (int i = 0; i < n; i++) {\n        int cur = romanValue(bs[i]);\n        if (cur == 0) {\n            ok = false;\n        }\n        int nxt = 0;\n        if (i + 1 < n) {\n            nxt = romanValue(bs[i + 1]);\n        }\n        if (cur < nxt) {\n            total -= cur;\n        } else {\n            total += cur;\n        }\n    }\n\n    if (!ok || total < 1 || total > 3999) {\n        print(\"bad\");\n        return;\n    }\n    if (toRoman(total) != s) {\n        print(\"bad\");\n        return;\n    }\n    print(toString(total));\n    sum += toLong(total);\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    mut long sum = 0;\n    for (ref String line : lines) {\n        handle(ref line, mut ref sum);\n    }\n    print(\"sum \" + toString(sum));\n    return Ok();\n}\n",
+   "result": "not-built",
+   "errors": "It does not compile:\n```\nmain.mt:78:13: error [not-mutable]: This variable cannot change.\n  source says: \"nxt\"\n  see also: line 76, column 9\n  fix: Declare it with `mut`.\n\n```",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.004876,
+    "input": 2,
+    "cache_write": 952,
+    "cache_read": 15280,
+    "output": 9065,
+    "thinking": 7851
+   }
+  },
+  {
+   "program": "int romanValue(int c) {\n    if (c == 73) { return 1; }\n    if (c == 86) { return 5; }\n    if (c == 88) { return 10; }\n    if (c == 76) { return 50; }\n    if (c == 67) { return 100; }\n    if (c == 68) { return 500; }\n    if (c == 77) { return 1000; }\n    return 0;\n}\n\nString toRoman(int v) {\n    mut String out = \"\";\n    mut int rem = v;\n    while (rem >= 1000) { out += \"M\"; rem -= 1000; }\n    if (rem >= 900) { out += \"CM\"; rem -= 900; }\n    if (rem >= 500) { out += \"D\"; rem -= 500; }\n    if (rem >= 400) { out += \"CD\"; rem -= 400; }\n    while (rem >= 100) { out += \"C\"; rem -= 100; }\n    if (rem >= 90) { out += \"XC\"; rem -= 90; }\n    if (rem >= 50) { out += \"L\"; rem -= 50; }\n    if (rem >= 40) { out += \"XL\"; rem -= 40; }\n    while (rem >= 10) { out += \"X\"; rem -= 10; }\n    if (rem >= 9) { out += \"IX\"; rem -= 9; }\n    if (rem >= 5) { out += \"V\"; rem -= 5; }\n    if (rem >= 4) { out += \"IV\"; rem -= 4; }\n    while (rem >= 1) { out += \"I\"; rem -= 1; }\n    return out;\n}\n\nvoid handle(ref String raw, mut ref long sum) {\n    String s = trim(ref raw);\n    List<byte> bs = toBytes(ref s);\n    int n = bs.length;\n    if (n == 0) {\n        return;\n    }\n\n    // Numeric form: optional minus sign, then digits.\n    mut boolean neg = false;\n    mut int k = 0;\n    if (bs[0] == 45) {\n        neg = true;\n        k = 1;\n    }\n    mut boolean numeric = k < n;\n    mut int v = 0;\n    for (int i = k; i < n; i++) {\n        int d = bs[i] - 48;\n        if (d < 0 || d > 9) {\n            numeric = false;\n        }\n        if (v < 100000) {\n            v = v * 10 + d;\n        }\n    }\n\n    if (numeric) {\n        if (neg || v < 1 || v > 3999) {\n            print(\"bad\");\n            return;\n        }\n        print(toRoman(v));\n        sum += toLong(v);\n        return;\n    }\n\n    // Roman numeral form.\n    mut int total = 0;\n    mut boolean ok = true;\n    for (int i = 0; i < n; i++) {\n        int cur = romanValue(bs[i]);\n        if (cur == 0) {\n            ok = false;\n        }\n        mut int nxt = 0;\n        if (i + 1 < n) {\n            nxt = romanValue(bs[i + 1]);\n        }\n        if (cur < nxt) {\n            total -= cur;\n        } else {\n            total += cur;\n        }\n    }\n\n    if (!ok || total < 1 || total > 3999) {\n        print(\"bad\");\n        return;\n    }\n    if (toRoman(total) != s) {\n        print(\"bad\");\n        return;\n    }\n    print(toString(total));\n    sum += toLong(total);\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    mut long sum = 0;\n    for (ref String line : lines) {\n        handle(ref line, mut ref sum);\n    }\n    print(\"sum \" + toString(sum));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.002628,
+    "input": 2,
+    "cache_write": 9179,
+    "cache_read": 16232,
+    "output": 1259,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

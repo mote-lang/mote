@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\nimport re\n\n\ndef main():\n    lines = sys.stdin.read().splitlines()\n    if not lines:\n        return\n\n    header = [c.strip(' ') for c in lines[0].split('|')]\n    n = len(header)\n\n    rows = []\n    for line in lines[1:]:\n        cells = [c.strip(' ') for c in line.split('|')]\n        if len(cells) < n:\n            cells += [''] * (n - len(cells))\n        rows.append(cells)\n\n    int_pat = re.compile(r'-?[0-9]+')\n\n    numeric = []\n    for j in range(n):\n        vals = [r[j] for r in rows if r[j] != '']\n        numeric.append(len(vals) > 0 and all(int_pat.fullmatch(v) for v in vals))\n\n    widths = []\n    for j in range(n):\n        w = len(header[j])\n        for r in rows:\n            if len(r[j]) > w:\n                w = len(r[j])\n        widths.append(w)\n\n    def fmt(cells):\n        parts = []\n        for j in range(n):\n            if numeric[j]:\n                parts.append(cells[j].rjust(widths[j]))\n            else:\n                parts.append(cells[j].ljust(widths[j]))\n        return '  '.join(parts).rstrip(' ')\n\n    out = []\n    out.append(fmt(header))\n    out.append('  '.join('-' * w for w in widths).rstrip(' '))\n    for r in rows:\n        out.append(fmt(r))\n\n    for j in range(n):\n        if numeric[j]:\n            total = sum(int(r[j]) for r in rows if r[j] != '')\n            out.append(f\"{header[j]}: {total}\")\n\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.00154,
+    "input": 2,
+    "cache_write": 1296,
+    "cache_read": 0,
+    "output": 2562,
+    "thinking": 1835
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

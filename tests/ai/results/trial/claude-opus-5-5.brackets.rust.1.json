@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read, Write};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut lines = input.split('\\n').map(|l| l.strip_suffix('\\r').unwrap_or(l));\n    let n: usize = lines.next().unwrap_or(\"0\").trim().parse().unwrap_or(0);\n    let mut out = String::new();\n    for _ in 0..n {\n        let line = lines.next().unwrap_or(\"\");\n        let mut stack: Vec<u8> = Vec::new();\n        let mut wrong: Option<usize> = None;\n        for (i, &c) in line.as_bytes().iter().enumerate() {\n            match c {\n                b'(' | b'[' | b'{' => stack.push(c),\n                b')' | b']' | b'}' => {\n                    let need = match c {\n                        b')' => b'(',\n                        b']' => b'[',\n                        _ => b'{',\n                    };\n                    if stack.last() == Some(&need) {\n                        stack.pop();\n                    } else {\n                        wrong = Some(i + 1);\n                        break;\n                    }\n                }\n                _ => {}\n            }\n        }\n        if let Some(p) = wrong {\n            out.push_str(&format!(\"wrong at {}\\n\", p));\n        } else if stack.is_empty() {\n            out.push_str(\"ok\\n\");\n        } else {\n            let s: String = stack\n                .iter()\n                .rev()\n                .map(|&c| match c {\n                    b'(' => ')',\n                    b'[' => ']',\n                    _ => '}',\n                })\n                .collect();\n            out.push_str(&format!(\"missing {}\\n\", s));\n        }\n    }\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.027012,
+    "input": 2,
+    "cache_write": 1108,
+    "cache_read": 0,
+    "output": 907,
+    "thinking": 76
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

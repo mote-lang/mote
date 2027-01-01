@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "json",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst s: string = fs.readFileSync(0, \"utf8\");\nlet p = 0;\n\nfunction fail(): never {\n  throw new Error(\"invalid\");\n}\n\nfunction ws(): void {\n  while (p < s.length && (s[p] === \" \" || s[p] === \"\\n\" || s[p] === \"\\r\")) p++;\n}\n\nfunction str(): string {\n  if (s[p] !== '\"') fail();\n  const st = p;\n  p++;\n  while (p < s.length && s[p] !== '\"') {\n    const c = s.charCodeAt(p);\n    if (c < 32 || c > 126 || c === 92) fail();\n    p++;\n  }\n  if (p >= s.length) fail();\n  p++;\n  return s.slice(st, p);\n}\n\nfunction value(ind: number): string {\n  const c = s[p];\n  if (c === \"{\") {\n    p++;\n    ws();\n    if (s[p] === \"}\") {\n      p++;\n      return \"{}\";\n    }\n    const pad = \" \".repeat(ind + 2);\n    const items: string[] = [];\n    for (;;) {\n      ws();\n      const k = str();\n      ws();\n      if (s[p] !== \":\") fail();\n      p++;\n      ws();\n      const v = value(ind + 2);\n      items.push(pad + k + \": \" + v);\n      ws();\n      if (s[p] === \",\") {\n        p++;\n        continue;\n      }\n      if (s[p] === \"}\") {\n        p++;\n        break;\n      }\n      fail();\n    }\n    return \"{\\n\" + items.join(\",\\n\") + \"\\n\" + \" \".repeat(ind) + \"}\";\n  }\n  if (c === \"[\") {\n    p++;\n    ws();\n    if (s[p] === \"]\") {\n      p++;\n      return \"[]\";\n    }\n    const pad = \" \".repeat(ind + 2);\n    const items: string[] = [];\n    for (;;) {\n      ws();\n      const v = value(ind + 2);\n      items.push(pad + v);\n      ws();\n      if (s[p] === \",\") {\n        p++;\n        continue;\n      }\n      if (s[p] === \"]\") {\n        p++;\n        break;\n      }\n      fail();\n    }\n    return \"[\\n\" + items.join(\",\\n\") + \"\\n\" + \" \".repeat(ind) + \"]\";\n  }\n  if (c === '\"') return str();\n  for (const w of [\"true\", \"false\", \"null\"]) {\n    if (s.startsWith(w, p)) {\n      p += w.length;\n      return w;\n    }\n  }\n  if (c === \"-\" || (c !== undefined && c >= \"0\" && c <= \"9\")) {\n    const st = p;\n    if (s[p] === \"-\") p++;\n    const ds = p;\n    while (p < s.length && s[p] >= \"0\" && s[p] <= \"9\") p++;\n    const n = p - ds;\n    if (n === 0 || n > 15) fail();\n    if (s[ds] === \"0\" && n > 1) fail();\n    if (s[st] === \"-\" && s[ds] === \"0\") fail();\n    return s.slice(st, p);\n  }\n  return fail();\n}\n\ntry {\n  ws();\n  const out = value(0);\n  ws();\n  if (p !== s.length) fail();\n  console.log(out);\n} catch {\n  console.log(\"invalid\");\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.020632,
+    "input": 2,
+    "cache_write": 1442,
+    "cache_read": 0,
+    "output": 1486,
+    "thinking": 404
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

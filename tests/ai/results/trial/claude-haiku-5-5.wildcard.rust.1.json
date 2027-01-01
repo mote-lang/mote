@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read, Write};\n\nfn matches(p: &[u8], t: &[u8]) -> bool {\n    let (mut i, mut j) = (0usize, 0usize);\n    let mut star: Option<usize> = None;\n    let mut mark = 0usize;\n    while j < t.len() {\n        if i < p.len() && (p[i] == b'?' || p[i] == t[j]) {\n            i += 1;\n            j += 1;\n        } else if i < p.len() && p[i] == b'*' {\n            star = Some(i);\n            mark = j;\n            i += 1;\n        } else if let Some(s) = star {\n            i = s + 1;\n            mark += 1;\n            j = mark;\n        } else {\n            return false;\n        }\n    }\n    while i < p.len() && p[i] == b'*' {\n        i += 1;\n    }\n    i == p.len()\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let stdout = io::stdout();\n    let mut out = io::BufWriter::new(stdout.lock());\n    let mut count = 0usize;\n\n    for raw in input.lines() {\n        let line = raw.trim_end_matches('\\r');\n        if line.is_empty() {\n            continue;\n        }\n        let (pat, text) = match line.split_once(' ') {\n            Some((a, b)) => (a, b),\n            None => (line, \"\"),\n        };\n        if matches(pat.as_bytes(), text.as_bytes()) {\n            count += 1;\n            writeln!(out, \"yes\").unwrap();\n        } else {\n            writeln!(out, \"no\").unwrap();\n        }\n    }\n    writeln!(out, \"matches {}\", count).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000878,
+    "input": 2,
+    "cache_write": 1061,
+    "cache_read": 0,
+    "output": 1332,
+    "thinking": 608
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

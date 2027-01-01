@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "int romanVal(ref String c) {\n    if (c == \"I\") { return 1; }\n    if (c == \"V\") { return 5; }\n    if (c == \"X\") { return 10; }\n    if (c == \"L\") { return 50; }\n    if (c == \"C\") { return 100; }\n    if (c == \"D\") { return 500; }\n    if (c == \"M\") { return 1000; }\n    return 0;\n}\n\nString toRoman(int n) {\n    List<int> vals = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];\n    List<String> syms = [\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"];\n    mut int rem = n;\n    mut String out = \"\";\n    for (int i = 0; i < 13; i++) {\n        while (rem >= vals[i]) {\n            out += copy(ref syms[i]);\n            rem -= vals[i];\n        }\n    }\n    return out;\n}\n\nint fromRoman(ref String word) {\n    List<String> cs = chars(ref word);\n    mut int total = 0;\n    for (int i = 0; i < cs.length; i++) {\n        int v = romanVal(ref cs[i]);\n        if (v == 0) {\n            return 0;\n        }\n        mut int next = 0;\n        if (i + 1 < cs.length) {\n            next = romanVal(ref cs[i + 1]);\n        }\n        if (v < next) {\n            total -= v;\n        } else {\n            total += v;\n        }\n    }\n    return total;\n}\n\nvoid process(ref String text) {\n    List<String> lines = split(ref text, \"\\n\");\n    mut long sum = 0;\n    for (ref String raw : lines) {\n        String line = trim(ref raw);\n        if (countBytes(ref line) == 0) {\n            continue;\n        }\n        switch (parseLong(ref line)) {\n            case Ok(n) -> {\n                if (n >= 1 && n <= 3999) {\n                    print(toRoman(toInt(n)));\n                    sum += n;\n                } else {\n                    print(\"bad\");\n                }\n            }\n            case Fail(message) -> {\n                int v = fromRoman(ref line);\n                if (v >= 1 && v <= 3999 && toRoman(v) == line) {\n                    print(v);\n                    sum += v;\n                } else {\n                    print(\"bad\");\n                }\n            }\n        }\n    }\n    print(\"sum \" + toString(sum));\n}\n\nvoid main() {\n    switch (readInput()) {\n        case Ok(text) -> { process(ref text); }\n        case Fail(message) -> { stop(\"bad input\"); }\n    }\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.027366,
+    "input": 2,
+    "cache_write": 931,
+    "cache_read": 15280,
+    "output": 2211,
+    "thinking": 1325
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

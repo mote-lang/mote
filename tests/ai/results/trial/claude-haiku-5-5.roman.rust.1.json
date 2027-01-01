@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read, Write};\n\nfn to_roman(mut n: i64) -> String {\n    const TABLE: [(i64, &str); 13] = [\n        (1000, \"M\"),\n        (900, \"CM\"),\n        (500, \"D\"),\n        (400, \"CD\"),\n        (100, \"C\"),\n        (90, \"XC\"),\n        (50, \"L\"),\n        (40, \"XL\"),\n        (10, \"X\"),\n        (9, \"IX\"),\n        (5, \"V\"),\n        (4, \"IV\"),\n        (1, \"I\"),\n    ];\n    let mut s = String::new();\n    for &(v, sym) in TABLE.iter() {\n        while n >= v {\n            s.push_str(sym);\n            n -= v;\n        }\n    }\n    s\n}\n\nfn roman_val(c: char) -> Option<i64> {\n    match c {\n        'I' => Some(1),\n        'V' => Some(5),\n        'X' => Some(10),\n        'L' => Some(50),\n        'C' => Some(100),\n        'D' => Some(500),\n        'M' => Some(1000),\n        _ => None,\n    }\n}\n\n// Returns Some(value) only if `w` is exactly the canonical form of a number in 1..=3999.\nfn parse_word(w: &str) -> Option<i64> {\n    let vals: Vec<i64> = w.chars().map(roman_val).collect::<Option<Vec<i64>>>()?;\n    if vals.is_empty() {\n        return None;\n    }\n    let mut total: i64 = 0;\n    for i in 0..vals.len() {\n        if i + 1 < vals.len() && vals[i] < vals[i + 1] {\n            total -= vals[i];\n        } else {\n            total += vals[i];\n        }\n    }\n    if total < 1 || total > 3999 {\n        return None;\n    }\n    if to_roman(total) == w {\n        Some(total)\n    } else {\n        None\n    }\n}\n\n// Returns None if the line is not a signed whole number in digits.\n// Returns Some(value) otherwise; very large magnitudes are clamped to\n// an out-of-range value, which is fine since only 1..=3999 is accepted.\nfn parse_num(s: &str) -> Option<i64> {\n    let (neg, digits) = if let Some(rest) = s.strip_prefix('-') {\n        (true, rest)\n    } else {\n        (false, s)\n    };\n    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {\n        return None;\n    }\n    let t = digits.trim_start_matches('0');\n    let value: i64 = if t.is_empty() {\n        0\n    } else if t.len() > 18 {\n        i64::MAX\n    } else {\n        t.parse().ok()?\n    };\n    Some(if neg { -value } else { value })\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n\n    let mut out = String::new();\n    let mut sum: i64 = 0;\n\n    for raw in input.lines() {\n        let line = raw.trim();\n        if let Some(v) = parse_num(line) {\n            if (1..=3999).contains(&v) {\n                out.push_str(&to_roman(v));\n                out.push('\\n');\n                sum += v;\n            } else {\n                out.push_str(\"bad\\n\");\n            }\n        } else if let Some(v) = parse_word(line) {\n            out.push_str(&v.to_string());\n            out.push('\\n');\n            sum += v;\n        } else {\n            out.push_str(\"bad\\n\");\n        }\n    }\n\n    out.push_str(&format!(\"sum {}\\n\", sum));\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001778,
+    "input": 2,
+    "cache_write": 1142,
+    "cache_read": 0,
+    "output": 3098,
+    "thinking": 1740
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

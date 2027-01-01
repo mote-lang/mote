@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys, re\n\ndef main():\n    data = sys.stdin.read()\n    lines = data.split('\\n')\n    lines = [l[:-1] if l.endswith('\\r') else l for l in lines]\n    while lines and lines[-1] == '':\n        lines.pop()\n    if not lines:\n        return\n    header = [c.strip(' ') for c in lines[0].split('|')]\n    n = len(header)\n    rows = []\n    for l in lines[1:]:\n        cells = [c.strip(' ') for c in l.split('|')]\n        cells = cells[:n] + [''] * (n - len(cells))\n        rows.append(cells)\n    pat = re.compile(r'-?[0-9]+')\n    numeric = []\n    for j in range(n):\n        vals = [r[j] for r in rows if r[j] != '']\n        numeric.append(len(vals) > 0 and all(pat.fullmatch(v) for v in vals))\n    widths = [max([len(header[j])] + [len(r[j]) for r in rows]) for j in range(n)]\n\n    def fmt(cells):\n        parts = []\n        for j in range(n):\n            if numeric[j]:\n                parts.append(cells[j].rjust(widths[j]))\n            else:\n                parts.append(cells[j].ljust(widths[j]))\n        return '  '.join(parts).rstrip(' ')\n\n    out = [fmt(header)]\n    out.append('  '.join('-' * w for w in widths).rstrip(' '))\n    for r in rows:\n        out.append(fmt(r))\n    for j in range(n):\n        if numeric[j]:\n            s = sum(int(r[j]) for r in rows if r[j] != '')\n            out.append(f\"{header[j]}: {s}\")\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.024736,
+    "input": 2,
+    "cache_write": 1271,
+    "cache_read": 0,
+    "output": 728,
+    "thinking": 122
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

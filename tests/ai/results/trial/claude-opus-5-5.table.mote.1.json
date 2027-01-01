@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nboolean isNum(ref String s) {\n    List<String> cs = chars(ref s);\n    if (cs.length == 0) {\n        return false;\n    }\n    mut int start = 0;\n    if (cs[0] == \"-\") {\n        start = 1;\n    }\n    if (start >= cs.length) {\n        return false;\n    }\n    for (int i = start; i < cs.length; i++) {\n        if (!(cs[i] >= \"0\" && cs[i] <= \"9\")) {\n            return false;\n        }\n    }\n    return true;\n}\n\nlong valueOf(ref String s) {\n    List<String> cs = chars(ref s);\n    mut boolean neg = false;\n    mut int start = 0;\n    if (cs[0] == \"-\") {\n        neg = true;\n        start = 1;\n    }\n    mut long v = 0;\n    for (int i = start; i < cs.length; i++) {\n        long d = toLong(orStop(find(\"0123456789\", ref cs[i]), \"digit\"));\n        v = v * 10 + d;\n    }\n    if (neg) {\n        return 0 - v;\n    }\n    return v;\n}\n\nString pad(ref String s, int w, boolean right) {\n    mut String spaces = \"\";\n    int n = w - countChars(ref s);\n    for (int i = 0; i < n; i++) {\n        spaces += \" \";\n    }\n    if (right) {\n        return spaces + s;\n    }\n    return s + spaces;\n}\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> lines = strings.lines(ref input);\n    mut List<List<String>> table = [];\n    mut int ncols = 0;\n    for (ref String ln : lines) {\n        if (ln == \"\") {\n            continue;\n        }\n        List<String> parts = split(ref ln, \"|\");\n        mut List<String> row = [];\n        for (ref String p : parts) {\n            add(mut ref row, trim(ref p));\n        }\n        if (table.length == 0) {\n            ncols = row.length;\n        }\n        while (row.length < ncols) {\n            add(mut ref row, \"\");\n        }\n        add(mut ref table, row);\n    }\n    if (table.length == 0) {\n        return Ok();\n    }\n    mut List<int> widths = [];\n    mut List<boolean> numeric = [];\n    mut List<long> sums = [];\n    for (int c = 0; c < ncols; c++) {\n        mut int w = 0;\n        mut boolean any = false;\n        mut boolean all = true;\n        mut long sum = 0;\n        for (int r = 0; r < table.length; r++) {\n            int len = countChars(ref table[r][c]);\n            if (len > w) {\n                w = len;\n            }\n            if (r > 0 && len > 0) {\n                any = true;\n                if (isNum(ref table[r][c])) {\n                    sum += valueOf(ref table[r][c]);\n                } else {\n                    all = false;\n                }\n            }\n        }\n        add(mut ref widths, w);\n        add(mut ref numeric, any && all);\n        add(mut ref sums, sum);\n    }\n    for (int r = 0; r < table.length; r++) {\n        mut String out = \"\";\n        for (int c = 0; c < ncols; c++) {\n            if (c > 0) {\n                out += \"  \";\n            }\n            out += pad(ref table[r][c], widths[c], numeric[c]);\n        }\n        print(strings.trimEnd(ref out));\n        if (r == 0) {\n            mut String dash = \"\";\n            for (int c = 0; c < ncols; c++) {\n                if (c > 0) {\n                    dash += \"  \";\n                }\n                for (int k = 0; k < widths[c]; k++) {\n                    dash += \"-\";\n                }\n            }\n            print(strings.trimEnd(ref dash));\n        }\n    }\n    for (int c = 0; c < ncols; c++) {\n        if (numeric[c]) {\n            print(table[0][c] + \": \" + toString(sums[c]));\n        }\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.0608,
+    "input": 2,
+    "cache_write": 1097,
+    "cache_read": 15280,
+    "output": 2448,
+    "thinking": 1118
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "String render(ref List<long> a) {\n    if (a.length == 0) {\n        return \"empty\";\n    }\n    mut String s = \"\";\n    for (int i = 0; i < a.length; i++) {\n        if (i > 0) {\n            s += \" \";\n        }\n        s += toString(a[i]);\n    }\n    return s;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    mut List<long> cur = [];\n    mut List<List<long>> history = [];\n    mut boolean first = true;\n    for (ref String raw : lines) {\n        String line = trim(ref raw);\n        if (countBytes(ref line) == 0) {\n            continue;\n        }\n        List<String> parts = split(ref line, \" \");\n        if (first) {\n            first = false;\n            for (int k = 1; k < parts.length; k++) {\n                long v = parseLong(ref parts[k])?;\n                add(mut ref cur, v);\n            }\n            continue;\n        }\n        String cmd = copy(ref parts[0]);\n        int n = cur.length;\n        mut boolean ok = true;\n        if (cmd == \"insert\") {\n            int p = parseInt(ref parts[1])?;\n            long x = parseLong(ref parts[2])?;\n            if (p < 1 || p > n + 1) {\n                ok = false;\n            } else {\n                add(mut ref history, copy(ref cur));\n                insert(mut ref cur, p - 1, x);\n            }\n        } else if (cmd == \"remove\") {\n            int p = parseInt(ref parts[1])?;\n            if (p < 1 || p > n) {\n                ok = false;\n            } else {\n                add(mut ref history, copy(ref cur));\n                long removed = removeAt(mut ref cur, p - 1);\n            }\n        } else if (cmd == \"move\") {\n            int p = parseInt(ref parts[1])?;\n            int q = parseInt(ref parts[2])?;\n            if (p < 1 || p > n || q < 1 || q > n) {\n                ok = false;\n            } else {\n                add(mut ref history, copy(ref cur));\n                long moved = removeAt(mut ref cur, p - 1);\n                insert(mut ref cur, q - 1, moved);\n            }\n        } else if (cmd == \"reverse\") {\n            int p = parseInt(ref parts[1])?;\n            int q = parseInt(ref parts[2])?;\n            if (p < 1 || q > n || p > q) {\n                ok = false;\n            } else {\n                add(mut ref history, copy(ref cur));\n                mut int i = p - 1;\n                mut int j = q - 1;\n                while (i < j) {\n                    swap(mut ref cur, i, j);\n                    i += 1;\n                    j -= 1;\n                }\n            }\n        } else {\n            switch (removeLast(mut ref history)) {\n                case Some(prev) -> {\n                    cur = prev;\n                }\n                case None -> {\n                    ok = false;\n                }\n            }\n        }\n        if (ok) {\n            print(render(ref cur));\n        } else {\n            print(\"invalid\");\n        }\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.0312,
+    "input": 2,
+    "cache_write": 1127,
+    "cache_read": 15280,
+    "output": 2516,
+    "thinking": 1465
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

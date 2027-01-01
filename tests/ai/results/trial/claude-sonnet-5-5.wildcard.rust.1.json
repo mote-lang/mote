@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut out = String::new();\n    let mut m = 0;\n    for line in s.lines() {\n        let line = line.trim_end_matches('\\r');\n        if line.trim().is_empty() {\n            continue;\n        }\n        let mut it = line.split_whitespace();\n        let p = it.next().unwrap().as_bytes();\n        let t = it.next().unwrap_or(\"\").as_bytes();\n        let n = t.len();\n        let mut dp = vec![false; n + 1];\n        dp[0] = true;\n        for &c in p {\n            let mut nd = vec![false; n + 1];\n            if c == b'*' {\n                nd[0] = dp[0];\n                for j in 1..=n {\n                    nd[j] = dp[j] || nd[j - 1];\n                }\n            } else {\n                for j in 1..=n {\n                    nd[j] = dp[j - 1] && (c == b'?' || c == t[j - 1]);\n                }\n            }\n            dp = nd;\n        }\n        if dp[n] {\n            m += 1;\n            out.push_str(\"yes\\n\");\n        } else {\n            out.push_str(\"no\\n\");\n        }\n    }\n    out.push_str(&format!(\"matches {}\\n\", m));\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.012034,
+    "input": 2,
+    "cache_write": 1040,
+    "cache_read": 0,
+    "output": 787,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

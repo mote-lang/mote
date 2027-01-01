@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::BTreeMap;\nuse std::io::{self, Read, Write};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut acc: BTreeMap<String, u128> = BTreeMap::new();\n    let mut out = String::new();\n    for (i, line) in input.lines().enumerate() {\n        let p: Vec<&str> = line.split_whitespace().collect();\n        if p.is_empty() {\n            continue;\n        }\n        let ok = match p[0] {\n            \"open\" => {\n                let amt: u128 = p[2].parse().unwrap();\n                if acc.contains_key(p[1]) {\n                    false\n                } else {\n                    acc.insert(p[1].to_string(), amt);\n                    true\n                }\n            }\n            \"deposit\" => {\n                let amt: u128 = p[2].parse().unwrap();\n                match acc.get_mut(p[1]) {\n                    Some(v) => {\n                        *v += amt;\n                        true\n                    }\n                    None => false,\n                }\n            }\n            \"transfer\" => {\n                let amt: u128 = p[3].parse().unwrap();\n                let (f, t) = (p[1], p[2]);\n                if !acc.contains_key(f) || !acc.contains_key(t) || acc[f] < amt {\n                    false\n                } else {\n                    *acc.get_mut(f).unwrap() -= amt;\n                    *acc.get_mut(t).unwrap() += amt;\n                    true\n                }\n            }\n            \"close\" => {\n                let (n, t) = (p[1], p[2]);\n                if n == t || !acc.contains_key(n) || !acc.contains_key(t) {\n                    false\n                } else {\n                    let v = acc.remove(n).unwrap();\n                    *acc.get_mut(t).unwrap() += v;\n                    true\n                }\n            }\n            _ => false,\n        };\n        if !ok {\n            out.push_str(&format!(\"line {} refused\\n\", i + 1));\n        }\n    }\n    let mut total: u128 = 0;\n    for (k, v) in &acc {\n        out.push_str(&format!(\"{} {}\\n\", k, v));\n        total += v;\n    }\n    out.push_str(&format!(\"total {}\\n\", total));\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.03002,
+    "input": 2,
+    "cache_write": 1284,
+    "cache_read": 0,
+    "output": 987,
+    "thinking": 123
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

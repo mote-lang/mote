@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst tokens: string[] = fs.readFileSync(0, \"utf8\").split(/\\s+/).filter((s) => s.length > 0);\nconst R = parseInt(tokens[0] ?? \"0\", 10);\nconst C = parseInt(tokens[1] ?? \"0\", 10);\nconst grid: string[][] = [];\nlet p = 2;\nfor (let i = 0; i < R; i++) {\n  const row: string[] = [];\n  for (let j = 0; j < C; j++) {\n    row.push(tokens[p++] ?? \"\");\n  }\n  grid.push(row);\n}\nconst out: string[] = [];\nlet top = 0, bottom = R - 1, left = 0, right = C - 1;\nwhile (top <= bottom && left <= right) {\n  for (let j = left; j <= right; j++) out.push(grid[top][j]);\n  top++;\n  for (let i = top; i <= bottom; i++) out.push(grid[i][right]);\n  right--;\n  if (top <= bottom) {\n    for (let j = right; j >= left; j--) out.push(grid[bottom][j]);\n    bottom--;\n  }\n  if (left <= right) {\n    for (let i = bottom; i >= top; i--) out.push(grid[i][left]);\n    left++;\n  }\n}\nconsole.log(out.join(\" \"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.009572,
+    "input": 2,
+    "cache_write": 1057,
+    "cache_read": 0,
+    "output": 534,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

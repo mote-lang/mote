@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nString spaces(int n) {\n    mut String s = \"\";\n    for (int i = 0; i < n; i++) {\n        s += \" \";\n    }\n    return s;\n}\n\nboolean isInt(ref String s) {\n    List<byte> b = toBytes(ref s);\n    mut int start = 0;\n    if (b.length == 0) {\n        return false;\n    }\n    if (b[0] == 45) {\n        start = 1;\n    }\n    if (start >= b.length) {\n        return false;\n    }\n    for (int i = start; i < b.length; i++) {\n        if (b[i] < 48 || b[i] > 57) {\n            return false;\n        }\n    }\n    return true;\n}\n\nList<String> cellsOf(ref String line) {\n    List<String> parts = split(ref line, \"|\");\n    mut List<String> out = [];\n    for (ref String p : parts) {\n        add(mut ref out, trim(ref p));\n    }\n    return out;\n}\n\nString fmtLine(ref List<String> row, ref List<int> width, ref List<boolean> right) {\n    mut String s = \"\";\n    for (int j = 0; j < row.length; j++) {\n        int pad = width[j] - countChars(ref row[j]);\n        if (j > 0) {\n            s += \"  \";\n        }\n        if (right[j]) {\n            s += spaces(pad);\n            s += row[j];\n        } else {\n            s += row[j];\n            s += spaces(pad);\n        }\n    }\n    return strings.trimEnd(ref s);\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = strings.lines(ref text);\n    mut List<List<String>> table = [];\n    for (ref String line : lines) {\n        if (countBytes(ref line) == 0) {\n            continue;\n        }\n        add(mut ref table, cellsOf(ref line));\n    }\n    if (table.length == 0) {\n        return Ok();\n    }\n    int n = table[0].length;\n    for (mut ref List<String> row : table) {\n        while (row.length < n) {\n            add(mut ref row, \"\");\n        }\n    }\n    mut List<int> width = [];\n    mut List<boolean> num = [];\n    mut List<boolean> has = [];\n    mut List<long> sums = [];\n    for (int j = 0; j < n; j++) {\n        add(mut ref width, 0);\n        add(mut ref num, true);\n        add(mut ref has, false);\n        add(mut ref sums, 0);\n    }\n    for (int r = 0; r < table.length; r++) {\n        for (int j = 0; j < n; j++) {\n            int len = countChars(ref table[r][j]);\n            if (len > width[j]) {\n                width[j] = len;\n            }\n            if (r > 0 && countBytes(ref table[r][j]) > 0) {\n                has[j] = true;\n                if (!isInt(ref table[r][j])) {\n                    num[j] = false;\n                }\n            }\n        }\n    }\n    mut List<boolean> right = [];\n    for (int j = 0; j < n; j++) {\n        add(mut ref right, num[j] && has[j]);\n    }\n    for (int r = 1; r < table.length; r++) {\n        for (int j = 0; j < n; j++) {\n            if (right[j] && countBytes(ref table[r][j]) > 0) {\n                long v = 0;\n                switch (parseLong(ref table[r][j])) {\n                    case Ok(x) -> { sums[j] += x; }\n                    case Fail(m) -> { stop(\"bad number\"); }\n                }\n            }\n        }\n    }\n    mut List<String> dashes = [];\n    for (int j = 0; j < n; j++) {\n        mut String d = \"\";\n        for (int k = 0; k < width[j]; k++) {\n            d += \"-\";\n        }\n        add(mut ref dashes, d);\n    }\n    print(fmtLine(ref table[0], ref width, ref right));\n    print(fmtLine(ref dashes, ref width, ref right));\n    for (int r = 1; r < table.length; r++) {\n        print(fmtLine(ref table[r], ref width, ref right));\n    }\n    for (int j = 0; j < n; j++) {\n        if (right[j]) {\n            print(table[0][j] + \": \" + toString(sums[j]));\n        }\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.041938,
+    "input": 2,
+    "cache_write": 1099,
+    "cache_read": 15280,
+    "output": 3601,
+    "thinking": 2164
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

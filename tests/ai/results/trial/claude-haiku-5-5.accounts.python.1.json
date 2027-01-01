@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\n\ndef main():\n    data = sys.stdin.read().splitlines()\n    acc = {}\n    out = []\n\n    for i, line in enumerate(data, 1):\n        p = line.split()\n        if not p:\n            continue\n        ok = False\n        try:\n            cmd = p[0]\n            if cmd == 'open' and len(p) == 3:\n                name, amt = p[1], int(p[2])\n                if name not in acc:\n                    acc[name] = amt\n                    ok = True\n            elif cmd == 'deposit' and len(p) == 3:\n                name, amt = p[1], int(p[2])\n                if name in acc:\n                    acc[name] += amt\n                    ok = True\n            elif cmd == 'transfer' and len(p) == 4:\n                f, t, amt = p[1], p[2], int(p[3])\n                if f in acc and t in acc and acc[f] >= amt:\n                    acc[f] -= amt\n                    acc[t] += amt\n                    ok = True\n            elif cmd == 'close' and len(p) == 3:\n                n, t = p[1], p[2]\n                if n != t and n in acc and t in acc:\n                    acc[t] += acc.pop(n)\n                    ok = True\n        except ValueError:\n            ok = False\n\n        if not ok:\n            out.append(f\"line {i} refused\")\n\n    for name in sorted(acc):\n        out.append(f\"{name} {acc[name]}\")\n    out.append(f\"total {sum(acc.values())}\")\n\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001063,
+    "input": 2,
+    "cache_write": 1292,
+    "cache_read": 0,
+    "output": 1608,
+    "thinking": 998
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

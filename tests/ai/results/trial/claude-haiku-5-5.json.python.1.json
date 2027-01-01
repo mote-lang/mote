@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "json",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\n\nclass Bad(Exception):\n    pass\n\n\ndef main():\n    s = sys.stdin.read()\n    n = len(s)\n    pos = 0\n\n    def ws():\n        nonlocal pos\n        while pos < n and s[pos] in ' \\n\\r':\n            pos += 1\n\n    def parse_string():\n        nonlocal pos\n        start = pos\n        pos += 1  # opening quote\n        while True:\n            if pos >= n:\n                raise Bad()\n            ch = s[pos]\n            if ch == '\"':\n                break\n            if ch == '\\\\' or not (32 <= ord(ch) <= 126):\n                raise Bad()\n            pos += 1\n        pos += 1  # closing quote\n        return s[start:pos]\n\n    def is_digit(i):\n        return i < n and '0' <= s[i] <= '9'\n\n    def parse_number():\n        nonlocal pos\n        start = pos\n        neg = False\n        if s[pos] == '-':\n            neg = True\n            pos += 1\n        if not is_digit(pos):\n            raise Bad()\n        if s[pos] == '0':\n            if neg:\n                raise Bad()  # -0 not allowed\n            pos += 1\n            digits = 1\n        else:\n            digits = 0\n            while is_digit(pos):\n                pos += 1\n                digits += 1\n        if digits > 15:\n            raise Bad()\n        return s[start:pos]\n\n    def parse_word():\n        nonlocal pos\n        for w in ('true', 'false', 'null'):\n            if s.startswith(w, pos):\n                pos += len(w)\n                return w\n        raise Bad()\n\n    def parse_value(depth):\n        nonlocal pos\n        ws()\n        if pos >= n:\n            raise Bad()\n        c = s[pos]\n        if c == '{':\n            return parse_obj(depth + 1)\n        if c == '[':\n            return parse_arr(depth + 1)\n        if c == '\"':\n            return ('str', parse_string())\n        if c == '-' or ('0' <= c <= '9'):\n            return ('num', parse_number())\n        if c in 'tfn':\n            return ('word', parse_word())\n        raise Bad()\n\n    def parse_obj(depth):\n        nonlocal pos\n        if depth > 100:\n            raise Bad()\n        pos += 1  # '{'\n        members = []\n        ws()\n        if pos < n and s[pos] == '}':\n            pos += 1\n            return ('obj', members)\n        while True:\n            ws()\n            if pos >= n or s[pos] != '\"':\n                raise Bad()\n            key = parse_string()\n            ws()\n            if pos >= n or s[pos] != ':':\n                raise Bad()\n            pos += 1\n            val = parse_value(depth)\n            members.append((key, val))\n            ws()\n            if pos >= n:\n                raise Bad()\n            if s[pos] == ',':\n                pos += 1\n                continue\n            if s[pos] == '}':\n                pos += 1\n                return ('obj', members)\n            raise Bad()\n\n    def parse_arr(depth):\n        nonlocal pos\n        if depth > 100:\n            raise Bad()\n        pos += 1  # '['\n        items = []\n        ws()\n        if pos < n and s[pos] == ']':\n            pos += 1\n            return ('arr', items)\n        while True:\n            val = parse_value(depth)\n            items.append(val)\n            ws()\n            if pos >= n:\n                raise Bad()\n            if s[pos] == ',':\n                pos += 1\n                continue\n            if s[pos] == ']':\n                pos += 1\n                return ('arr', items)\n            raise Bad()\n\n    def render(v, ind):\n        kind = v[0]\n        if kind in ('str', 'num', 'word'):\n            return [v[1]]\n        if kind == 'obj':\n            members = v[1]\n            if not members:\n                return ['{}']\n            lines = ['{']\n            for i, (k, val) in enumerate(members):\n                sub = render(val, ind + 2)\n                member_lines = [' ' * (ind + 2) + k + ': ' + sub[0]] + sub[1:]\n                if i < len(members) - 1:\n                    member_lines[-1] += ','\n                lines.extend(member_lines)\n            lines.append(' ' * ind + '}')\n            return lines\n        # array\n        items = v[1]\n        if not items:\n            return ['[]']\n        lines = ['[']\n        for i, val in enumerate(items):\n            sub = render(val, ind + 2)\n            item_lines = [' ' * (ind + 2) + sub[0]] + sub[1:]\n            if i < len(items) - 1:\n                item_lines[-1] += ','\n            lines.extend(item_lines)\n        lines.append(' ' * ind + ']')\n        return lines\n\n    try:\n        value = parse_value(0)\n        ws()\n        if pos != n:\n            raise Bad()\n    except (Bad, IndexError):\n        print('invalid')\n        return\n\n    print('\\n'.join(render(value, 0)))\n\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.002374,
+    "input": 2,
+    "cache_write": 1444,
+    "cache_read": 0,
+    "output": 4169,
+    "thinking": 2429
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

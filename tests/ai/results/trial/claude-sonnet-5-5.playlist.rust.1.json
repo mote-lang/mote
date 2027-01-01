@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut lines = s.lines();\n    let first = lines.next().unwrap_or(\"0\");\n    let mut it = first.split_whitespace();\n    let n: usize = it.next().unwrap_or(\"0\").parse().unwrap();\n    let mut v: Vec<i64> = Vec::new();\n    for _ in 0..n {\n        v.push(it.next().unwrap().parse().unwrap());\n    }\n    let mut hist: Vec<Vec<i64>> = Vec::new();\n    let mut out = String::new();\n    for line in lines {\n        let t: Vec<&str> = line.split_whitespace().collect();\n        if t.is_empty() {\n            continue;\n        }\n        let len = v.len() as i64;\n        let num = |i: usize| -> i64 { t[i].parse().unwrap() };\n        let mut ok = true;\n        match t[0] {\n            \"insert\" => {\n                let p = num(1);\n                let x = num(2);\n                if p >= 1 && p <= len + 1 {\n                    hist.push(v.clone());\n                    v.insert((p - 1) as usize, x);\n                } else {\n                    ok = false;\n                }\n            }\n            \"remove\" => {\n                let p = num(1);\n                if p >= 1 && p <= len {\n                    hist.push(v.clone());\n                    v.remove((p - 1) as usize);\n                } else {\n                    ok = false;\n                }\n            }\n            \"move\" => {\n                let p = num(1);\n                let q = num(2);\n                if p >= 1 && p <= len && q >= 1 && q <= len {\n                    hist.push(v.clone());\n                    let x = v.remove((p - 1) as usize);\n                    v.insert((q - 1) as usize, x);\n                } else {\n                    ok = false;\n                }\n            }\n            \"reverse\" => {\n                let p = num(1);\n                let q = num(2);\n                if p >= 1 && p <= q && q <= len {\n                    hist.push(v.clone());\n                    v[(p - 1) as usize..q as usize].reverse();\n                } else {\n                    ok = false;\n                }\n            }\n            \"undo\" => {\n                if let Some(h) = hist.pop() {\n                    v = h;\n                } else {\n                    ok = false;\n                }\n            }\n            _ => {\n                ok = false;\n            }\n        }\n        if !ok {\n            out.push_str(\"invalid\\n\");\n        } else if v.is_empty() {\n            out.push_str(\"empty\\n\");\n        } else {\n            let strs: Vec<String> = v.iter().map(|x| x.to_string()).collect();\n            out.push_str(&strs.join(\" \"));\n            out.push('\\n');\n        }\n    }\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.018126,
+    "input": 2,
+    "cache_write": 1318,
+    "cache_read": 0,
+    "output": 1285,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

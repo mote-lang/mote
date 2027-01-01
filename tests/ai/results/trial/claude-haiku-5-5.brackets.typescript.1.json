@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data: string = fs.readFileSync(0, \"utf8\");\nconst allLines: string[] = data.split(\"\\n\");\n\nconst firstLine: string = allLines.length > 0 ? allLines[0] : \"0\";\nconst n: number = parseInt(firstLine.trim(), 10);\nconst count: number = isNaN(n) ? 0 : n;\n\nconst opensToCloses: Record<string, string> = {\n  \"(\": \")\",\n  \"[\": \"]\",\n  \"{\": \"}\",\n};\n\nconst closesToOpens: Record<string, string> = {\n  \")\": \"(\",\n  \"]\": \"[\",\n  \"}\": \"{\",\n};\n\nfunction processLine(raw: string): string {\n  const line: string = raw.endsWith(\"\\r\") ? raw.slice(0, -1) : raw;\n  const stack: string[] = [];\n\n  for (let i = 0; i < line.length; i++) {\n    const ch: string = line[i];\n    if (ch in opensToCloses) {\n      stack.push(ch);\n    } else if (ch in closesToOpens) {\n      if (stack.length === 0 || stack[stack.length - 1] !== closesToOpens[ch]) {\n        return \"wrong at \" + (i + 1);\n      }\n      stack.pop();\n    }\n  }\n\n  if (stack.length === 0) {\n    return \"ok\";\n  }\n\n  let closers: string = \"\";\n  for (let j = stack.length - 1; j >= 0; j--) {\n    closers += opensToCloses[stack[j]];\n  }\n  return \"missing \" + closers;\n}\n\nconst out: string[] = [];\nfor (let i = 1; i <= count; i++) {\n  const line: string = i < allLines.length ? allLines[i] : \"\";\n  out.push(processLine(line));\n}\n\nif (out.length > 0) {\n  process.stdout.write(out.join(\"\\n\") + \"\\n\");\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000995,
+    "input": 2,
+    "cache_write": 1134,
+    "cache_read": 0,
+    "output": 1536,
+    "thinking": 760
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

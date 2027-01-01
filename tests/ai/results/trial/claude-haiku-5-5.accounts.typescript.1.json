@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst input: string = fs.readFileSync(0, \"utf8\");\nconst lines: string[] = input.split(\"\\n\");\n\nconst accounts = new Map<string, bigint>();\nconst out: string[] = [];\n\nfunction parseAmount(s: string | undefined): bigint | null {\n  if (s === undefined) return null;\n  if (!/^\\d+$/.test(s)) return null;\n  return BigInt(s);\n}\n\nfunction refuse(lineNo: number): void {\n  out.push(`line ${lineNo} refused`);\n}\n\nlet lineNo = 0;\nfor (const raw of lines) {\n  lineNo++;\n  const line = raw.trim();\n  if (line === \"\") continue;\n\n  const t = line.split(/\\s+/);\n  const cmd = t[0];\n\n  switch (cmd) {\n    case \"open\": {\n      if (t.length !== 3) { refuse(lineNo); break; }\n      const name = t[1] as string;\n      const amt = parseAmount(t[2]);\n      if (amt === null || accounts.has(name)) { refuse(lineNo); break; }\n      accounts.set(name, amt);\n      break;\n    }\n    case \"deposit\": {\n      if (t.length !== 3) { refuse(lineNo); break; }\n      const name = t[1] as string;\n      const amt = parseAmount(t[2]);\n      const bal = accounts.get(name);\n      if (amt === null || bal === undefined) { refuse(lineNo); break; }\n      accounts.set(name, bal + amt);\n      break;\n    }\n    case \"transfer\": {\n      if (t.length !== 4) { refuse(lineNo); break; }\n      const from = t[1] as string;\n      const to = t[2] as string;\n      const amt = parseAmount(t[3]);\n      const fromBal = accounts.get(from);\n      const toBal = accounts.get(to);\n      if (amt === null || fromBal === undefined || toBal === undefined || fromBal < amt) {\n        refuse(lineNo);\n        break;\n      }\n      if (from !== to) {\n        accounts.set(from, fromBal - amt);\n        accounts.set(to, toBal + amt);\n      }\n      break;\n    }\n    case \"close\": {\n      if (t.length !== 3) { refuse(lineNo); break; }\n      const name = t[1] as string;\n      const to = t[2] as string;\n      const nameBal = accounts.get(name);\n      const toBal = accounts.get(to);\n      if (name === to || nameBal === undefined || toBal === undefined) {\n        refuse(lineNo);\n        break;\n      }\n      accounts.set(to, toBal + nameBal);\n      accounts.delete(name);\n      break;\n    }\n    default:\n      refuse(lineNo);\n      break;\n  }\n}\n\nconst names: string[] = [...accounts.keys()].sort();\nlet total = 0n;\nfor (const name of names) {\n  const bal = accounts.get(name) as bigint;\n  out.push(`${name} ${bal.toString()}`);\n  total += bal;\n}\nout.push(`total ${total.toString()}`);\n\nprocess.stdout.write(out.join(\"\\n\") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.0014,
+    "input": 2,
+    "cache_write": 1311,
+    "cache_read": 0,
+    "output": 2275,
+    "thinking": 1141
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}
