@@ -35,6 +35,12 @@ void checkAssign(ref syntax.Tree p, mut ref checker.Checker c, ref syntax.Stmt s
         expressions.look(ref p, mut ref c, s.value, 7);
     } else if (s.op == "=") {
         expressions.checkValue(ref p, mut ref c, s.value, type);
+    } else if (expressions.isBitwise(ref s.op) && type == 3) {
+        expressions.checkValue(ref p, mut ref c, s.value, 0);
+        messages.reportTypes(mut ref c.errors, p.exprs[target].at, "wrong-operands",
+                             "This operator does not work on this value.", "Only whole numbers have bits to work with.", "", "double");
+    } else if (expressions.isShift(ref s.op) && typing.isNumber(type)) {
+        expressions.checkPlaces(ref p, mut ref c, s.value, type);
     } else if (typing.isNumber(type)) {
         expressions.checkValue(ref p, mut ref c, s.value, type);
     } else {

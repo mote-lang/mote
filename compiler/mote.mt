@@ -172,7 +172,7 @@ Result<void> finish(mut ref messages.Errors errors, ref Job job) {
 Result<void> parseSource(mut ref parser.Parser p, int file, ref List<byte> source, boolean trusted) {
     mut lexer.Lexer l = lexer.Lexer {
         file: file, chars: chars(fromBytes(ref source)?), i: 0, line: 1, column: 1, words: copy(ref p.words),
-        tokens: [], errors: copy(ref p.errors), trusted: trusted
+        tokens: [], errors: copy(ref p.errors), number: "", trusted: trusted
     };
     lexer.lex(mut ref l);
     p.tokens = copy(ref l.tokens);

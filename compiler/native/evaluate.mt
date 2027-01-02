@@ -259,7 +259,45 @@ String operatorName(ref String op) {
     }
 }
 
+// Works on bits. The result of a shift to the left keeps only the bits that its type has.
+void bitwise(mut ref emit.Native n, ref String o, int d, int a, int b, int width) {
+    switch (slice(ref o, 0, 1)) {
+        case "&" -> { emit.op(mut ref n, emit.Op.Wrap, d, a, b, 2); }
+        case "|" -> { emit.op(mut ref n, emit.Op.Wrap, d, a, b, 4); }
+        case "^" -> { emit.op(mut ref n, emit.Op.Wrap, d, a, b, 1); }
+        default -> {
+            mut boolean certain = false;
+            if (b < 0) {
+                long places = n.constants[-1 - b];
+                certain = places >= 0 && places < 8 * width;
+            }
+            if (!certain) {
+                int bits = emit.constant(mut ref n, 8 * width);
+                int unit = emit.runtimeUnit(mut ref n, "$badShift");
+                emit.op(mut ref n, emit.Op.Bounds, -1, b, bits, unit);
+            }
+            if (slice(ref o, 0, 1) == ">") {
+                emit.op(mut ref n, emit.Op.Wrap, d, a, b, 6);
+                return;
+            }
+            emit.op(mut ref n, emit.Op.Wrap, d, a, b, 5);
+            if (width == 1) {
+                int most = emit.constant(mut ref n, 255);
+                emit.op(mut ref n, emit.Op.Wrap, d, d, most, 2);
+            }
+            if (width == 4) {
+                int unused = emit.constant(mut ref n, 0);
+                emit.op(mut ref n, emit.Op.Wrap, d, d, unused, 7);
+            }
+        }
+    }
+}
+
 public void arithmetic(mut ref emit.Native n, ref String o, int d, int a, int b, int type) {
+    if (expressions.isBitwise(ref o)) {
+        bitwise(mut ref n, ref o, d, a, b, emit.widthOf(type));
+        return;
+    }
     String kind = operatorName(ref o);
     if (type == 3) {
         if (kind == "add") { emit.op(mut ref n, emit.Op.Real, d, a, b, 0); }
@@ -760,6 +798,9 @@ int nativeUnary(ref syntax.Tree p, mut ref emit.Native n, int e) {
     atLine(ref p, mut ref n, e);
     if (p.exprs[e].op == "!") {
         emit.op(mut ref n, emit.Op.Not, t, x, -1, 0);
+    } else if (p.exprs[e].op == "~") {
+        int all = emit.constant(mut ref n, -1);
+        emit.op(mut ref n, emit.Op.Wrap, t, x, all, 1);
     } else if (type == 3) {
         emit.op(mut ref n, emit.Op.RealNegate, t, x, -1, 0);
     } else {

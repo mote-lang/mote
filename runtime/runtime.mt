@@ -317,6 +317,11 @@ void $badIndex(int line, long index, long length) {
     $stopWith(line, "bad-index", ref message, 0);
 }
 
+void $badShift(int line, long places, long bits) {
+    String message = "A value with " + $fromLong(bits) + " bits cannot be shifted by " + $fromLong(places) + " places.";
+    $stopWith(line, "bad-shift", ref message, 0);
+}
+
 void $timeUp() {            // runs at any moment, so it must not use memory or the output buffer
     if ($load8($global(1)) != 0) {
         $error("{\"stopped\": true, \"line\": 0, \"code\": \"out-of-time\", \"message\": \"The program ran longer than it may.\"}\n");

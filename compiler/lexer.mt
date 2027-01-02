@@ -18,6 +18,7 @@ public struct Lexer {
     Map<String, String> words;      // what each word of the language is
     List<Token> tokens;
     messages.Errors errors;
+    String number;                  // the value of a number that was not written in the usual way
     boolean trusted;                // this is the runtime, which may write names that start with `$`
 }
 
@@ -36,8 +37,9 @@ public Map<String, String> languageWords() {
     for (String w : split(ref reserved, " ")) {
         put(mut ref words, w, "reserved");
     }
-    String symbols = "=== !== -> => == != <= >= && || += -= *= /= %= ++ -- .. :: ?? ( ) { } [ ] ; , . : = < > "
-        + "+ - * / % ! ? & |";
+    String symbols = "=== !== <<= -> => == != <= >= << && || += -= *= /= %= &= |= ^= ++ -- .. :: ?? ( ) { } [ ] ; , . : = < > "
+        + "+ - * / % ! ? & | ^ ~";
+    // `>>` is not one of them, because `List<List<int>>` ends like that. The parser puts it together.
     for (String s : split(ref symbols, " ")) {
         put(mut ref words, s, "symbol");
     }
@@ -144,7 +146,57 @@ boolean lexDigits(mut ref Lexer l) {
 
 public String withoutMarks(ref String digits) { return join(split(ref digits, "_"), ""); }
 
+// The value of a digit from 0 to f, or 99.
+int digitValue(ref String c) {
+    if (c == "") { return 99; }
+    switch (find("0123456789abcdef0123456789ABCDEF", ref c)) {
+        case Some(at) -> { return at % 16; }
+        case None -> { return 99; }
+    }
+}
+
+// Reads a number such as `0xFF` or `0b1010`, and leaves its digits in the usual form in `l.number`.
+String lexOtherBase(mut ref Lexer l, int base) {
+    long start = messages.place(l.file, l.line, l.column);
+    int begin = l.i;
+    advance(mut ref l, 2);
+    mut long value = 0;
+    mut boolean digits = true;
+    mut boolean fits = true;
+    mut boolean after_digit = false;
+    while (isWord(ahead(ref l, 0))) {
+        String c = ahead(ref l, 0);
+        int digit = digitValue(ref c);
+        if (c == "_") {
+            if (!after_digit) { digits = false; }
+        } else if (digit >= base) {
+            digits = false;
+        } else if (value > (9223372036854775807 - digit) / base) {
+            fits = false;
+        } else {
+            value = value * base + digit;
+        }
+        after_digit = c != "_";
+        advance(mut ref l, 1);
+    }
+    if (!digits || !after_digit) {
+        messages.report(mut ref l.errors, start, "bad-number", "This number has a wrong digit, or none.",
+                        "After `0x` come the digits 0 to 9 and a to f, after `0b` only 0 and 1. `_` stands between two digits.",
+                        textFrom(ref l, begin));
+    } else if (!fits) {
+        messages.report(mut ref l.errors, start, "bad-number", "This number does not fit in a `long`.", "",
+                        textFrom(ref l, begin));
+    }
+    l.number = toString(value);
+    return "whole number";
+}
+
 String lexNumber(mut ref Lexer l) {
+    if (ahead(ref l, 0) == "0") {
+        String letter = ahead(ref l, 1);
+        if (letter == "x" || letter == "X") { return lexOtherBase(mut ref l, 16); }
+        if (letter == "b" || letter == "B") { return lexOtherBase(mut ref l, 2); }
+    }
     long start = messages.place(l.file, l.line, l.column);
     int begin = l.i;
     mut String kind = "whole number";
@@ -158,7 +210,7 @@ String lexNumber(mut ref Lexer l) {
     if (isWord(ahead(ref l, 0))) {
         while (isWord(ahead(ref l, 0))) { advance(mut ref l, 1); }
         messages.report(mut ref l.errors, start, "bad-number", "A number cannot contain letters.",
-                        "Write the number in full, without a suffix, an exponent or hexadecimal digits.",
+                        "Write the number in full, without a suffix or an exponent. Hexadecimal digits come after `0x`.",
                         textFrom(ref l, begin));
     } else if (!good) {
         messages.report(mut ref l.errors, start, "bad-number", "`_` in a number must have a digit on both sides.", "",
@@ -228,7 +280,12 @@ public void lex(mut ref Lexer l) {
                 advance(mut ref l, countBytes(ref kind));
             }
         }
-        add(mut ref l.tokens, Token { kind: kind, text: textFrom(ref l, begin), at: at });
+        mut String text = textFrom(ref l, begin);
+        if (l.number != "") {
+            text = copy(ref l.number);
+            l.number = "";
+        }
+        add(mut ref l.tokens, Token { kind: kind, text: text, at: at });
     }
 }
 

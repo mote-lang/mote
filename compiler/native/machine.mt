@@ -4,7 +4,7 @@ import native/emit;
 
 public struct Fix { int at; int target; }          // 4 bytes that must become the distance to a label or a unit
 
-// Code that stops the program. The kinds: 0 overflow, 1 division by zero, 2 bad index, 3 too many calls.
+// Code that stops the program. The kinds: 0 overflow, 1 division by zero, 2 bad index, 3 too many calls, 4 bad shift.
 public struct Stub { int kind; int line; int at; int a; int b; }
 
 public struct Code {
@@ -22,6 +22,7 @@ public struct Code {
     int saved_at;
     int frame;                              // the size of the frame, on ARM
     boolean far;                            // the function is so large that some jumps on ARM need two instructions
+    int shift_unit;                         // the function that stops after a bad shift
     int last_label;                         // where the last label is, on ARM
     int copy_at;                            // where the code is that copies and fills memory, on ARM
     int fill_at;

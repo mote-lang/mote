@@ -144,10 +144,10 @@ void assemble(ref emit.Native n, mut ref machine.Code o, int unit, int too_deep,
     // The stubs, which push what the runtime needs to know and call it.
     List<machine.Stub> stubs = copy(ref o.stubs);
     mut List<int> stub_at = [];
-    mut List<int> calls = [-1, -1, -1, -1];     // the label of the call for each kind, which the later ones jump to
+    mut List<int> calls = [-1, -1, -1, -1, -1];     // the label of the call for each kind, which the later ones jump to
     for (ref machine.Stub s : stubs) {
         add(mut ref stub_at, o.bytes.length);
-        if (s.kind == 2) {
+        if (s.kind == 2 || s.kind == 4) {
             x86.fetch(ref n, mut ref o, 2, s.b);
             x86.fetch(ref n, mut ref o, 0, s.a);
             x86.emitBytes(mut ref o, [82, 80]);
@@ -157,7 +157,9 @@ void assemble(ref emit.Native n, mut ref machine.Code o, int unit, int too_deep,
         if (calls[s.kind] < 0) {
             calls[s.kind] = machine.newLabel(mut ref o);
             machine.putLabel(mut ref o, calls[s.kind]);
-            x86.callTo(mut ref o, stop_units[s.kind]);
+            mut int stop_unit = o.shift_unit;
+            if (s.kind < 4) { stop_unit = stop_units[s.kind]; }
+            x86.callTo(mut ref o, stop_unit);
         } else {
             x86.jumpTo(mut ref o, -1, calls[s.kind]);
         }
@@ -177,7 +179,7 @@ public List<byte> generateNative(ref syntax.Tree p, checker.Checker c, boolean l
     }
     mut machine.Code o = machine.Code {
         linux: linux, arm: arm, bytes: [], units: [], unit_fixes: [], data_fixes: [], labels: [], label_fixes: [], stubs: [], registers: Map {},
-        saved: [], saved_at: 0, frame: 0, far: false, last_label: -1, copy_at: 0, fill_at: 0
+        saved: [], saved_at: 0, frame: 0, far: false, shift_unit: 0, last_label: -1, copy_at: 0, fill_at: 0
     };
     int begin = emit.runtimeUnit(mut ref n, "$begin");
     int main = emit.unitFor(mut ref n, "start", 0, 0);

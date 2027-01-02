@@ -134,10 +134,6 @@ Result<void> failIfHabit(mut ref Parser p) {
     if (k == "..") {
         fail(mut ref p, "habit-range", "There are no ranges.", "Write `for (int i = 0; i < n; i++)`.")?;
     }
-    if (k == "&" || k == "|") {
-        fail(mut ref p, "bad-operator", "There are no bitwise operators yet.",
-             "For conditions, write `&&` or `||`.")?;
-    }
     return Ok();
 }
 
@@ -666,7 +662,7 @@ Result<int> parsePostfix(mut ref Parser p) {
 }
 
 Result<int> parseUnary(mut ref Parser p) {
-    if (!next(ref p, "-") && !next(ref p, "!")) { return parsePostfix(mut ref p); }
+    if (!next(ref p, "-") && !next(ref p, "!") && !next(ref p, "~")) { return parsePostfix(mut ref p); }
     enter(mut ref p)?;
     int t = take(mut ref p);
     int inner = parseUnary(mut ref p)?;
@@ -675,9 +671,18 @@ Result<int> parseUnary(mut ref Parser p) {
     return Ok(e);
 }
 
-// From loosest to tightest. Only comparisons cannot be chained.
-int levelOf(ref String k) {
-    switch (ref k) {
+// Do two tokens stand directly after each other, such as the two halves of `>>`?
+boolean joined(ref Parser p, int first, ref String one, ref String two) {
+    return first + 1 < p.tokens.length && p.tokens[first].kind == one && p.tokens[first + 1].kind == two
+        && p.tokens[first].at + 1 == p.tokens[first + 1].at;
+}
+
+// How tightly the operator that comes next binds, or -1. Only comparisons cannot be chained. `a & 1 == 0` compares
+// `a & 1`, as most people expect, and not as in C.
+int nextLevel(ref Parser p) {
+    if (joined(ref p, p.i, ">", ">=")) { return -1; }        // `>>=` is a statement
+    if (joined(ref p, p.i, ">", ">")) { return 6; }
+    switch (ref p.tokens[p.i].kind) {
         case "||" -> { return 0; }
         case "&&" -> { return 1; }
         case "==" -> { return 2; }
@@ -686,23 +691,38 @@ int levelOf(ref String k) {
         case "<=" -> { return 2; }
         case ">" -> { return 2; }
         case ">=" -> { return 2; }
-        case "+" -> { return 3; }
-        case "-" -> { return 3; }
-        case "*" -> { return 4; }
-        case "/" -> { return 4; }
-        case "%" -> { return 4; }
+        case "|" -> { return 3; }
+        case "^" -> { return 4; }
+        case "&" -> { return 5; }
+        case "<<" -> { return 6; }
+        case "+" -> { return 7; }
+        case "-" -> { return 7; }
+        case "*" -> { return 8; }
+        case "/" -> { return 8; }
+        case "%" -> { return 8; }
         default -> { return -1; }
     }
 }
 
-Result<int> parseLevel(mut ref Parser p, int level) {
-    if (level == 5) { return parseUnary(mut ref p); }
-    mut int e = parseLevel(mut ref p, level + 1)?;
-    while (levelOf(ref p.tokens[p.i].kind) == level) {
+// Reads a value and all operators after it that bind at least as tightly as `least`.
+Result<int> parseLevel(mut ref Parser p, int least) {
+    mut int e = parseUnary(mut ref p)?;
+    while (true) {
+        int level = nextLevel(ref p);
+        if (level < least) { return Ok(e); }
         int op = take(mut ref p);
+        boolean right_shift = level == 6 && p.tokens[op].kind == ">";
+        if (right_shift) {
+            if (joined(ref p, p.i, ">", ">")) {
+                fail(mut ref p, "bad-operator", "There is no `>>>`.",
+                     "Write `>>`, which keeps the sign. For an `int` without its sign: `(x & 0xFFFFFFFF) >> n`, which is a `long`.")?;
+            }
+            take(mut ref p);
+        }
         int right = parseLevel(mut ref p, level + 1)?;
         e = makeExpr(mut ref p, "binary", op, e, right)?;
-        if (level == 2 && levelOf(ref p.tokens[p.i].kind) == 2) {
+        if (right_shift) { p.tree.exprs[e].op = ">>"; }
+        if (level == 2 && nextLevel(ref p) == 2) {
             fail(mut ref p, "chained-comparison", "Comparisons cannot be chained.", "Write `a < b && b < c`.")?;
         }
     }
@@ -713,7 +733,7 @@ Result<int> parseExpr(mut ref Parser p) {
     enter(mut ref p)?;
     int e = parseLevel(mut ref p, 0)?;
     String k = peek(ref p, 0);
-    if (k == "===" || k == "!==" || k == "??" || k == "&" || k == "|") { failIfHabit(mut ref p)?; }
+    if (k == "===" || k == "!==" || k == "??") { failIfHabit(mut ref p)?; }
     p.nest -= 1;
     return Ok(e);
 }
@@ -994,7 +1014,8 @@ Result<syntax.Stmt> parseSwitch(mut ref Parser p) {
 }
 
 boolean isAssign(ref String k) {
-    return k == "=" || k == "+=" || k == "-=" || k == "*=" || k == "/=" || k == "%=";
+    return k == "=" || k == "+=" || k == "-=" || k == "*=" || k == "/=" || k == "%="
+        || k == "&=" || k == "|=" || k == "^=" || k == "<<=";
 }
 
 // A place is something with a name: a variable, or a field or item inside one.
@@ -1085,7 +1106,8 @@ Result<syntax.Stmt> parseStatement(mut ref Parser p) {
 
     mut syntax.Stmt s = makeStmt("expr", at);
     s.value = parseExpr(mut ref p)?;
-    if (isAssign(ref p.tokens[p.i].kind)) {
+    boolean right_shift = joined(ref p, p.i, ">", ">=");
+    if (right_shift || isAssign(ref p.tokens[p.i].kind)) {
         if (!isPlace(ref p.tree, s.value)) {
             fail(mut ref p, "bad-assignment", "Only a variable, a field or an item can be assigned to.", "")?;
         }
@@ -1093,6 +1115,10 @@ Result<syntax.Stmt> parseStatement(mut ref Parser p) {
         s.kind = "assign";
         s.op = peek(ref p, 0);
         take(mut ref p);
+        if (right_shift) {
+            s.op = ">>=";
+            take(mut ref p);
+        }
         s.target = s.value;
         s.value = parseExpr(mut ref p)?;
     }

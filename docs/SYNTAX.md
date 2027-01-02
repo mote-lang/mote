@@ -105,8 +105,8 @@ int half(int n)
 - Comments start with `//`. There are no block comments.
 - Text is written in double quotes, on one line. Inside it, `\n` is a new line, `\t` a tab, `\r` a
   carriage return, `\"` a quote and `\\` a backslash. There are no others.
-- Numbers are written in full: `1_000_000` or `2.5`. There are no exponents, suffixes, hexadecimal
-  numbers or extra zeros at the start.
+- Numbers are written in full: `1_000_000` or `2.5`. There are no exponents, suffixes or extra zeros at the
+  start. `0xFF` is a number in hexadecimal digits, and `0b1010` in bits. Both are whole numbers like any other.
 - There is no `,` after the last item of a list, a call or a struct. Only an `enum` allows one.
 - Names use letters, digits and `_`, and do not start with a digit. Types you declare start with a
   capital letter, while functions and variables start with a small one. The compiler enforces this.
@@ -190,6 +190,8 @@ the header of a counting loop (section 9).
 | `==` `!=` | numbers, booleans and `String`, compared by content, and enums in which no case carries data |
 | `<` `<=` `>` `>=` | numbers and `String`. Text is ordered by code point, so `"Z" < "a"` |
 | `&&` `\|\|` `!` | booleans. The right side runs only if needed |
+| `&` `\|` `^` `~` | the bits of whole numbers: and, or, either but not both, and every bit turned around |
+| `<<` `>>` | whole numbers: move the bits to the left or to the right |
 
 - Evaluation is always from left to right.
 - Operators only look at their values. They never take ownership.
@@ -206,6 +208,25 @@ the header of a counting loop (section 9).
   can give `Infinity` or `NaN`.
 - `text += x` adds to the end of a `String` without copying what is already there, so building long
   text in a loop is not slow.
+
+**Bits.** All operators for bits also exist as `&=`, `|=`, `^=`, `<<=` and `>>=`.
+
+```java
+void main() {
+    int flags = 0b0101;
+    print(toString(flags & 0xF | 1 << 3));      // prints 13
+    if (flags & 1 == 1) { print("the first bit is set"); }
+}
+```
+
+- From tight to loose: `*` `/` `%`, then `+` `-`, `<<` `>>`, `&`, `^`, `|`, comparisons, `&&`, `||`. So `flags & 1 == 1`
+  compares `flags & 1`. In C and Java it means something else.
+- `<<` never overflows: bits that do not fit are lost. In `<<=` on a `byte`, only 8 bits stay.
+- `>>` keeps the sign, so `-16 >> 2` is `-4`. There is no `>>>`. For an `int` without its sign, write
+  `(x & 0xFFFFFFFF) >> n`, which gives a `long`.
+- The type of a shift is that of its left side, and the number of places is an `int`. An `int` can be shifted by 0 to 31
+  places and a `long` by 0 to 63. Anything else is an error, or stops the program with `bad-shift`.
+- `0xFFFFFFFF` is 4294967295, which fits a `long` and not an `int`.
 
 ## 7. Functions
 
@@ -639,6 +660,7 @@ form in its error.
 | `try`, `catch`, `throw` | `Result`, `Fail` and `?` |
 | `(int) x`, `x as int` | `toInt(x)` |
 | `"n = " + 5` | `"n = " + toString(5)` |
+| `x >>> n` | `(x & 0xFFFFFFFF) >> n`, which is a `long` |
 | `===` | `==` |
 | `break;` at the end of a `case` | nothing: only one case runs |
 | `class`, `static`, `private`, `this` | plain functions and structs. Only `public` exists: see section 18 |
@@ -668,7 +690,8 @@ type        = "int" | "long" | "double" | "byte" | "boolean" | "String" | [ modu
 
 block       = "{" { statement } "}" ;
 statement   = [ "mut" ] type name "=" expr ";"
-            | place ( "=" | "+=" | "-=" | "*=" | "/=" | "%=" ) expr ";"
+            | place ( "=" | "+=" | "-=" | "*=" | "/=" | "%="
+                    | "&=" | "|=" | "^=" | "<<=" | ">>=" ) expr ";"
             | expr ";"
             | "if" "(" expr ")" block { "else" "if" "(" expr ")" block } [ "else" block ]
             | "while" "(" expr ")" block
@@ -683,10 +706,14 @@ place       = name { "." name | "[" expr "]" } ;
 
 expr        = and { "||" and } ;
 and         = compare { "&&" compare } ;
-compare     = sum [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" ) sum ] ;
+compare     = bitor [ ( "==" | "!=" | "<" | "<=" | ">" | ">=" ) bitor ] ;
+bitor       = bitxor { "|" bitxor } ;
+bitxor      = bitand { "^" bitand } ;
+bitand      = shift { "&" shift } ;
+shift       = sum { ( "<<" | ">>" ) sum } ;
 sum         = product { ( "+" | "-" ) product } ;
 product     = unary { ( "*" | "/" | "%" ) unary } ;
-unary       = ( "-" | "!" ) unary | postfix ;
+unary       = ( "-" | "!" | "~" ) unary | postfix ;
 postfix     = primary { "." name | "[" expr "]" | "?" } ;
 primary     = literal | name | call | make | list | "(" expr ")" ;
 call        = [ module ] name "(" [ argument { "," argument } ] ")" ;

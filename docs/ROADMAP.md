@@ -159,7 +159,7 @@ pass, and the compilers made on ARM and on a Mac are the same byte for byte.
   `countChars`. Changing between capital and small letters, and replacing text, are not covered.
 - **Named constants.** There are none, because there are no globals. The compiler writes the numbers of
   its types as plain `7`, which is hard to read. A constant could be allowed without allowing globals.
-- **Syntax for later features.** Tasks and bitwise operators have none yet.
+- **Syntax for later features.** Tasks have none yet.
 - Do functions as values (closures) belong in the language? They are natural in JavaScript, but they
   can hold on to borrowed data. Not at first.
 - **Checking one file of a library alone.** Paths start at the folder of the program, so `mote check shop/prices.mt`
