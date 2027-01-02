@@ -33,9 +33,9 @@ The [releases page](https://github.com/mote-lang/mote/releases) has a package fo
 For Linux, write `linux` instead of `mac`. For Linux on 64-bit ARM, write `linux-arm64` instead of `mac-x86_64`:
 
 ```sh
-curl -LO https://github.com/mote-lang/mote/releases/download/v0.5.0/mote-0.5.0-mac-x86_64.tar.gz
-tar -xzf mote-0.5.0-mac-x86_64.tar.gz
-mote-0.5.0-mac-x86_64/bin/mote run mote-0.5.0-mac-x86_64/examples/items.mt
+curl -LO https://github.com/mote-lang/mote/releases/download/v0.5.1/mote-0.5.1-mac-x86_64.tar.gz
+tar -xzf mote-0.5.1-mac-x86_64.tar.gz
+mote-0.5.1-mac-x86_64/bin/mote run mote-0.5.1-mac-x86_64/examples/items.mt
 ```
 
 To type only `mote`, add the folder `bin` to your `PATH`, or link to `bin/mote` from a folder that is in it. Keep the
@@ -92,7 +92,7 @@ full history with its tags, but no internet.
 unless the source already uses something newer than that release:
 
 ```sh
-make -B OLDER=../mote-0.5.0-mac-x86_64/lib/mote-compiler
+make -B OLDER=../mote-0.5.1-mac-x86_64/lib/mote-compiler
 ```
 
 ## 3. Change the compiler
