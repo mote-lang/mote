@@ -28,6 +28,9 @@ jobs:
         if: github.ref_type == 'tag'
         run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
       - run: make package
+      - name: Try the package for this system, as somebody who downloaded it
+        run: python3 tests/package.py "build/release/mote-$(cat VERSION)-linux-x86_64.tar.gz"
+      - run: python3 tests/install.py build/release
       - name: Publish
         if: github.ref_type == 'tag'
         env:
@@ -38,4 +41,5 @@ jobs:
             "build/release/mote-$version-mac-x86_64.tar.gz" \
             "build/release/mote-$version-linux-x86_64.tar.gz" \
             "build/release/mote-$version-linux-arm64.tar.gz" \
+            "build/release/install.sh" \
             "build/release/mote-$version-sha256.txt"

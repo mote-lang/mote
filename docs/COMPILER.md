@@ -150,11 +150,21 @@ A version has a tag such as `v0.4.0`. `git checkout v0.4.0 && make` builds exact
 To release one:
 
 1. Change `VERSION`, this table, and the version in the download commands of `README.md` and `BUILDING.md`.
+   For 0.5.0, also make the command with `install.sh` in `BUILDING.md` the first one in `README.md`.
 2. Run `make freeze`, commit, run `make upload`, and push. Wait until the tests on GitHub pass.
 3. `git tag -a v0.5.0 -m "Mote 0.5.0"`, then `git push origin v0.5.0`.
 
 GitHub then tests again, makes the packages and publishes the release (`.github/workflows/release.yml`). The same
 source gives the same package, so `make package` can check what was published: see the top of `tools/package.py`.
+
+The library in `std/` is in every package, as source. It has no version or download of its own, because the compiler knows its
+names (`compiler/library.mt`) and the built-in functions that it needs. `std/` holds only what comes with Mote, never
+libraries of others. `make test` packs the current compiler, unpacks it elsewhere and uses it: see `tests/package.py`.
+
+`tools/install.sh` is the installer. `make package` writes the version and the checksums into a copy, which is a file of the
+release, so each installer installs one version. `mote upgrade` downloads the newest one and runs it. The release `compilers`
+must never be the latest one on GitHub, because both take what `releases/latest` gives.
+
 In 0.4.0 only the contents are the same, because two bytes at the start of the file depended on the version of Python.
 
 ## 6. Where the waiting time goes
