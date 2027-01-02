@@ -35,15 +35,16 @@ long total(ref List<Item> items) {      // borrows the list, to read it
 ## Install
 
 Mote runs on macOS with a 64-bit Intel processor, and on Linux with 64-bit Intel or ARM. It needs nothing else: no C compiler and no libraries.
-Download the package for your system from the [releases](https://github.com/mote-lang/mote/releases), then:
+One command installs it, without an administrator:
 
 ```sh
-tar -xzf mote-0.4.0-mac-x86_64.tar.gz
-mote-0.4.0-mac-x86_64/bin/mote run mote-0.4.0-mac-x86_64/examples/items.mt
+curl -fsSL https://github.com/mote-lang/mote/releases/latest/download/install.sh | bash
+echo 'void main() { print("hi"); }' | mote run -
+mote upgrade            # later: changes to the newest version
 ```
 
-To type only `mote`, link to `bin/mote` from a folder in your `PATH`. macOS may refuse programs that a browser
-downloaded, because these are not signed by Apple. `curl` or `gh release download` avoids that.
+The versions are in `~/.mote`, and `~/.local/bin/mote` is a link to the one in use. To remove Mote, delete both.
+[Getting and building the compiler](docs/BUILDING.md) says more, also how to download a package without the installer.
 
 ## Build it from source
 
