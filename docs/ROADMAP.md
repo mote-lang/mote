@@ -38,7 +38,7 @@ The test of contracts is paused, and can go on from its saved results. Step 2 is
 | 6 | Tasks | not started |
 | 7 | Measurements against other languages | done, `make bench` repeats them |
 | 8 | Working without a disk | done for programs of one file, and for running all others |
-| 9 | ARM processors | Linux works, but was only tried on an emulated processor |
+| 9 | ARM processors | Linux works |
 
 ## 2. Steps
 
@@ -136,8 +136,8 @@ programs of several files in memory. `DESIGN.md` says how.
 **Done for Linux.** `mote build --for arm` makes a program for 64-bit ARM on any system, and the compiler itself runs there. All tests
 pass, and the compilers made on ARM and on a Mac are the same byte for byte.
 
-- **It was only tried on an emulated processor.** A real one is stricter about code that was just written to memory, which `mote run`
-  depends on, and may use larger pages.
+- **Tested on a real processor** by the checks on GitHub since 2027-01-02, and on an emulated one by `make arm`. Systems with pages
+  larger than 4 KB were not tried. The files are made for pages of up to 64 KB.
 - Arguments are still passed in memory, as on Intel. Registers would be faster.
 - macOS on ARM is missing. It starts only programs that are signed and use its system library, and Mote does neither.
 
