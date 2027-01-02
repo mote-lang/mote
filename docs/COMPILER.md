@@ -146,13 +146,13 @@ A version has a tag such as `v0.4.0`. `git checkout v0.4.0 && make` builds exact
 | 0.2.0 | `7ce64eb` | makes executable files itself, for macOS and Linux | nothing else |
 | 0.3.0 | `33c873f` | no C | nothing else |
 | 0.4.0 | its tag | Apache 2.0 licence, packages to download, and git guards the chain | nothing else |
+| 0.5.0 | its tag | programs of several files, `std/strings`, `std/lists` and `std/http`, functions for any type, operators for bits, `mote run` without a disk, `mote session`, `mote outline`, Linux on ARM, and an installer with `mote upgrade` | nothing else |
 
 To release one:
 
-1. Change `VERSION`, this table, and the version in the download commands of `README.md` and `BUILDING.md`.
-   For 0.5.0, also make the command with `install.sh` in `BUILDING.md` the first one in `README.md`.
+1. Change `VERSION`, this table, and the version in the download commands of `BUILDING.md`.
 2. Run `make freeze`, commit, run `make upload`, and push. Wait until the tests on GitHub pass.
-3. `git tag -a v0.5.0 -m "Mote 0.5.0"`, then `git push origin v0.5.0`.
+3. `git tag -a v0.6.0 -m "Mote 0.6.0"`, then `git push origin v0.6.0`.
 
 GitHub then tests again, makes the packages and publishes the release (`.github/workflows/release.yml`). The same
 source gives the same package, so `make package` can check what was published: see the top of `tools/package.py`.
