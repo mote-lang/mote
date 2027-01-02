@@ -7,6 +7,7 @@ usage='usage: mote check [--json] file.mt       only look for mistakes
        mote build [--json] [--for system] file.mt -o program
        mote outline [--json] file.mt     show what other files can use of it, or of std/strings
        mote session [--json] [--done word]   keep files in memory, and work with them: `help` lists what it can do
+       mote guide                       print how to write Mote, for AI coding agents and people in a hurry
        mote version
        mote upgrade [version]           install the newest version, or the one that is named
 
@@ -47,6 +48,11 @@ action=${1:-}
 [ $# -gt 0 ] && shift
 case $action in
 check | run | build | outline | session) ;;
+guide)
+    cat "$root/docs/FOR_AGENTS.md" || fail 'this copy of Mote is not complete'
+    printf '\nOn this computer, SYNTAX.md is %s\n' "$root/docs/SYNTAX.md"
+    exit 0
+    ;;
 version | --version) echo "mote $(cat "$root/VERSION")"; exit 0 ;;
 upgrade)
     # Only for what install.sh installed. It knows how to replace a version safely, so the new one's does all the work.
