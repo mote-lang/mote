@@ -41,13 +41,14 @@ bin/mote run tests/run/items.mt
 
 `make` takes a few seconds and creates `build/mote-compiler`, and `build/mote-start`, which starts programs without a file. `bin/mote` finds both there.
 
-The compiler is written in Mote, so an older Mote compiler has to build it. The repository contains one for each
-system, in `bootstrap/`:
+The compiler is written in Mote, so an older Mote compiler has to build it. The first `make` downloads the one for your
+system from GitHub, about 600 KB, and keeps it in `bootstrap/`. `bootstrap/checksums.txt` says what it must be, and any
+other file is refused. Later builds need no internet, until the source asks for a newer one.
 
 ```
-bootstrap/mac  builds  compiler/  ->  first
-first          builds  compiler/  ->  second
-second         builds  compiler/  ->  third
+the stored compiler  builds  compiler/  ->  first
+first                builds  compiler/  ->  second
+second               builds  compiler/  ->  third
 ```
 
 `second` and `third` must be the same, byte for byte. Then `second` becomes `build/mote-compiler`.
@@ -66,7 +67,10 @@ git checkout v0.4.0
 make
 ```
 
-**To build with a downloaded release** instead of the file in `bootstrap/`, say where its compiler is. This works
+**To build without the download**, `make history` makes the same file from the git history. It needs Python 3 and the
+full history with its tags, but no internet.
+
+**To build with a downloaded release** instead of the stored compiler, say where its compiler is. This works
 unless the source already uses something newer than that release:
 
 ```sh
@@ -84,21 +88,23 @@ This also needs Python 3, for the tests. Run `make hooks` once: git then checks 
 4. Commit, and open a pull request. GitHub builds and tests it on Linux and on two versions of macOS, and checks
    that the compiler can still be built from its history.
 
-**A new feature takes two commits**, because the compiler in `bootstrap/` has to understand the source:
+**A new feature takes two commits**, because the stored compiler has to understand the source:
 
-1. Teach the compiler the feature, without using it in the compiler's own source. Run `make freeze`, which stores the
-   new compiler in `bootstrap/`, and commit everything together.
+1. Teach the compiler the feature, without using it in the compiler's own source. Run `make freeze`, which puts the
+   checksums of the new compiler into `bootstrap/checksums.txt`, and commit everything together. Then run `make upload`
+   before you push, or nobody else can build it. This needs `gh` and the right to write to the repository. In a pull
+   request without that right, ask for it: anyone can make the same files from your source.
 2. From then on, the compiler's source may use the feature. This has to be a second pull request, because the first
    one may be merged as a single commit.
 
-Whoever merges a pull request that changes `bootstrap/` runs `python3 tests/chain.py tag` on `main` and pushes the
+Whoever merges a pull request that changes `bootstrap/checksums.txt` runs `python3 tests/chain.py tag` on `main` and pushes the
 tag. Until then the check on `main` fails, so that it is not forgotten.
 
 ## 4. Build from C
 
-The files in `bootstrap/` are compiled programs, which nobody can read. You do not have to trust them. The first
+The stored compilers are compiled programs, which nobody can read. You do not have to trust them. The first
 compiler was written in C, and the git history still has it. This builds that one, and then every stored compiler with
-the one before it, and compares each with the stored file:
+the one before it, and compares each with what was stored:
 
 ```sh
 python3 tests/chain.py --from-c
@@ -113,6 +119,8 @@ takes about a minute.
 |---|---|
 | `the compiler has not been built: run make` | Run `make` in the folder of the repository first |
 | `cannot execute binary file`, `Exec format error` or `Bad CPU type` | The program or the package is for another system or processor |
-| Errors in files of `compiler/` during `make` | The source uses something that the older compiler does not understand. Use the file in `bootstrap/` of the same commit |
+| Errors in files of `compiler/` during `make` | The source uses something that the older compiler does not understand. Run `make` without `OLDER` |
+| `It cannot be downloaded` | There is no internet, or nobody ran `make upload`. Run `make history` |
+| `The downloaded compiler is not the one in bootstrap/checksums.txt` | The file was damaged or changed. It is not used. Try again, or run `make history` |
 | `the compiler does not reproduce itself` | A mistake in a change to the compiler: it compiles itself wrongly |
 | `tags are missing` | Run `git fetch --tags` |

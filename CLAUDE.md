@@ -9,14 +9,16 @@ with no C compiler, assembler, linker or system library. `arm` always means Linu
 ## Commands
 
 ```sh
-make            # bootstrap/<system> builds the compiler, which then rebuilds itself and must give the same bytes
+make            # the stored compiler (downloaded once to bootstrap/) builds the compiler, which then rebuilds itself and must give the same bytes
 make test       # run.py (compiler), command.py (bin/mote), reals.py (reading and printing doubles), network.py (std/http)
-make fuzz       # damaged programs, compared with what the compiler in bootstrap/ makes
+make fuzz       # damaged programs, compared with what the stored compiler makes
 make linux      # build, test and fuzz on Linux in Docker
 make arm        # the same on ARM, emulated, and compares damaged programs with those for Intel. Takes 7 minutes
 make bench      # size, memory and speed against Rust, Go and C in Docker; update docs/MEASUREMENTS.md with what it prints
 make chain      # rebuild every stored compiler from the git history
-make freeze     # test, then store the current compiler in bootstrap/ for both systems
+make history    # make the stored compilers from the git history, if they cannot be downloaded
+make freeze     # test, then store the current compiler: its checksums go into bootstrap/checksums.txt
+make upload     # add the stored compilers to the release `compilers` on GitHub, before pushing new checksums
 make hooks      # once in each clone: turns on the git hooks
 
 python3 tests/fuzz.py 2000 88     # rounds, and the seed that a failed run printed; saves to build/fuzz-failure.mt
@@ -40,17 +42,18 @@ there. A block with `...` in it counts as a sketch and is skipped.
 
 ## The bootstrap rule
 
-The source in `compiler/` may only use what the compiler in `bootstrap/` understands. So a language feature, a new built-in or a
+The source in `compiler/` may only use what the stored compiler understands, whose checksums are in `bootstrap/checksums.txt`. So a language feature, a new built-in or a
 new raw `$` operation takes **two commits**:
 
 1. Teach the compiler the feature without using it in `compiler/` or `runtime/runtime.mt`. Run `make freeze`, and
-   commit the source and `bootstrap/` together.
+   commit the source and `bootstrap/checksums.txt` together. Before a push, `make upload`: ask first, it publishes.
+   Store a compiler only when the compiler's own source needs the feature.
 2. Use it.
 
 Runtime functions that the compiler asks for by name follow the same rule: the older compiler reads the new runtime.
 
 The pre-commit hook refuses commits that break this. The post-commit hook tags each stored compiler `bootstrap-N`: never
-delete these tags, and push them. `make` failing with errors inside `compiler/` usually means that this rule was
+delete these tags or the release `compilers`, and push the tags. `make` failing with errors inside `compiler/` usually means that this rule was
 broken. The C compiler that everything started from is in `bootstrap-1` (`7ce64eb`), and
 `python3 tests/chain.py --from-c` rebuilds everything from it.
 
@@ -91,8 +94,8 @@ needs an entry in `builtinMarks`, its types in `checkBuiltin` or `checkTextCall`
 ## Writing Mote
 
 - A variable cannot have the name of a module that its file imports, so new modules need names that are not used as variables.
-- `docs/SYNTAX.md` is the reference. Section 2 shows the language on one page. There are no constants, globals, hex numbers,
-  bit operators, methods or `null`.
+- `docs/SYNTAX.md` is the reference. Section 2 shows the language on one page. There are no constants, globals, methods or
+  `null`.
 - In the compiler, `error [still-lent]` mostly comes from a call with `mut ref n` inside the arguments of another call with
   `mut ref n`. Give the inner value a name first.
 - Errors have a fixed code. Text from the source may only go in the fields for quoted text, never in `message` or `fix`, so

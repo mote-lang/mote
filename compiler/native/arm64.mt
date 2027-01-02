@@ -220,7 +220,7 @@ void putLabel(mut ref machine.Code o, int label) {
 // The label of the code that stops the program in this way.
 int stopLabel(mut ref machine.Code o, int kind, int line, int a, int b) {
     for (ref machine.Stub s : o.stubs) {
-        if (s.kind == kind && s.line == line && kind != 2) { return -1 - s.at; }
+        if (s.kind == kind && s.line == line && kind != 2 && kind != 4) { return -1 - s.at; }
     }
     int number = o.stubs.length;
     add(mut ref o.stubs, machine.Stub { kind: kind, line: line, at: number, a: a, b: b });
@@ -603,7 +603,12 @@ void oneOperation(ref emit.Native n, mut ref machine.Code o, ref emit.Ins i) {
         case Item -> { itemAddress(ref n, mut ref o, ref i); }
         case Bounds -> {
             compareCells(ref n, mut ref o, i.a, i.b);
-            stopIf(mut ref o, 2, 2, i.line, i.a, i.b);
+            mut int kind = 2;
+            if (i.x > 0) {
+                kind = 4;
+                o.shift_unit = toInt(i.x);
+            }
+            stopIf(mut ref o, 2, kind, i.line, i.a, i.b);
         }
         case Add -> { addOrSubtract(ref n, mut ref o, ref i, false); }
         case Subtract -> { addOrSubtract(ref n, mut ref o, ref i, true); }
@@ -613,8 +618,11 @@ void oneOperation(ref emit.Native n, mut ref machine.Code o, ref emit.Ins i) {
         case Wrap -> {
             int reg = target(ref n, ref o, i.d);
             int a = orZero(ref n, mut ref o, i.a, 9);
-            int b = orZero(ref n, mut ref o, i.b, 10);
-            List<long> kinds = [2600500224, 3388997632, 2315255808, 2596283392];  // mul, eor, and, lsr
+            mut int b = 0;
+            if (i.x != 7) { b = orZero(ref n, mut ref o, i.b, 10); }
+            // mul, eor, and, lsr, orr, lsl, asr, sxtw
+            List<long> kinds = [2600500224, 3388997632, 2315255808, 2596283392,
+                                2852126720, 2596282368, 2596284416, 2470476800];
             three(mut ref o, kinds[toInt(i.x)], reg, a, b);
             keep(ref n, mut ref o, i.d, reg);
         }
@@ -831,10 +839,11 @@ void assembleOnce(ref emit.Native n, mut ref machine.Code o, int unit, int too_d
     // The code that stops the program. It never comes back, so it may write over the frame.
     List<machine.Stub> stubs = copy(ref o.stubs);
     mut List<int> stub_at = [];
-    mut List<int> calls = [-1, -1, -1, -1];                                // the label of the call for each kind, which the later ones jump to
+    mut List<int> calls = [-1, -1, -1, -1, -1];                                // the label of the call for each kind, which the later ones jump to
     for (ref machine.Stub s : stubs) {
         add(mut ref stub_at, o.bytes.length);
-        if (s.kind == 2) {
+        boolean has_values = s.kind == 2 || s.kind == 4;
+        if (has_values) {
             fetch(ref n, mut ref o, 1, s.a);
             fetch(ref n, mut ref o, 2, s.b);
         }
@@ -843,8 +852,10 @@ void assembleOnce(ref emit.Native n, mut ref machine.Code o, int unit, int too_d
             calls[s.kind] = machine.newLabel(mut ref o);
             machine.putLabel(mut ref o, calls[s.kind]);
             word(mut ref o, 4177527776);                                   // str x0, [sp]
-            if (s.kind == 2) { pair(mut ref o, false, 1, 2, 31, 8); }
-            callTo(mut ref o, stop_units[s.kind]);
+            if (has_values) { pair(mut ref o, false, 1, 2, 31, 8); }
+            mut int stop_unit = o.shift_unit;
+            if (s.kind < 4) { stop_unit = stop_units[s.kind]; }
+            callTo(mut ref o, stop_unit);
         } else {
             jumpTo(mut ref o, calls[s.kind]);
         }

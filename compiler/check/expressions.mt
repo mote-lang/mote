@@ -147,6 +147,43 @@ boolean isPlainEnum(ref syntax.Tree p, ref typing.Types t, int id) {
     return true;
 }
 
+// Does this operator work on bits? `op` may end with `=`.
+public boolean isBitwise(ref String op) {
+    return op != "&&" && op != "||" && op != "<=" && op != ">=" && op != "<" && op != ">"
+        && orElse(find("&|^<>", slice(ref op, 0, 1)), -1) >= 0;
+}
+public boolean isShift(ref String op) { return slice(op + " ", 0, 2) == "<<" || slice(op + " ", 0, 2) == ">>"; }
+
+// Checks the number of places that a value of this type is shifted by.
+public void checkPlaces(ref syntax.Tree p, mut ref checker.Checker c, int places, int type) {
+    checkValue(ref p, mut ref c, places, 1);
+    switch (typing.wholeLiteral(ref p, places)) {
+        case Some(digits) -> {
+            long by = orElse(whole(ref digits), 0);
+            if (by < 0 || by >= bitsOf(type)) {
+                messages.reportTypes(mut ref c.errors, p.exprs[places].at, "bad-shift",
+                                     "A value can be shifted by 0 up to one less than the number of its bits.",
+                                     "An `int` has 32 bits and a `long` 64: convert with `toLong(...)` if you need more.", "",
+                                     typing.typeName(ref p, ref c.types, type));
+            }
+        }
+        case None -> { }
+    }
+}
+
+Option<long> whole(ref String digits) {
+    switch (parseLong(ref digits)) {
+        case Ok(x) -> { return Some(x); }
+        case Fail(message) -> { return None; }
+    }
+}
+
+int bitsOf(int type) {
+    if (type == 2) { return 64; }
+    if (type == 4) { return 8; }
+    return 32;
+}
+
 int checkBinary(ref syntax.Tree p, mut ref checker.Checker c, int e) {
     int left = p.exprs[e].left;
     int right = p.exprs[e].right;
@@ -162,6 +199,13 @@ int checkBinary(ref syntax.Tree p, mut ref checker.Checker c, int e) {
     }
     int l = look(ref p, mut ref c, left, 0);
     int loans = c.loans.length;
+    if (isShift(ref op) && (l == 1 || l == 2 || l == 4)) {
+        mut int type = l;
+        if (l == 4) { type = 1; }
+        checker.fit(ref p, mut ref c, left, type);
+        checkPlaces(ref p, mut ref c, right, type);
+        return type;
+    }
     if (l > 0 && !typing.isCopied(l)) { checker.lend(ref p, mut ref c, left, "read", 0); }
     int r = look(ref p, mut ref c, right, 0);
     checker.endLoans(mut ref c, loans);
@@ -170,6 +214,13 @@ int checkBinary(ref syntax.Tree p, mut ref checker.Checker c, int e) {
     mut int result = 0;
     if (compares) { result = 5; }
     if (l == 0 || r == 0) { return result; }
+    if (isBitwise(ref op) && (l == 3 || r == 3 || !typing.isNumber(l) || !typing.isNumber(r))) {
+        mut String fix = "Only whole numbers have bits to work with.";
+        if (l == 5 && r == 5) { fix = "For conditions, write `&&`, `||` or `!=`."; }
+        messages.reportTypes(mut ref c.errors, at, "wrong-operands", "This operator does not work on these values.", ref fix,
+                             typing.typeName(ref p, ref c.types, l), typing.typeName(ref p, ref c.types, r));
+        return 0;
+    }
     if (typing.isNumber(l) && typing.isNumber(r)) {
         int wide = binaryNumbers(ref p, mut ref c, e, l, r);
         if (compares) { return 5; }
@@ -889,7 +940,7 @@ int checkUnary(ref syntax.Tree p, mut ref checker.Checker c, int e) {
         c.expr_to[left] = 1;
         return 1;
     }
-    if (type > 0 && !typing.isNumber(type)) {
+    if (type > 0 && (!typing.isNumber(type) || (type == 3 && p.exprs[e].op == "~"))) {
         messages.reportTypes(mut ref c.errors, p.exprs[e].at, "wrong-operands",
                              "This operator does not work on this value.",
                              "", "a number", typing.typeName(ref p, ref c.types, type));

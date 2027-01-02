@@ -198,7 +198,7 @@ public void stopIf(mut ref machine.Code o, int condition, int kind, int line, in
     if (condition >= 0) { one(mut ref o, 15); }
     one(mut ref o, 128 + condition);
     for (ref machine.Stub s : o.stubs) {
-        if (s.kind == kind && s.line == line && kind != 2) {
+        if (s.kind == kind && s.line == line && kind != 2 && kind != 4) {
             add(mut ref o.label_fixes, machine.Fix { at: o.bytes.length, target: -1 - s.at });
             machine.addNumber(mut ref o.bytes, 0, 4);
             return;
@@ -477,9 +477,17 @@ void wrapMath(ref emit.Native n, mut ref machine.Code o, ref emit.Ins i) {
     }
     if (i.x == 1) { combine(ref n, mut ref o, 6, true, 0, i.b); }
     if (i.x == 2) { combine(ref n, mut ref o, 4, true, 0, i.b); }
-    if (i.x == 3) {
-        fetch(ref n, mut ref o, 1, i.b);
-        onRegister(mut ref o, 0, true, 211, 5, 0);
+    if (i.x == 4) { combine(ref n, mut ref o, 1, true, 0, i.b); }
+    if (i.x == 7) { onRegister(mut ref o, 0, true, 99, 0, 0); }
+    if (i.x == 3 || i.x == 5 || i.x == 6) {
+        int kind = [5, 0, 4, 7][toInt(i.x) - 3];                // shr, shl and sar
+        if (i.b < 0) {
+            onRegister(mut ref o, 0, true, 193, kind, 0);
+            one(mut ref o, toInt((machine.constantOf(ref n, i.b) % 64 + 64) % 64));
+        } else {
+            fetch(ref n, mut ref o, 1, i.b);
+            onRegister(mut ref o, 0, true, 211, kind, 0);
+        }
     }
     keep(ref n, mut ref o, i.d, 0);
 }
@@ -550,7 +558,12 @@ public void oneOperation(ref emit.Native n, mut ref machine.Code o, ref emit.Ins
         case Item -> { itemAddress(ref n, mut ref o, ref i); }
         case Bounds -> {
             compareCells(ref n, mut ref o, i.a, i.b);
-            stopIf(mut ref o, 3, 2, i.line, i.a, i.b);
+            mut int kind = 2;
+            if (i.x > 0) {
+                kind = 4;
+                o.shift_unit = toInt(i.x);
+            }
+            stopIf(mut ref o, 3, kind, i.line, i.a, i.b);
         }
         case Add -> { checkedMath(ref n, mut ref o, ref i, 0); }
         case Subtract -> { checkedMath(ref n, mut ref o, ref i, 5); }

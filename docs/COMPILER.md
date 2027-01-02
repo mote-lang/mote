@@ -26,20 +26,22 @@ linker or system library. It makes files for macOS and Linux on 64-bit Intel, an
 | `runtime/runtime.mt` | the runtime in Mote: memory, text, lists, maps, numbers, input, output and limits. The compiler reads it before every program |
 | `runtime/start.mt` | the helper `mote-start`, which starts a program without a file. It is compiled as a part of the runtime |
 | `std/` | the library that programs can import, in ordinary Mote |
-| `bootstrap/mac`, `bootstrap/linux`, `bootstrap/arm` | the compiler, compiled. It builds the next one |
+| `bootstrap/checksums.txt` | the checksums of the stored compilers, which build the next one. The files are in the release `compilers` on GitHub, and `make` puts them next to it |
 | `bin/mote` | the command that connects the compiler and the program |
 | `tests/` | see the top of `run.py` |
 
 | Command | Does |
 |---|---|
-| `make` | builds the compiler with the copy in `bootstrap/`, then twice with itself, and checks that it reproduces itself |
+| `make` | builds the compiler with the stored one, which it downloads once, then twice with itself, and checks that it reproduces itself |
 | `make test` | runs the tests, which include the complete examples in the documents |
 | `make linux` | builds and tests on Linux, in a Docker container |
 | `make arm` | the same on ARM, emulated if it must be. It also runs damaged programs for both processors, which must do the same |
-| `make fuzz` | feeds the compiler damaged programs, runs the ones that it accepts, and compares them with what the compiler in `bootstrap/` makes |
+| `make fuzz` | feeds the compiler damaged programs, runs the ones that it accepts, and compares them with what the stored compiler makes |
 | `make chain` | rebuilds every stored compiler with the one before it, from the git history |
+| `make history` | makes the stored compilers from the git history, for when they cannot be downloaded |
 | `make hooks` | lets git check each commit, as section 5 says. Run it once in a new copy of the repository |
-| `make freeze` | tests the current compiler, and stores it in `bootstrap/` |
+| `make freeze` | tests the current compiler, and stores it: its checksums go into `bootstrap/checksums.txt` |
+| `make upload` | adds the stored compilers to the release on GitHub. Run it before you push new checksums |
 
 ## 2. Errors
 
@@ -70,7 +72,7 @@ that makes executable files itself. On 2026-12-31 the C was deleted: that compil
 and the steps in between.
 
 **Commit `7ce64eb` is the last one that has them.** There, `make trust` builds the compiler from the C on a Mac
-or on Linux, and arrives at exactly the bytes of the stored one. So the binary files in `bootstrap/` do not
+or on Linux, and arrives at exactly the bytes of the stored one. So the stored compilers do not
 have to be believed: from that commit on, each one can be rebuilt with the one before it.
 
 ## 4. Notes on checking and generating code
@@ -112,15 +114,15 @@ have to be believed: from that commit on, each one can be rebuilt with the one b
   must be identical. This does not catch a bug that reproduces faithfully, so the tests must pass
   too.
 - **Freeze a version before using its new feature.** `make` fails if the compiler's source uses something that the
-  compiler in `bootstrap/` does not understand. Then run `make freeze` on the version before it.
-- **Commit `bootstrap/` together with the source that it was made from.** Then anyone can check it: the
+  stored compiler does not understand. Then run `make freeze` on the version before it.
+- **Commit `bootstrap/checksums.txt` together with the source that it was made from.** Then anyone can check it: the
   compiler before it builds that source, the result builds it again, and that must give the same bytes.
 
 **Git guards this.** A version is lost for ever if its source uses something that no earlier stored compiler
 understands. `tests/chain.py` prevents that, and `make hooks` turns it on:
 
-- **Before a commit** that changes the compiler, the runtime or `bootstrap/`, the compiler of the commit before
-  it builds the new source. If it cannot, or if `bootstrap/` holds something else, the commit is refused. So a
+- **Before a commit** that changes the compiler, the runtime or the checksums, the compiler of the commit before
+  it builds the new source. If it cannot, or if the checksums are of something else, the commit is refused. So a
   feature cannot be taught and used in one commit.
 - **After a commit** that stores a compiler, it gets a tag: `bootstrap-1`, `bootstrap-2` and so on. A tag keeps
   its commit when branches are squashed or deleted. **Never delete these tags.**
@@ -128,6 +130,11 @@ understands. `tests/chain.py` prevents that, and `make hooks` turns it on:
   `bootstrap-1` instead, and needs a C compiler. Git can skip the hooks, but this still finds the damage.
 
 Tags have to be pushed too. `make hooks` makes `git push` take them along.
+
+**Git holds only checksums of the compilers**, so that it does not grow with each one. Up to `bootstrap-5` it holds the
+files. The others are in one release with the name `compilers`, and each file has its checksum in its name, so that none is
+ever replaced. **Never delete that release.** If it is lost, `make history` makes the files again, because the same source
+gives the same bytes. Store a compiler only when the compiler's own source needs a new feature.
 
 ### Versions and releases
 
@@ -143,7 +150,7 @@ A version has a tag such as `v0.4.0`. `git checkout v0.4.0 && make` builds exact
 To release one:
 
 1. Change `VERSION`, this table, and the version in the download commands of `README.md` and `BUILDING.md`.
-2. Run `make freeze`, commit, and push. Wait until the tests on GitHub pass.
+2. Run `make freeze`, commit, run `make upload`, and push. Wait until the tests on GitHub pass.
 3. `git tag -a v0.5.0 -m "Mote 0.5.0"`, then `git push origin v0.5.0`.
 
 GitHub then tests again, makes the packages and publishes the release (`.github/workflows/release.yml`). The same

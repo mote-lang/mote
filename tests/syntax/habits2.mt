@@ -10,6 +10,6 @@ void main() {
     int w = switch (a) { default -> { } };      //! statement-as-value
     int y = 1, z = 2;                           //! one-variable
     int aa;                                     //! no-starting-value
-    int bb = 1 & 2;                             //! bad-operator
+    int bb = 1 >>> 2;                           //! bad-operator
     return 0                                    //! missing-semicolon
 }

@@ -22,9 +22,10 @@ public enum Op {
     Text,           // d = the address of the text at `x` in the data
     UnitAddress,    // d = the address of unit `x`
     Item,           // d = b + a * x
-    Bounds,         // stops unless 0 <= a < b
+    Bounds,         // stops unless 0 <= a < b. `x` is 0 for a position, or the unit to call for a shift
     Add, Subtract, Multiply, Divide, Remainder,     // checked, for numbers of `x` bytes
-    Wrap,           // d = a and b without checks; `x` is 0 multiply, 1 xor, 2 and, 3 shift right
+    Wrap,           // d = a and b without checks; `x` is 0 multiply, 1 xor, 2 and, 3 shift right, 4 or, 5 shift
+                    // left, 6 shift right and keep the sign, 7 the lower 4 bytes of a with their sign
     Real,           // d = a and b as `double`; `x` is 0 add, 1 subtract, 2 multiply, 3 divide
     RealRemainder,
     RealNegate,

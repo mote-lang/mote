@@ -1,3 +1,5 @@
 .DS_Store
 build/
+bootstrap/*
+!bootstrap/checksums.txt
 __pycache__/
