@@ -48,6 +48,9 @@ with tempfile.TemporaryDirectory() as folder:
 
     r = mote("version")
     check("version", r == (0, f"mote {(ROOT / 'VERSION').read_text().strip()}\n", ""), r)
+    r = mote("guide")
+    guide, reference = (ROOT / "docs/FOR_AGENTS.md").read_text(), r[1].rstrip("\n").split("SYNTAX.md is ")[-1]
+    check("guide", r[0] == 0 and r[1].startswith(guide) and r[2] == "" and pathlib.Path(reference).is_file(), r)
     r = mote("run", home / "examples/items.mt")
     check("the first example", r[0] == 0 and r[1].startswith("1700\npen\nbook\n"), r)
     upper = 'import std/strings;\nvoid main() { print(strings.upper("a")); }'

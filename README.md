@@ -25,6 +25,7 @@ long total(ref List<Item> items) {      // borrows the list, to read it
 |---|---|
 | Why Mote might be worth building, and the concerns | [Mote for agentic AI](docs/AGENTIC_AI.md) |
 | How programs are written | [Syntax](docs/SYNTAX.md). Section 2 shows the language on one page |
+| How an AI coding agent should write Mote | [For agents](docs/FOR_AGENTS.md), a short guide to give to it. `mote guide` prints it |
 | Why the language is the way it is | [Design](docs/DESIGN.md) |
 | What happens next, and what is undecided | [Roadmap](docs/ROADMAP.md) |
 | How small and fast it is, next to Rust, Go and C | [Measurements](docs/MEASUREMENTS.md) |

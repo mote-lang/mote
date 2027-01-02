@@ -144,6 +144,8 @@ for part in "strings", "lists", "http":
     public = set(re.findall(r"^public .*?(\w+)(?:<[^>]*>)?\(", dict(LIBRARY)[f"std/{part}"].decode(), re.M))
     known = set(re.findall(r"\w+", re.search(rf"String {part} = (.*?);", (ROOT / "compiler/library.mt").read_text(), re.S)[1]))
     listed = set(re.findall(rf"^\| `{part}\.(\w+)\(", (ROOT / "docs/SYNTAX.md").read_text(), re.M))
+    row = re.search(rf"^\| `std/{part}` \| (.*) \|$", (ROOT / "docs/FOR_AGENTS.md").read_text(), re.M)
+    check(f"std/{part} in docs/FOR_AGENTS.md", row and set(re.findall(r"`(\w+)`", row[1])) == public, sorted(public))
     check(f"the names of std/{part}", public == known == listed,
           f"std/{part}.mt {sorted(public)}, compiler/library.mt {sorted(known)}, docs/SYNTAX.md {sorted(listed)}")
 
@@ -171,7 +173,7 @@ for path in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:
             source = re.sub(r"(?<!&)&(?=\w)", "ref ", source.replace("&mut ", "mut ref "))
         # Examples that use names from the text around them can only be checked for their syntax.
         declares = re.match(r"(import|public|struct|enum|[\w<>, ]+ \w+(<[\w, ]+>)?\()", source)
-        whole = declares and "void main()" in source and not re.search(r"^import (?!std/)", source, re.M)
+        whole = declares and re.search(r"void>? main\(\)", source) and not re.search(r"^import (?!std/)", source, re.M)
         if not declares:
             source = "void example() {\n" + source + "}\n"
         blocks += 1

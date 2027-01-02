@@ -94,6 +94,7 @@ needs an entry in `builtinMarks`, its types in `checkBuiltin` or `checkTextCall`
 ## Writing Mote
 
 - A variable cannot have the name of a module that its file imports, so new modules need names that are not used as variables.
+- `docs/FOR_AGENTS.md` is a short guide to writing programs, also for agents in other projects. Keep it true when the language or `std/` changes.
 - `docs/SYNTAX.md` is the reference. Section 2 shows the language on one page. There are no constants, globals, methods or
   `null`.
 - In the compiler, `error [still-lent]` mostly comes from a call with `mut ref n` inside the arguments of another call with

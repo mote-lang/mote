@@ -26,7 +26,8 @@ def compress(data):
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FILES = ["bin/mote", "runtime/runtime.mt", "runtime/start.mt", "examples/server.mt", "docs/SYNTAX.md", "LICENSE", "NOTICE", "VERSION"]
+FILES = ["bin/mote", "runtime/runtime.mt", "runtime/start.mt", "examples/server.mt", "docs/SYNTAX.md",
+         "docs/FOR_AGENTS.md", "LICENSE", "NOTICE", "VERSION"]
 FILES += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "std").rglob("*.mt"))
 version = (ROOT / "VERSION").read_text().strip()
 sys.path.append(str(ROOT / "tests"))

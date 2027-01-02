@@ -4,6 +4,8 @@ Written 2026-12-30, updated 2026-12-31. The compiler accepts everything describe
 can still change. It covers the first version of the language. `DESIGN.md` gives the reasons, and `ROADMAP.md` lists what is not
 decided.
 
+AI agents should start with `FOR_AGENTS.md`, which is much shorter.
+
 - **Sections 1 and 2** give a quick view, including the whole language on one page.
 - **Sections 3 to 14** are the rules.
 - **Sections 15 to 17** are for looking things up: built-in functions, habits and the grammar.
