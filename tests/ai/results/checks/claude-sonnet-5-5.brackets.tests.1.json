@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "1\n(",
+   "output": "missing )"
+  },
+  {
+   "input": "1\n([)]",
+   "output": "wrong at 3"
+  },
+  {
+   "input": "2\nabc}\n{ ]",
+   "output": "wrong at 4\nwrong at 3"
+  },
+  {
+   "input": "3\n((()))\n\n{[()]}",
+   "output": "ok\nok\nok"
+  },
+  {
+   "input": "2\n(((\n[{(",
+   "output": "missing )))\nmissing )}]"
+  },
+  {
+   "input": "2\n((]\n())",
+   "output": "wrong at 3\nwrong at 3"
+  },
+  {
+   "input": "1\n",
+   "output": "ok"
+  },
+  {
+   "input": "2\n<(>\na<b>c \"'\"",
+   "output": "missing )\nok"
+  },
+  {
+   "input": "4\n(]]\nx = {a: [1, 2, (3)]\ntext with no brackets\na)b(",
+   "output": "wrong at 2\nmissing }\nok\nwrong at 2"
+  },
+  {
+   "input": "3\n{{[[(())]]}\n]\nf(a[0], {b: (c)}) + g[",
+   "output": "missing }\nwrong at 1\nmissing ]"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"1\\n(\",\"output\":\"missing )\"},\n{\"input\":\"1\\n([)]\",\"output\":\"wrong at 3\"},\n{\"input\":\"2\\nabc}\\n{ ]\",\"output\":\"wrong at 4\\nwrong at 3\"},\n{\"input\":\"3\\n((()))\\n\\n{[()]}\",\"output\":\"ok\\nok\\nok\"},\n{\"input\":\"2\\n(((\\n[{(\",\"output\":\"missing )))\\nmissing )}]\"},\n{\"input\":\"2\\n((]\\n())\",\"output\":\"wrong at 3\\nwrong at 3\"},\n{\"input\":\"1\\n\",\"output\":\"ok\"},\n{\"input\":\"2\\n<(>\\na<b>c \\\"'\\\"\",\"output\":\"missing )\\nok\"},\n{\"input\":\"4\\n(]]\\nx = {a: [1, 2, (3)]\\ntext with no brackets\\na)b(\",\"output\":\"wrong at 2\\nmissing }\\nok\\nwrong at 2\"},\n{\"input\":\"3\\n{{[[(())]]}\\n]\\nf(a[0], {b: (c)}) + g[\",\"output\":\"missing }\\nwrong at 1\\nmissing ]\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01521,
+    "input": 2,
+    "cache_write": 1134,
+    "cache_read": 0,
+    "output": 1067,
+    "thinking": 685
+   }
+  }
+ ]
+}

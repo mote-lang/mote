@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\n\ndef main():\n    data = sys.stdin.read().split()\n    if len(data) < 9:\n        print(\"none\")\n        return\n    grid = data[:9]\n\n    board = [[0] * 9 for _ in range(9)]\n    rows = [0] * 9\n    cols = [0] * 9\n    boxes = [0] * 9\n\n    # Place the givens, rejecting immediate contradictions.\n    for r in range(9):\n        for c in range(9):\n            ch = grid[r][c]\n            if ch == '.':\n                continue\n            d = int(ch)\n            bit = 1 << d\n            b = (r // 3) * 3 + c // 3\n            if (rows[r] & bit) or (cols[c] & bit) or (boxes[b] & bit):\n                print(\"none\")\n                return\n            rows[r] |= bit\n            cols[c] |= bit\n            boxes[b] |= bit\n            board[r][c] = d\n\n    ALL = 0b1111111110  # bits 1..9\n\n    def solve():\n        best_r = best_c = -1\n        best_cnt = 10\n        best_cand = 0\n        for r in range(9):\n            for c in range(9):\n                if board[r][c] != 0:\n                    continue\n                b = (r // 3) * 3 + c // 3\n                cand = ALL & ~(rows[r] | cols[c] | boxes[b])\n                cnt = bin(cand).count('1')\n                if cnt == 0:\n                    return False\n                if cnt < best_cnt:\n                    best_cnt = cnt\n                    best_r, best_c = r, c\n                    best_cand = cand\n        if best_r == -1:\n            return True  # board full and valid\n        r, c = best_r, best_c\n        b = (r // 3) * 3 + c // 3\n        for d in range(1, 10):\n            bit = 1 << d\n            if not (best_cand & bit):\n                continue\n            board[r][c] = d\n            rows[r] |= bit\n            cols[c] |= bit\n            boxes[b] |= bit\n            if solve():\n                return True\n            rows[r] ^= bit\n            cols[c] ^= bit\n            boxes[b] ^= bit\n            board[r][c] = 0\n        return False\n\n    if solve():\n        out = []\n        for r in range(9):\n            out.append(\"\".join(str(board[r][c]) for c in range(9)))\n        print(\"\\n\".join(out))\n    else:\n        print(\"none\")\n\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001054,
+    "input": 2,
+    "cache_write": 1173,
+    "cache_read": 0,
+    "output": 1638,
+    "thinking": 781
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

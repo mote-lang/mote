@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "a",
+   "output": "order: a"
+  },
+  {
+   "input": "a\na a",
+   "output": "order:\nnever: a"
+  },
+  {
+   "input": "b a\na b\na b\na b",
+   "output": "order: a b"
+  },
+  {
+   "input": "d c b a\nd a",
+   "output": "order: b c d a"
+  },
+  {
+   "input": "e a b c d\ne a",
+   "output": "order: b c d e a"
+  },
+  {
+   "input": "a b c d e\nb c\nc b\nd e\ne e",
+   "output": "order: a d\nnever: b c e"
+  },
+  {
+   "input": "z y x w\nz y\ny x\nx w",
+   "output": "order: z y x w"
+  },
+  {
+   "input": "a b c d\nd a\nc d",
+   "output": "order: b c d a"
+  },
+  {
+   "input": "a b c\na b\nb c\nc b",
+   "output": "order: a\nnever: b c"
+  },
+  {
+   "input": "x y z\nx x\nx y",
+   "output": "order: z\nnever: x y"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"a\",\"output\":\"order: a\"},\n{\"input\":\"a\\na a\",\"output\":\"order:\\nnever: a\"},\n{\"input\":\"b a\\na b\\na b\\na b\",\"output\":\"order: a b\"},\n{\"input\":\"d c b a\\nd a\",\"output\":\"order: b c d a\"},\n{\"input\":\"e a b c d\\ne a\",\"output\":\"order: b c d e a\"},\n{\"input\":\"a b c d e\\nb c\\nc b\\nd e\\ne e\",\"output\":\"order: a d\\nnever: b c e\"},\n{\"input\":\"z y x w\\nz y\\ny x\\nx w\",\"output\":\"order: z y x w\"},\n{\"input\":\"a b c d\\nd a\\nc d\",\"output\":\"order: b c d a\"},\n{\"input\":\"a b c\\na b\\nb c\\nc b\",\"output\":\"order: a\\nnever: b c\"},\n{\"input\":\"x y z\\nx x\\nx y\",\"output\":\"order: z\\nnever: x y\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01563,
+    "input": 2,
+    "cache_write": 1104,
+    "cache_read": 0,
+    "output": 1121,
+    "thinking": 812
+   }
+  }
+ ]
+}

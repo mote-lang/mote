@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> tokens = strings.words(ref text);\n    int capacity = parseInt(ref tokens[0])?;\n    int n = parseInt(ref tokens[1])?;\n\n    mut List<long> best = [];\n    for (int c = 0; c <= capacity; c++) {\n        add(mut ref best, 0);\n    }\n\n    for (int i = 0; i < n; i++) {\n        int w = parseInt(ref tokens[2 + 2 * i])?;\n        int v = parseInt(ref tokens[3 + 2 * i])?;\n        for (int c = capacity; c >= w; c--) {\n            long candidate = best[c - w] + toLong(v);\n            if (candidate > best[c]) {\n                best[c] = candidate;\n            }\n        }\n    }\n\n    print(best[capacity]);\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001264,
+    "input": 2,
+    "cache_write": 836,
+    "cache_read": 15280,
+    "output": 1888,
+    "thinking": 1504
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

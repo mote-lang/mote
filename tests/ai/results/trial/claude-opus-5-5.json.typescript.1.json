@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "json",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst s: string = fs.readFileSync(0, \"latin1\");\nlet p = 0;\n\nclass Bad extends Error {}\nfunction fail(): never {\n  throw new Bad();\n}\n\nfunction ws(): void {\n  while (p < s.length && (s[p] === \" \" || s[p] === \"\\n\" || s[p] === \"\\r\")) p++;\n}\n\nfunction parseString(): string {\n  if (s[p] !== '\"') fail();\n  p++;\n  const start = p;\n  while (true) {\n    if (p >= s.length) fail();\n    const c = s.charCodeAt(p);\n    if (c === 34) break;\n    if (c === 92 || c < 0x20 || c > 0x7e) fail();\n    p++;\n  }\n  const r = s.slice(start - 1, p + 1);\n  p++;\n  return r;\n}\n\nfunction parseNumber(): string {\n  const start = p;\n  let neg = false;\n  if (s[p] === \"-\") {\n    neg = true;\n    p++;\n  }\n  const ds = p;\n  while (p < s.length && s[p] >= \"0\" && s[p] <= \"9\") p++;\n  const digits = s.slice(ds, p);\n  if (digits.length === 0 || digits.length > 15) fail();\n  if (digits[0] === \"0\" && digits.length > 1) fail();\n  if (neg && digits === \"0\") fail();\n  return s.slice(start, p);\n}\n\nfunction parseValue(ind: string, depth: number): string {\n  if (depth > 1000) fail();\n  ws();\n  if (p >= s.length) fail();\n  const c = s[p];\n  if (c === \"{\") {\n    p++;\n    ws();\n    if (s[p] === \"}\") {\n      p++;\n      return \"{}\";\n    }\n    const inner = ind + \"  \";\n    const parts: string[] = [];\n    while (true) {\n      ws();\n      const k = parseString();\n      ws();\n      if (s[p] !== \":\") fail();\n      p++;\n      const v = parseValue(inner, depth + 1);\n      parts.push(inner + k + \": \" + v);\n      ws();\n      if (s[p] === \",\") {\n        p++;\n        continue;\n      }\n      if (s[p] === \"}\") {\n        p++;\n        break;\n      }\n      fail();\n    }\n    return \"{\\n\" + parts.join(\",\\n\") + \"\\n\" + ind + \"}\";\n  }\n  if (c === \"[\") {\n    p++;\n    ws();\n    if (s[p] === \"]\") {\n      p++;\n      return \"[]\";\n    }\n    const inner = ind + \"  \";\n    const parts: string[] = [];\n    while (true) {\n      const v = parseValue(inner, depth + 1);\n      parts.push(inner + v);\n      ws();\n      if (s[p] === \",\") {\n        p++;\n        continue;\n      }\n      if (s[p] === \"]\") {\n        p++;\n        break;\n      }\n      fail();\n    }\n    return \"[\\n\" + parts.join(\",\\n\") + \"\\n\" + ind + \"]\";\n  }\n  if (c === '\"') return parseString();\n  if (c === \"-\" || (c >= \"0\" && c <= \"9\")) return parseNumber();\n  for (const w of [\"true\", \"false\", \"null\"]) {\n    if (s.startsWith(w, p)) {\n      p += w.length;\n      return w;\n    }\n  }\n  fail();\n}\n\nlet out: string;\ntry {\n  const v = parseValue(\"\", 0);\n  ws();\n  if (p !== s.length) fail();\n  out = v;\n} catch (e) {\n  if (e instanceof Bad) out = \"invalid\";\n  else throw e;\n}\nprocess.stdout.write(out + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.046244,
+    "input": 2,
+    "cache_write": 1437,
+    "cache_read": 0,
+    "output": 1737,
+    "thinking": 219
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

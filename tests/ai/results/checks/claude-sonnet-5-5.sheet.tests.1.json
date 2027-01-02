@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "sheet",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "set A1 =-7/2\nset A2 =7/-2\nset A3 =-(7)/2*2\nset A4 =2-3-4\nset A5 =8/2/2\nget A1\nget A2\nget A3\nget A4\nget A5",
+   "output": "-3\n-3\n-6\n-5\n2\n"
+  },
+  {
+   "input": "set A1 -007\nset A2 000\nset A3 = A1 + 2 * ( B2 )\nset A4 12a x\nshow A1\nshow A2\nshow A3\nshow A4\nget A3\nget A2",
+   "output": "-7\n0\n=A1+2*(B2)\n12a x\n-7\n0\n"
+  },
+  {
+   "input": "set A1 =SUM(A2:A4)\nset B1 =MAX(A3:A5)\nset C1 =COUNT(A2:A2)\nset D1 =A5\ndelete 2\nshow A1\nshow B1\nshow C1\nshow D1\nget C1\ndelete 2\nshow A1",
+   "output": "=SUM(A2:A3)\n=MAX(A2:A4)\n=COUNT(#REF)\n=A4\n#REF\n=SUM(A2:A2)\n"
+  },
+  {
+   "input": "set B1 =SUM(A1:A3)\nset C1 =SUM(A2:A3)\ninsert 3\nshow B1\nshow C1\ndelete 4\nshow B1\nshow C1",
+   "output": "=SUM(A1:A4)\n=SUM(A2:A4)\n=SUM(A1:A3)\n=SUM(A2:A3)\n"
+  },
+  {
+   "input": "set A1 5\nset A2 hello\nset A3 =A1+A2\nset A4 =MAX(A1:A2)\nset A5 =COUNT(A1:A3)\nget A3\nget A4\nget A5\nset B1 =SUM(A1:A2)\nget B1\nclear A2\nget A3\nget A5",
+   "output": "#TEXT\n5\n#TEXT\n5\n5\n2\n"
+  },
+  {
+   "input": "set A1 =A2/0\nset A2 =A1\nget A1\nget A2\nset B1 =B2\nset B2 =1/0+C1\nset C1 =B1\nget B1\nset D1 =B1+1\nget D1\nset G1 t\nset F1 =G1+1/0\nset F2 =1/0+G1\nset F3 =G1/0\nget F1\nget F2\nget F3",
+   "output": "#CYCLE\n#CYCLE\n#CYCLE\n#CYCLE\n#TEXT\n#DIV\n#TEXT\n"
+  },
+  {
+   "input": "set A1 1\nset A2 2\nset B1 =A1+A2\ninsert 1\nget B2\nshow B2\nget A1\nset A1 =B2\nget A1\nclear A2\nget B2\nget A1",
+   "output": "3\n=A2+A3\n\n3\n2\n2\n"
+  },
+  {
+   "input": "set A1 5\nset A2 =A1*2\nset A3 =A2+1\nset A4 =A1\ndelete 1\nshow A1\nget A1\nget A2\nget A3\ninsert 1\nshow A2",
+   "output": "=#REF*2\n#REF\n#REF\n#REF\n=#REF*2\n"
+  },
+  {
+   "input": "set A1 -5\nset A2 -3\nset A3 x\nset B1 =MAX(A1:A3)\nset B2 =MAX(A3:A3)\nset B3 =MAX(C1:C5)\nset B4 =SUM(A1:B3)\nset B5 =COUNT(A1:B3)\nget B1\nget B2\nget B3\nget B4\nget B5",
+   "output": "-3\n0\n0\n-11\n5\n"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"\",\"output\":\"\"},\n{\"input\":\"set A1 =-7/2\\nset A2 =7/-2\\nset A3 =-(7)/2*2\\nset A4 =2-3-4\\nset A5 =8/2/2\\nget A1\\nget A2\\nget A3\\nget A4\\nget A5\",\"output\":\"-3\\n-3\\n-6\\n-5\\n2\\n\"},\n{\"input\":\"set A1 -007\\nset A2 000\\nset A3 = A1 + 2 * ( B2 )\\nset A4 12a x\\nshow A1\\nshow A2\\nshow A3\\nshow A4\\nget A3\\nget A2\",\"output\":\"-7\\n0\\n=A1+2*(B2)\\n12a x\\n-7\\n0\\n\"},\n{\"input\":\"set A1 =SUM(A2:A4)\\nset B1 =MAX(A3:A5)\\nset C1 =COUNT(A2:A2)\\nset D1 =A5\\ndelete 2\\nshow A1\\nshow B1\\nshow C1\\nshow D1\\nget C1\\ndelete 2\\nshow A1\",\"output\":\"=SUM(A2:A3)\\n=MAX(A2:A4)\\n=COUNT(#REF)\\n=A4\\n#REF\\n=SUM(A2:A2)\\n\"},\n{\"input\":\"set B1 =SUM(A1:A3)\\nset C1 =SUM(A2:A3)\\ninsert 3\\nshow B1\\nshow C1\\ndelete 4\\nshow B1\\nshow C1\",\"output\":\"=SUM(A1:A4)\\n=SUM(A2:A4)\\n=SUM(A1:A3)\\n=SUM(A2:A3)\\n\"},\n{\"input\":\"set A1 5\\nset A2 hello\\nset A3 =A1+A2\\nset A4 =MAX(A1:A2)\\nset A5 =COUNT(A1:A3)\\nget A3\\nget A4\\nget A5\\nset B1 =SUM(A1:A2)\\nget B1\\nclear A2\\nget A3\\nget A5\",\"output\":\"#TEXT\\n5\\n#TEXT\\n5\\n5\\n2\\n\"},\n{\"input\":\"set A1 =A2/0\\nset A2 =A1\\nget A1\\nget A2\\nset B1 =B2\\nset B2 =1/0+C1\\nset C1 =B1\\nget B1\\nset D1 =B1+1\\nget D1\\nset G1 t\\nset F1 =G1+1/0\\nset F2 =1/0+G1\\nset F3 =G1/0\\nget F1\\nget F2\\nget F3\",\"output\":\"#CYCLE\\n#CYCLE\\n#CYCLE\\n#CYCLE\\n#TEXT\\n#DIV\\n#TEXT\\n\"},\n{\"input\":\"set A1 1\\nset A2 2\\nset B1 =A1+A2\\ninsert 1\\nget B2\\nshow B2\\nget A1\\nset A1 =B2\\nget A1\\nclear A2\\nget B2\\nget A1\",\"output\":\"3\\n=A2+A3\\n\\n3\\n2\\n2\\n\"},\n{\"input\":\"set A1 5\\nset A2 =A1*2\\nset A3 =A2+1\\nset A4 =A1\\ndelete 1\\nshow A1\\nget A1\\nget A2\\nget A3\\ninsert 1\\nshow A2\",\"output\":\"=#REF*2\\n#REF\\n#REF\\n#REF\\n=#REF*2\\n\"},\n{\"input\":\"set A1 -5\\nset A2 -3\\nset A3 x\\nset B1 =MAX(A1:A3)\\nset B2 =MAX(A3:A3)\\nset B3 =MAX(C1:C5)\\nset B4 =SUM(A1:B3)\\nset B5 =COUNT(A1:B3)\\nget B1\\nget B2\\nget B3\\nget B4\\nget B5\",\"output\":\"-3\\n0\\n0\\n-11\\n5\\n\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.050622,
+    "input": 2,
+    "cache_write": 2372,
+    "cache_read": 0,
+    "output": 4113,
+    "thinking": 2796
+   }
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst tokens = data.split(/\\s+/).filter((t) => t.length > 0);\n\nlet p = 0;\nconst R = tokens.length > p ? parseInt(tokens[p++], 10) : 0;\nconst C = tokens.length > p ? parseInt(tokens[p++], 10) : 0;\n\nconst grid: string[][] = [];\nfor (let i = 0; i < R; i++) {\n  const row: string[] = [];\n  for (let j = 0; j < C; j++) {\n    row.push(tokens[p++] ?? \"\");\n  }\n  grid.push(row);\n}\n\nconst out: string[] = [];\nif (R > 0 && C > 0) {\n  let top = 0;\n  let bottom = R - 1;\n  let left = 0;\n  let right = C - 1;\n\n  while (top <= bottom && left <= right) {\n    // Right along the top row.\n    for (let j = left; j <= right; j++) out.push(grid[top][j]);\n    top++;\n\n    // Down the right column.\n    for (let i = top; i <= bottom; i++) out.push(grid[i][right]);\n    right--;\n\n    // Left along the bottom row, if a row is left.\n    if (top <= bottom) {\n      for (let j = right; j >= left; j--) out.push(grid[bottom][j]);\n      bottom--;\n    }\n\n    // Up the left column, if a column is left.\n    if (left <= right) {\n      for (let i = bottom; i >= top; i--) out.push(grid[i][left]);\n      left++;\n    }\n  }\n}\n\nprocess.stdout.write(out.join(\" \") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.020108,
+    "input": 2,
+    "cache_write": 1055,
+    "cache_read": 0,
+    "output": 583,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

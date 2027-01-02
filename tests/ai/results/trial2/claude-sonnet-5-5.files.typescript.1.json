@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "files",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "type N = { d: false; t: string } | { d: true; ch: Map<string, N>; sz?: number };\n\nconst input = require(\"fs\").readFileSync(0, \"utf8\") as string;\nconst lines = input.split(\"\\n\").map((l) => l.replace(/\\r$/, \"\")).filter((l) => l.length > 0);\n\nlet root: N = { d: true, ch: new Map() };\nlet cwd: string[] = [];\nconst stack: N[] = [];\nconst out: string[] = [];\n\nfunction get(r: N, list: string[]): N | undefined {\n  let cur: N = r;\n  for (const n of list) {\n    if (!cur.d) return undefined;\n    const c = cur.ch.get(n);\n    if (!c) return undefined;\n    cur = c;\n  }\n  return cur;\n}\n\nfunction parts(p: string): string[] {\n  return p.split(\"/\").filter((x) => x.length > 0);\n}\n\nfunction normalize(p: string): string[] | null {\n  let cur: string[] = p.startsWith(\"/\") ? [] : cwd.slice();\n  for (const part of parts(p)) {\n    const n = get(root, cur);\n    if (!n || !n.d) return null;\n    if (part === \".\") continue;\n    if (part === \"..\") cur.pop();\n    else cur.push(part);\n  }\n  return cur;\n}\n\nfunction lastIsName(p: string): boolean {\n  const ps = parts(p);\n  if (ps.length === 0) return false;\n  const l = ps[ps.length - 1];\n  return l !== \".\" && l !== \"..\";\n}\n\nfunction setAt(n: N, list: string[], i: number, v: N | null): N {\n  if (i === list.length) return v as N;\n  if (!n.d) return n;\n  const m = new Map(n.ch);\n  if (i === list.length - 1) {\n    if (v === null) m.delete(list[i]);\n    else m.set(list[i], v);\n  } else {\n    const c = n.ch.get(list[i]);\n    if (!c) return n;\n    m.set(list[i], setAt(c, list, i + 1, v));\n  }\n  return { d: true, ch: m };\n}\n\nfunction isPrefix(a: string[], b: string[]): boolean {\n  if (a.length > b.length) return false;\n  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;\n  return true;\n}\n\nfunction size(n: N): number {\n  if (!n.d) return n.t.length;\n  if (n.sz !== undefined) return n.sz;\n  let s = 0;\n  for (const c of n.ch.values()) s += size(c);\n  n.sz = s;\n  return s;\n}\n\nfunction find(n: N, path: string, name: string, res: string[]): void {\n  if (!n.d) return;\n  for (const [k, c] of n.ch) {\n    const p = path + \"/\" + k;\n    if (k === name) res.push(p);\n    find(c, p, name, res);\n  }\n}\n\nfunction run(line: string): boolean {\n  const sp = line.indexOf(\" \");\n  const cmd = sp < 0 ? line : line.slice(0, sp);\n  const rest = sp < 0 ? \"\" : line.slice(sp + 1);\n  switch (cmd) {\n    case \"mkdir\": {\n      if (!lastIsName(rest)) return false;\n      const l = normalize(rest);\n      if (!l || get(root, l)) return false;\n      stack.push(root);\n      root = setAt(root, l, 0, { d: true, ch: new Map() });\n      return true;\n    }\n    case \"write\": {\n      const s2 = rest.indexOf(\" \");\n      if (s2 < 0) return false;\n      const p = rest.slice(0, s2);\n      const text = rest.slice(s2 + 1);\n      if (text.length === 0 || !lastIsName(p)) return false;\n      const l = normalize(p);\n      if (!l) return false;\n      const e = get(root, l);\n      if (e && e.d) return false;\n      stack.push(root);\n      root = setAt(root, l, 0, { d: false, t: text });\n      return true;\n    }\n    case \"rm\": {\n      const l = normalize(rest);\n      if (!l || !get(root, l)) return false;\n      if (isPrefix(l, cwd)) return false;\n      stack.push(root);\n      root = setAt(root, l, 0, null);\n      return true;\n    }\n    case \"mv\":\n    case \"cp\": {\n      const s2 = rest.indexOf(\" \");\n      if (s2 < 0) return false;\n      const A = rest.slice(0, s2);\n      const B = rest.slice(s2 + 1);\n      const la = normalize(A);\n      if (!la || la.length === 0) return false;\n      const na = get(root, la);\n      if (!na) return false;\n      const lb = normalize(B);\n      if (!lb) return false;\n      const eb = get(root, lb);\n      let parent: string[];\n      let name: string;\n      if (eb && eb.d) {\n        parent = lb;\n        name = la[la.length - 1];\n      } else {\n        if (eb) return false;\n        if (!lastIsName(B) || lb.length === 0) return false;\n        parent = lb.slice(0, -1);\n        name = lb[lb.length - 1];\n      }\n      const pn = get(root, parent);\n      if (!pn || !pn.d || pn.ch.has(name)) return false;\n      if (cmd === \"mv\") {\n        if (isPrefix(la, cwd)) return false;\n        if (isPrefix(la, parent)) return false;\n        stack.push(root);\n        let r = setAt(root, la, 0, null);\n        r = setAt(r, parent.concat([name]), 0, na);\n        root = r;\n      } else {\n        stack.push(root);\n        root = setAt(root, parent.concat([name]), 0, na);\n      }\n      return true;\n    }\n    case \"undo\": {\n      if (stack.length === 0) return false;\n      const prev = stack[stack.length - 1];\n      const c = get(prev, cwd);\n      if (!c || !c.d) return false;\n      stack.pop();\n      root = prev;\n      return true;\n    }\n    case \"cd\": {\n      const l = normalize(rest);\n      if (!l) return false;\n      const n = get(root, l);\n      if (!n || !n.d) return false;\n      cwd = l;\n      return true;\n    }\n    case \"pwd\":\n      out.push(\"/\" + cwd.join(\"/\"));\n      return true;\n    case \"cat\": {\n      const l = normalize(rest);\n      if (!l) return false;\n      const n = get(root, l);\n      if (!n || n.d) return false;\n      out.push(n.t);\n      return true;\n    }\n    case \"ls\": {\n      const l = normalize(rest);\n      if (!l) return false;\n      const n = get(root, l);\n      if (!n) return false;\n      if (!n.d) {\n        out.push(l[l.length - 1]);\n        return true;\n      }\n      if (n.ch.size === 0) {\n        out.push(\"(empty)\");\n        return true;\n      }\n      const names = [...n.ch.keys()].sort();\n      for (const k of names) out.push(k + (n.ch.get(k)!.d ? \"/\" : \"\"));\n      return true;\n    }\n    case \"size\": {\n      const l = normalize(rest);\n      if (!l) return false;\n      const n = get(root, l);\n      if (!n) return false;\n      out.push(String(size(n)));\n      return true;\n    }\n    case \"find\": {\n      const res: string[] = [];\n      find(root, \"\", rest, res);\n      if (res.length === 0) out.push(\"(none)\");\n      else {\n        res.sort();\n        for (const r of res) out.push(r);\n      }\n      return true;\n    }\n  }\n  return false;\n}\n\nfor (const line of lines) {\n  const n = out.length;\n  let ok = false;\n  try {\n    ok = run(line);\n  } catch {\n    ok = false;\n  }\n  if (!ok) {\n    out.length = n;\n    out.push(\"error\");\n  }\n}\nif (out.length) console.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.055248,
+    "input": 2,
+    "cache_write": 2176,
+    "cache_read": 0,
+    "output": 4654,
+    "thinking": 2002
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

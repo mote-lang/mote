@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "x",
+   "output": "order: x"
+  },
+  {
+   "input": "a\na a",
+   "output": "order:\nnever: a"
+  },
+  {
+   "input": "b ab a",
+   "output": "order: a ab b"
+  },
+  {
+   "input": "a b c d\nc a\nd b",
+   "output": "order: c a d b"
+  },
+  {
+   "input": "p q r s t\np q\np q\nq r\nr q\ns t",
+   "output": "order: p s t\nnever: q r"
+  },
+  {
+   "input": "a b c\nb b\na c",
+   "output": "order: a c\nnever: b"
+  },
+  {
+   "input": "a b c d e f\nf a\ne b\nd c",
+   "output": "order: d c e b f a"
+  },
+  {
+   "input": "a b c\nc a\nb c",
+   "output": "order: b c a"
+  },
+  {
+   "input": "ba bb bc aa\nbc aa\nba bb",
+   "output": "order: ba bb bc aa"
+  },
+  {
+   "input": "a b c d\na b\nb a\nc d",
+   "output": "order: c d\nnever: a b"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"x\",\n    \"output\": \"order: x\"\n  },\n  {\n    \"input\": \"a\\na a\",\n    \"output\": \"order:\\nnever: a\"\n  },\n  {\n    \"input\": \"b ab a\",\n    \"output\": \"order: a ab b\"\n  },\n  {\n    \"input\": \"a b c d\\nc a\\nd b\",\n    \"output\": \"order: c a d b\"\n  },\n  {\n    \"input\": \"p q r s t\\np q\\np q\\nq r\\nr q\\ns t\",\n    \"output\": \"order: p s t\\nnever: q r\"\n  },\n  {\n    \"input\": \"a b c\\nb b\\na c\",\n    \"output\": \"order: a c\\nnever: b\"\n  },\n  {\n    \"input\": \"a b c d e f\\nf a\\ne b\\nd c\",\n    \"output\": \"order: d c e b f a\"\n  },\n  {\n    \"input\": \"a b c\\nc a\\nb c\",\n    \"output\": \"order: b c a\"\n  },\n  {\n    \"input\": \"ba bb bc aa\\nbc aa\\nba bb\",\n    \"output\": \"order: ba bb bc aa\"\n  },\n  {\n    \"input\": \"a b c d\\na b\\nb a\\nc d\",\n    \"output\": \"order: c d\\nnever: a b\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001337,
+    "input": 2,
+    "cache_write": 1128,
+    "cache_read": 0,
+    "output": 2223,
+    "thinking": 1817
+   }
+  }
+ ]
+}

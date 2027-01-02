@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::HashMap;\nuse std::io::{self, Read, Write};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut q: HashMap<String, (i64, u64)> = HashMap::new();\n    let mut t: u64 = 0;\n    let mut out = String::new();\n    for line in input.lines() {\n        let parts: Vec<&str> = line.split_whitespace().collect();\n        if parts.is_empty() {\n            continue;\n        }\n        match parts[0] {\n            \"add\" => {\n                let name = parts[1].to_string();\n                let p: i64 = parts[2].parse().unwrap();\n                if q.contains_key(&name) {\n                    out.push_str(\"refused\\n\");\n                } else {\n                    t += 1;\n                    q.insert(name, (p, t));\n                }\n            }\n            \"change\" => {\n                let p: i64 = parts[2].parse().unwrap();\n                match q.get_mut(parts[1]) {\n                    Some(e) => e.0 = p,\n                    None => out.push_str(\"refused\\n\"),\n                }\n            }\n            \"leave\" => {\n                if q.remove(parts[1]).is_none() {\n                    out.push_str(\"refused\\n\");\n                }\n            }\n            \"next\" => {\n                let mut best: Option<(&String, i64, u64)> = None;\n                for (k, &(p, tm)) in q.iter() {\n                    let better = match best {\n                        None => true,\n                        Some((_, bp, bt)) => p > bp || (p == bp && tm < bt),\n                    };\n                    if better {\n                        best = Some((k, p, tm));\n                    }\n                }\n                match best {\n                    Some((k, _, _)) => {\n                        let k = k.clone();\n                        q.remove(&k);\n                        out.push_str(&k);\n                        out.push('\\n');\n                    }\n                    None => out.push_str(\"nobody\\n\"),\n                }\n            }\n            _ => {}\n        }\n    }\n    out.push_str(&format!(\"waiting {}\\n\", q.len()));\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.025152,
+    "input": 2,
+    "cache_write": 1238,
+    "cache_read": 0,
+    "output": 762,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

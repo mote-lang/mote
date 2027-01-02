@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "records",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "+name +age\nbob 30 5\nbob 30 -5\nal 20 1\nal 20 0\nal 21 3\n",
+   "output": "al 20 1\nal 20 0\nal 21 3\nbob 30 5\nbob 30 -5\nfirst: al al\n"
+  },
+  {
+   "input": "-age +points\na 5 3\nb 5 3\nc 7 -1\nd 7 -1\ne 7 0\n",
+   "output": "c 7 -1\nd 7 -1\ne 7 0\na 5 3\nb 5 3\nfirst: c d\n"
+  },
+  {
+   "input": "-name +points\nzed 10 5\nzed 20 -3\namy 0 0\nzed 5 -3\n",
+   "output": "zed 20 -3\nzed 5 -3\nzed 10 5\namy 0 0\nfirst: zed zed\n"
+  },
+  {
+   "input": "+points -name\na 1 -1000\nb 1 1000\nc 1 -5\nd 1 10\ne 1 -1000\n",
+   "output": "e 1 -1000\na 1 -1000\nc 1 -5\nd 1 10\nb 1 1000\nfirst: e\n"
+  },
+  {
+   "input": "+name -age\nab 5 1\na 7 2\nabc 1 3\nb 0 0\na 90 0\n",
+   "output": "a 90 0\na 7 2\nab 5 1\nabc 1 3\nb 0 0\nfirst: a\n"
+  },
+  {
+   "input": "-age +name\nx 120 1000\n",
+   "output": "x 120 1000\nfirst: x\n"
+  },
+  {
+   "input": "+age +name\nm 100 0\nm 9 0\nm 120 0\nm 0 0\n",
+   "output": "m 0 0\nm 9 0\nm 100 0\nm 120 0\nfirst: m\n"
+  },
+  {
+   "input": "+points -age\nq 3 3\nq 3 3\nq 3 3\n",
+   "output": "q 3 3\nq 3 3\nq 3 3\nfirst: q q q\n"
+  },
+  {
+   "input": "-points +age\nzed 10 5\namy 10 5\nbob 10 5\ncat 11 5\n",
+   "output": "zed 10 5\namy 10 5\nbob 10 5\ncat 11 5\nfirst: zed amy bob\n"
+  },
+  {
+   "input": "+age -name\nbo 20 1\nal 20 2\nbo 20 3\ncy 19 0\n",
+   "output": "cy 19 0\nbo 20 1\nbo 20 3\nal 20 2\nfirst: cy\n"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"+name +age\\nbob 30 5\\nbob 30 -5\\nal 20 1\\nal 20 0\\nal 21 3\\n\",\"output\":\"al 20 1\\nal 20 0\\nal 21 3\\nbob 30 5\\nbob 30 -5\\nfirst: al al\\n\"},\n{\"input\":\"-age +points\\na 5 3\\nb 5 3\\nc 7 -1\\nd 7 -1\\ne 7 0\\n\",\"output\":\"c 7 -1\\nd 7 -1\\ne 7 0\\na 5 3\\nb 5 3\\nfirst: c d\\n\"},\n{\"input\":\"-name +points\\nzed 10 5\\nzed 20 -3\\namy 0 0\\nzed 5 -3\\n\",\"output\":\"zed 20 -3\\nzed 5 -3\\nzed 10 5\\namy 0 0\\nfirst: zed zed\\n\"},\n{\"input\":\"+points -name\\na 1 -1000\\nb 1 1000\\nc 1 -5\\nd 1 10\\ne 1 -1000\\n\",\"output\":\"e 1 -1000\\na 1 -1000\\nc 1 -5\\nd 1 10\\nb 1 1000\\nfirst: e\\n\"},\n{\"input\":\"+name -age\\nab 5 1\\na 7 2\\nabc 1 3\\nb 0 0\\na 90 0\\n\",\"output\":\"a 90 0\\na 7 2\\nab 5 1\\nabc 1 3\\nb 0 0\\nfirst: a\\n\"},\n{\"input\":\"-age +name\\nx 120 1000\\n\",\"output\":\"x 120 1000\\nfirst: x\\n\"},\n{\"input\":\"+age +name\\nm 100 0\\nm 9 0\\nm 120 0\\nm 0 0\\n\",\"output\":\"m 0 0\\nm 9 0\\nm 100 0\\nm 120 0\\nfirst: m\\n\"},\n{\"input\":\"+points -age\\nq 3 3\\nq 3 3\\nq 3 3\\n\",\"output\":\"q 3 3\\nq 3 3\\nq 3 3\\nfirst: q q q\\n\"},\n{\"input\":\"-points +age\\nzed 10 5\\namy 10 5\\nbob 10 5\\ncat 11 5\\n\",\"output\":\"zed 10 5\\namy 10 5\\nbob 10 5\\ncat 11 5\\nfirst: zed amy bob\\n\"},\n{\"input\":\"+age -name\\nbo 20 1\\nal 20 2\\nbo 20 3\\ncy 19 0\\n\",\"output\":\"cy 19 0\\nbo 20 1\\nbo 20 3\\nal 20 2\\nfirst: cy\\n\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.026666,
+    "input": 2,
+    "cache_write": 1243,
+    "cache_read": 0,
+    "output": 2169,
+    "thinking": 1295
+   }
+  }
+ ]
+}

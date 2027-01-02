@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut it = s.split_ascii_whitespace().map(|x| x.parse::<usize>().unwrap());\n    let w = it.next().unwrap_or(0);\n    let n = it.next().unwrap_or(0);\n    let mut dp = vec![0u64; w + 1];\n    for _ in 0..n {\n        let wt = match it.next() {\n            Some(x) => x,\n            None => break,\n        };\n        let v = it.next().unwrap_or(0) as u64;\n        if wt > w {\n            continue;\n        }\n        for c in (wt..=w).rev() {\n            let cand = dp[c - wt] + v;\n            if cand > dp[c] {\n                dp[c] = cand;\n            }\n        }\n    }\n    println!(\"{}\", dp[w]);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.008966,
+    "input": 2,
+    "cache_write": 1003,
+    "cache_read": 0,
+    "output": 495,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

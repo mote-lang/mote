@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nvoid emit(mut ref String cur, mut ref int curLen) {\n    if (curLen > 0) {\n        print(ref cur);\n    }\n    cur = \"\";\n    curLen = 0;\n}\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> lines = strings.lines(ref input);\n    if (lines.length == 0) {\n        return Ok();\n    }\n    int w = parseInt(trim(ref lines[0]))?;\n    mut String cur = \"\";\n    mut int curLen = 0;\n    mut boolean inPara = false;\n    mut boolean printedAny = false;\n    for (int li = 1; li < lines.length; li++) {\n        List<String> words = strings.words(ref lines[li]);\n        if (words.length == 0) {\n            if (inPara) {\n                emit(mut ref cur, mut ref curLen);\n                inPara = false;\n            }\n            continue;\n        }\n        if (!inPara) {\n            if (printedAny) {\n                print(\"\");\n            }\n            inPara = true;\n            printedAny = true;\n        }\n        for (ref String word : words) {\n            int n = countChars(ref word);\n            if (n > w) {\n                emit(mut ref cur, mut ref curLen);\n                List<String> cs = chars(ref word);\n                mut String piece = \"\";\n                mut int pl = 0;\n                for (ref String c : cs) {\n                    piece += c;\n                    pl += 1;\n                    if (pl == w) {\n                        print(ref piece);\n                        piece = \"\";\n                        pl = 0;\n                    }\n                }\n                cur = piece;\n                curLen = pl;\n            } else if (curLen == 0) {\n                cur = copy(ref word);\n                curLen = n;\n            } else if (curLen + 1 + n <= w) {\n                cur += \" \";\n                cur += word;\n                curLen += 1 + n;\n            } else {\n                print(ref cur);\n                cur = copy(ref word);\n                curLen = n;\n            }\n        }\n    }\n    emit(mut ref cur, mut ref curLen);\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.048692,
+    "input": 2,
+    "cache_write": 996,
+    "cache_read": 15280,
+    "output": 1883,
+    "thinking": 979
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

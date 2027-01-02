@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    rows = data[:9]\n    g = [[0]*9 for _ in range(9)]\n    R = [0]*9; C = [0]*9; B = [0]*9\n    for r in range(9):\n        for c in range(9):\n            ch = rows[r][c]\n            if ch != '.':\n                d = int(ch)\n                bit = 1 << d\n                b = (r//3)*3 + c//3\n                if R[r] & bit or C[c] & bit or B[b] & bit:\n                    print(\"none\")\n                    return\n                R[r] |= bit; C[c] |= bit; B[b] |= bit\n                g[r][c] = d\n    empties = [(r, c) for r in range(9) for c in range(9) if g[r][c] == 0]\n\n    def solve():\n        best = None\n        bm = 0\n        bc = 10\n        for i, (r, c) in enumerate(empties):\n            if g[r][c]:\n                continue\n            m = ~(R[r] | C[c] | B[(r//3)*3 + c//3]) & 0x3FE\n            n = bin(m).count(\"1\")\n            if n < bc:\n                bc = n; best = (r, c); bm = m\n                if n == 0:\n                    return False\n                if n == 1:\n                    break\n        if best is None:\n            return True\n        r, c = best\n        b = (r//3)*3 + c//3\n        while bm:\n            bit = bm & -bm\n            bm ^= bit\n            d = bit.bit_length() - 1\n            g[r][c] = d\n            R[r] |= bit; C[c] |= bit; B[b] |= bit\n            if solve():\n                return True\n            R[r] ^= bit; C[c] ^= bit; B[b] ^= bit\n            g[r][c] = 0\n        return False\n\n    if solve():\n        print(\"\\n\".join(\"\".join(map(str, row)) for row in g))\n    else:\n        print(\"none\")\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.011934,
+    "input": 2,
+    "cache_write": 1150,
+    "cache_read": 0,
+    "output": 733,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

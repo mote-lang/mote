@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "records",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\n\ndef main():\n    text = sys.stdin.read()\n    lines = text.split('\\n')\n\n    # Find the rules line (first non-empty line).\n    idx = 0\n    while idx < len(lines) and not lines[idx].strip():\n        idx += 1\n\n    if idx >= len(lines):\n        print(\"first: none\")\n        return\n\n    rules = lines[idx].split()\n    idx += 1\n\n    field_index = {\"name\": 0, \"age\": 1, \"points\": 2}\n\n    def parse_rule(rule):\n        sign = rule[0]\n        field = field_index[rule[1:]]\n        return field, (sign == '-')\n\n    f1, rev1 = parse_rule(rules[0])\n    f2, rev2 = parse_rule(rules[1])\n\n    records = []\n    for line in lines[idx:]:\n        parts = line.split()\n        if len(parts) < 3:\n            continue\n        name = parts[0]\n        age = int(parts[1])\n        points = int(parts[2])\n        records.append((name, age, points))\n\n    # Stable sorts: first by the second rule, then by the first rule.\n    # sorted(reverse=True) preserves the original order among equal elements.\n    recs = sorted(records, key=lambda r: r[f2], reverse=rev2)\n    recs = sorted(recs, key=lambda r: r[f1], reverse=rev1)\n\n    out = []\n    for n, a, p in recs:\n        out.append(f\"{n} {a} {p}\")\n\n    if not recs:\n        out.append(\"first: none\")\n    else:\n        first = recs[0]\n        matches = [r[0] for r in recs\n                   if r[f1] == first[f1] and r[f2] == first[f2]]\n        out.append(\"first: \" + \" \".join(matches))\n\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001157,
+    "input": 2,
+    "cache_write": 1227,
+    "cache_read": 0,
+    "output": 1823,
+    "thinking": 1101
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

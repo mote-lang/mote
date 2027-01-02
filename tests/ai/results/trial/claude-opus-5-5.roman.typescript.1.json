@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst input = fs.readFileSync(0, \"utf8\");\nconst lines = input.split(\"\\n\").map(l => l.trim()).filter(l => l.length > 0);\n\nconst vals = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];\nconst syms = [\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"];\n\nfunction toRoman(n: number): string {\n  let s = \"\";\n  for (let i = 0; i < vals.length; i++) {\n    while (n >= vals[i]) {\n      s += syms[i];\n      n -= vals[i];\n    }\n  }\n  return s;\n}\n\nconst romanMap = new Map<string, number>();\nfor (let i = 1; i <= 3999; i++) romanMap.set(toRoman(i), i);\n\nconst out: string[] = [];\nlet sum = 0;\nfor (const line of lines) {\n  if (/^-?\\d+$/.test(line)) {\n    const b = BigInt(line);\n    if (b >= 1n && b <= 3999n) {\n      const n = Number(b);\n      out.push(toRoman(n));\n      sum += n;\n    } else {\n      out.push(\"bad\");\n    }\n  } else {\n    const v = romanMap.get(line);\n    if (v !== undefined) {\n      out.push(String(v));\n      sum += v;\n    } else {\n      out.push(\"bad\");\n    }\n  }\n}\nout.push(\"sum \" + sum);\nprocess.stdout.write(out.join(\"\\n\") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.027816,
+    "input": 2,
+    "cache_write": 1121,
+    "cache_read": 0,
+    "output": 942,
+    "thinking": 197
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

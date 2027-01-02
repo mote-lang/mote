@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "common",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::Read;\n\nfn main() {\n    let mut s = String::new();\n    std::io::stdin().read_to_string(&mut s).unwrap();\n    let mut it = s.split_ascii_whitespace().map(|x| x.parse::<i64>().unwrap());\n\n    let n = it.next().unwrap_or(0) as usize;\n    let a: Vec<i64> = (0..n).map(|_| it.next().unwrap()).collect();\n    let m = it.next().unwrap_or(0) as usize;\n    let b: Vec<i64> = (0..m).map(|_| it.next().unwrap()).collect();\n\n    // f[i][j] = LCS length of a[i..] and b[j..]\n    let mut f = vec![vec![0usize; m + 1]; n + 1];\n    for i in (0..n).rev() {\n        for j in (0..m).rev() {\n            f[i][j] = if a[i] == b[j] {\n                1 + f[i + 1][j + 1]\n            } else {\n                f[i + 1][j].max(f[i][j + 1])\n            };\n        }\n    }\n\n    let total = f[0][0];\n    let mut result: Vec<i64> = Vec::with_capacity(total);\n    let (mut i, mut j, mut k) = (0usize, 0usize, total);\n\n    while k > 0 {\n        let mut found = false;\n        for p in i..n {\n            // earliest q >= j with b[q] == a[p]\n            let mut qopt = None;\n            for q in j..m {\n                if b[q] == a[p] {\n                    qopt = Some(q);\n                    break;\n                }\n            }\n            if let Some(q) = qopt {\n                if f[p + 1][q + 1] >= k - 1 {\n                    result.push(a[p]);\n                    i = p + 1;\n                    j = q + 1;\n                    k -= 1;\n                    found = true;\n                    break;\n                }\n            }\n        }\n        if !found {\n            break; // should not happen\n        }\n    }\n\n    println!(\"{}\", result.len());\n    if result.is_empty() {\n        println!(\"empty\");\n    } else {\n        let out: Vec<String> = result.iter().map(|x| x.to_string()).collect();\n        println!(\"{}\", out.join(\" \"));\n    }\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001549,
+    "input": 2,
+    "cache_write": 1095,
+    "cache_read": 0,
+    "output": 2660,
+    "thinking": 1666
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

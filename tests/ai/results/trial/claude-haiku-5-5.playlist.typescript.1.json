@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from 'fs';\n\nconst data = fs.readFileSync(0, 'utf8');\nconst lines = data.split('\\n').map((s) => s.replace(/\\r$/, ''));\n\n// Read the header: N followed by N numbers (may span lines, though normally one).\nlet li = 0;\nconst toks: string[] = [];\nlet need = Infinity;\nwhile (li < lines.length && toks.length < need) {\n  const parts = lines[li++].trim().split(/\\s+/).filter((x) => x !== '');\n  for (const x of parts) {\n    if (toks.length === 0) {\n      need = Number(x) + 1;\n    }\n    if (toks.length < need) {\n      toks.push(x);\n    }\n  }\n}\n\nlet list: string[] = toks.length > 0 ? toks.slice(1, need) : [];\nconst history: string[][] = [];\nconst out: string[] = [];\n\nfunction show(): void {\n  out.push(list.length > 0 ? list.join(' ') : 'empty');\n}\n\nfunction validPos(p: number, max: number): boolean {\n  return Number.isInteger(p) && p >= 1 && p <= max;\n}\n\nfor (; li < lines.length; li++) {\n  const line = lines[li].trim();\n  if (line === '') continue;\n  const parts = line.split(/\\s+/);\n  const cmd = parts[0];\n  const len = list.length;\n\n  if (cmd === 'insert') {\n    const P = Number(parts[1]);\n    const X = parts[2];\n    if (parts.length !== 3 || !validPos(P, len + 1)) {\n      out.push('invalid');\n      continue;\n    }\n    history.push(list.slice());\n    list.splice(P - 1, 0, X);\n    show();\n  } else if (cmd === 'remove') {\n    const P = Number(parts[1]);\n    if (parts.length !== 2 || !validPos(P, len)) {\n      out.push('invalid');\n      continue;\n    }\n    history.push(list.slice());\n    list.splice(P - 1, 1);\n    show();\n  } else if (cmd === 'move') {\n    const P = Number(parts[1]);\n    const Q = Number(parts[2]);\n    if (parts.length !== 3 || !validPos(P, len) || !validPos(Q, len)) {\n      out.push('invalid');\n      continue;\n    }\n    history.push(list.slice());\n    const [x] = list.splice(P - 1, 1);\n    list.splice(Q - 1, 0, x);\n    show();\n  } else if (cmd === 'reverse') {\n    const P = Number(parts[1]);\n    const Q = Number(parts[2]);\n    if (parts.length !== 3 || !validPos(P, len) || !validPos(Q, len) || P > Q) {\n      out.push('invalid');\n      continue;\n    }\n    history.push(list.slice());\n    const rev = list.slice(P - 1, Q).reverse();\n    list.splice(P - 1, Q - P + 1, ...rev);\n    show();\n  } else if (cmd === 'undo') {\n    if (parts.length !== 1 || history.length === 0) {\n      out.push('invalid');\n      continue;\n    }\n    list = history.pop() as string[];\n    show();\n  } else {\n    out.push('invalid');\n  }\n}\n\nif (out.length > 0) {\n  process.stdout.write(out.join('\\n') + '\\n');\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001919,
+    "input": 2,
+    "cache_write": 1342,
+    "cache_read": 0,
+    "output": 3300,
+    "thinking": 2096
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

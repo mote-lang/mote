@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nboolean fits(ref List<byte> pat, ref List<byte> txt) {\n    int m = pat.length;\n    int n = txt.length;\n    mut int p = 0;\n    mut int t = 0;\n    mut int star = -1;\n    mut int mark = 0;\n    while (t < n) {\n        if (p < m && (pat[p] == 63 || pat[p] == txt[t])) {\n            p += 1;\n            t += 1;\n        } else if (p < m && pat[p] == 42) {\n            star = p;\n            mark = t;\n            p += 1;\n        } else if (star != -1) {\n            p = star + 1;\n            mark += 1;\n            t = mark;\n        } else {\n            return false;\n        }\n    }\n    while (p < m && pat[p] == 42) {\n        p += 1;\n    }\n    return p == m;\n}\n\nResult<void> main() {\n    String input = readInput()?;\n    mut int count = 0;\n    for (ref String raw : strings.lines(ref input)) {\n        String line = trim(ref raw);\n        if (countBytes(ref line) == 0) {\n            continue;\n        }\n        List<String> parts = split(ref line, \" \");\n        if (parts.length < 2) {\n            continue;\n        }\n        List<byte> pat = toBytes(ref parts[0]);\n        List<byte> txt = toBytes(ref parts[1]);\n        if (fits(ref pat, ref txt)) {\n            print(\"yes\");\n            count += 1;\n        } else {\n            print(\"no\");\n        }\n    }\n    print(\"matches \" + toString(count));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.031764,
+    "input": 2,
+    "cache_write": 845,
+    "cache_read": 15280,
+    "output": 1097,
+    "thinking": 407
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

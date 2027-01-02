@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> t = strings.words(ref text);\n    int w = parseInt(ref t[0])?;\n    int n = parseInt(ref t[1])?;\n    mut List<long> dp = [];\n    for (int c = 0; c <= w; c++) {\n        add(mut ref dp, 0);\n    }\n    for (int i = 0; i < n; i++) {\n        int wt = parseInt(ref t[2 + 2 * i])?;\n        long v = parseLong(ref t[3 + 2 * i])?;\n        for (int c = w; c >= wt; c--) {\n            long cand = dp[c - wt] + v;\n            if (cand > dp[c]) {\n                dp[c] = cand;\n            }\n        }\n    }\n    print(dp[w]);\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.031356,
+    "input": 2,
+    "cache_write": 809,
+    "cache_read": 15280,
+    "output": 1091,
+    "thinking": 494
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

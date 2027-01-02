@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "boolean matches(ref List<byte> p, ref List<byte> t) {\n    byte star = 42;\n    byte qmark = 63;\n    int pn = p.length;\n    int tn = t.length;\n    mut int i = 0;\n    mut int j = 0;\n    mut int starP = -1;\n    mut int starT = 0;\n    while (i < tn) {\n        if (j < pn && p[j] == star) {\n            starP = j;\n            starT = i;\n            j += 1;\n        } else if (j < pn && (p[j] == qmark || p[j] == t[i])) {\n            i += 1;\n            j += 1;\n        } else if (starP >= 0) {\n            j = starP + 1;\n            starT += 1;\n            i = starT;\n        } else {\n            return false;\n        }\n    }\n    while (j < pn && p[j] == star) {\n        j += 1;\n    }\n    return j == pn;\n}\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> lines = split(ref input, \"\\n\");\n    mut int count = 0;\n    for (ref String line : lines) {\n        String t = trim(ref line);\n        if (countBytes(ref t) > 0) {\n            List<String> parts = split(ref t, \" \");\n            List<byte> pb = toBytes(ref parts[0]);\n            List<byte> tb = toBytes(ref parts[1]);\n            if (matches(ref pb, ref tb)) {\n                print(\"yes\");\n                count += 1;\n            } else {\n                print(\"no\");\n            }\n        }\n    }\n    print(\"matches \" + toString(count));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001802,
+    "input": 2,
+    "cache_write": 873,
+    "cache_read": 15280,
+    "output": 2948,
+    "thinking": 2417
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

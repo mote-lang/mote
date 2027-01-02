@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn solve(g: &mut [u8; 81], rows: &mut [u16; 9], cols: &mut [u16; 9], boxes: &mut [u16; 9]) -> bool {\n    let mut best = 100;\n    let mut bi = 81;\n    let mut bm = 0u16;\n    for i in 0..81 {\n        if g[i] == 0 {\n            let r = i / 9;\n            let c = i % 9;\n            let b = (r / 3) * 3 + c / 3;\n            let m = !(rows[r] | cols[c] | boxes[b]) & 0x1FF;\n            let cnt = m.count_ones();\n            if cnt < best {\n                best = cnt;\n                bi = i;\n                bm = m;\n                if cnt == 0 {\n                    return false;\n                }\n            }\n        }\n    }\n    if bi == 81 {\n        return true;\n    }\n    let r = bi / 9;\n    let c = bi % 9;\n    let b = (r / 3) * 3 + c / 3;\n    let mut m = bm;\n    while m != 0 {\n        let bit = m & m.wrapping_neg();\n        m &= m - 1;\n        let d = bit.trailing_zeros() as u8 + 1;\n        g[bi] = d;\n        rows[r] |= bit;\n        cols[c] |= bit;\n        boxes[b] |= bit;\n        if solve(g, rows, cols, boxes) {\n            return true;\n        }\n        rows[r] &= !bit;\n        cols[c] &= !bit;\n        boxes[b] &= !bit;\n        g[bi] = 0;\n    }\n    false\n}\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let lines: Vec<&str> = s.lines().map(|l| l.trim()).filter(|l| !l.is_empty()).collect();\n    let mut g = [0u8; 81];\n    for r in 0..9 {\n        let bytes = lines.get(r).map(|l| l.as_bytes()).unwrap_or(&[]);\n        for c in 0..9 {\n            let ch = *bytes.get(c).unwrap_or(&b'.');\n            if (b'1'..=b'9').contains(&ch) {\n                g[r * 9 + c] = ch - b'0';\n            }\n        }\n    }\n    let mut rows = [0u16; 9];\n    let mut cols = [0u16; 9];\n    let mut boxes = [0u16; 9];\n    let mut ok = true;\n    for i in 0..81 {\n        if g[i] != 0 {\n            let r = i / 9;\n            let c = i % 9;\n            let b = (r / 3) * 3 + c / 3;\n            let bit = 1u16 << (g[i] - 1);\n            if rows[r] & bit != 0 || cols[c] & bit != 0 || boxes[b] & bit != 0 {\n                ok = false;\n                break;\n            }\n            rows[r] |= bit;\n            cols[c] |= bit;\n            boxes[b] |= bit;\n        }\n    }\n    if ok && solve(&mut g, &mut rows, &mut cols, &mut boxes) {\n        let mut out = String::new();\n        for r in 0..9 {\n            for c in 0..9 {\n                out.push((b'0' + g[r * 9 + c]) as char);\n            }\n            out.push('\\n');\n        }\n        print!(\"{}\", out);\n    } else {\n        println!(\"none\");\n    }\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.03432,
+    "input": 2,
+    "cache_write": 1164,
+    "cache_read": 0,
+    "output": 1250,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

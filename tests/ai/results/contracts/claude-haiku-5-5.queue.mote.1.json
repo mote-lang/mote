@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nstruct Person {\n    String name;\n    int priority;\n}\n\n// Waiting people are kept in the order they joined. Adding appends, and\n// removing keeps the order of the rest, so the first of the highest priority\n// is always the one who joined first.\n\nint findIndex(ref List<Person> people, ref String who) {\n    for (int i = 0; i < people.length; i++) {\n        if (people[i].name == who) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nint bestIndex(ref List<Person> people) {\n    mut int best = -1;\n    for (int i = 0; i < people.length; i++) {\n        if (best == -1 || people[i].priority > people[best].priority) {\n            best = i;\n        }\n    }\n    return best;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    mut List<Person> waiting = [];\n    List<String> lines = strings.lines(ref text);\n\n    for (ref String line : lines) {\n        List<String> words = strings.words(ref line);\n        if (words.length == 0) {\n            continue;\n        }\n\n        if (words[0] == \"add\") {\n            String who = copy(ref words[1]);\n            int p = parseInt(ref words[2])?;\n            if (findIndex(ref waiting, ref who) != -1) {\n                print(\"refused\");\n            } else {\n                add(mut ref waiting, Person { name: copy(ref who), priority: p });\n            }\n        } else if (words[0] == \"change\") {\n            String who = copy(ref words[1]);\n            int p = parseInt(ref words[2])?;\n            int pos = findIndex(ref waiting, ref who);\n            if (pos == -1) {\n                print(\"refused\");\n            } else {\n                waiting[pos].priority = p;\n            }\n        } else if (words[0] == \"leave\") {\n            String who = copy(ref words[1]);\n            int pos = findIndex(ref waiting, ref who);\n            if (pos == -1) {\n                print(\"refused\");\n            } else {\n                removeAt(mut ref waiting, pos);\n            }\n        } else if (words[0] == \"next\") {\n            int best = bestIndex(ref waiting);\n            if (best == -1) {\n                print(\"nobody\");\n            } else {\n                Person top = removeAt(mut ref waiting, best);\n                print(ref top.name);\n            }\n        }\n    }\n\n    print(\"waiting \" + toString(waiting.length));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.003655,
+    "input": 2,
+    "cache_write": 1072,
+    "cache_read": 15280,
+    "output": 6576,
+    "thinking": 5775
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

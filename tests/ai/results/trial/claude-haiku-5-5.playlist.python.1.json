@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    if not data or not data[0].strip():\n        return\n    first = data[0].split()\n    n = int(first[0])\n    cur = [int(x) for x in first[1:1 + n]]\n    history = []\n    out = []\n\n    def show(lst):\n        return ' '.join(map(str, lst)) if lst else 'empty'\n\n    for line in data[1:]:\n        parts = line.split()\n        if not parts:\n            continue\n        cmd = parts[0]\n        L = len(cur)\n        if cmd == 'insert':\n            p = int(parts[1]); x = int(parts[2])\n            if 1 <= p <= L + 1:\n                history.append(cur[:])\n                cur = cur[:p - 1] + [x] + cur[p - 1:]\n                out.append(show(cur))\n            else:\n                out.append('invalid')\n        elif cmd == 'remove':\n            p = int(parts[1])\n            if 1 <= p <= L:\n                history.append(cur[:])\n                del cur[p - 1]\n                out.append(show(cur))\n            else:\n                out.append('invalid')\n        elif cmd == 'move':\n            p = int(parts[1]); q = int(parts[2])\n            if 1 <= p <= L and 1 <= q <= L:\n                history.append(cur[:])\n                v = cur.pop(p - 1)\n                cur.insert(q - 1, v)\n                out.append(show(cur))\n            else:\n                out.append('invalid')\n        elif cmd == 'reverse':\n            p = int(parts[1]); q = int(parts[2])\n            if 1 <= p <= q <= L:\n                history.append(cur[:])\n                cur[p - 1:q] = cur[p - 1:q][::-1]\n                out.append(show(cur))\n            else:\n                out.append('invalid')\n        elif cmd == 'undo':\n            if history:\n                cur = history.pop()\n                out.append(show(cur))\n            else:\n                out.append('invalid')\n        else:\n            out.append('invalid')\n\n    if out:\n        sys.stdout.write('\\n'.join(out) + '\\n')\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001203,
+    "input": 2,
+    "cache_write": 1323,
+    "cache_read": 0,
+    "output": 1876,
+    "thinking": 1031
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

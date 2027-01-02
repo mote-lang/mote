@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\nimport heapq\n\n\ndef main():\n    data = sys.stdin.read().splitlines()\n    waiting = {}  # name -> (priority, seq)\n    heap = []     # entries: (-priority, seq, name)\n    out = []\n    seq = 0\n\n    for raw in data:\n        parts = raw.split()\n        if not parts:\n            continue\n        cmd = parts[0]\n\n        if cmd == \"add\":\n            name = parts[1]\n            p = int(parts[2])\n            if name in waiting:\n                out.append(\"refused\")\n            else:\n                waiting[name] = (p, seq)\n                heapq.heappush(heap, (-p, seq, name))\n                seq += 1\n\n        elif cmd == \"change\":\n            name = parts[1]\n            p = int(parts[2])\n            if name not in waiting:\n                out.append(\"refused\")\n            else:\n                _, s = waiting[name]\n                waiting[name] = (p, s)\n                heapq.heappush(heap, (-p, s, name))\n\n        elif cmd == \"leave\":\n            name = parts[1]\n            if name not in waiting:\n                out.append(\"refused\")\n            else:\n                del waiting[name]\n\n        elif cmd == \"next\":\n            chosen = None\n            while heap:\n                negp, s, name = heap[0]\n                cur = waiting.get(name)\n                if cur is not None and cur == (-negp, s):\n                    chosen = name\n                    heapq.heappop(heap)\n                    break\n                heapq.heappop(heap)\n            if chosen is None:\n                out.append(\"nobody\")\n            else:\n                del waiting[chosen]\n                out.append(chosen)\n\n    out.append(f\"waiting {len(waiting)}\")\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000804,
+    "input": 2,
+    "cache_write": 1247,
+    "cache_read": 0,
+    "output": 1108,
+    "thinking": 371
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -18,10 +18,11 @@ import subprocess
 import sys
 import tempfile
 
+from program import TARGET
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TARGET = "mac" if sys.platform == "darwin" else "linux"
 MAIN, RUNTIME = "compiler/mote.mt", "runtime/runtime.mt"
-STORED = ["bootstrap/mac", "bootstrap/linux"]
+STORED = ["bootstrap/mac", "bootstrap/linux", "bootstrap/arm"]      # the first versions have none for ARM
 folder = tempfile.TemporaryDirectory()
 count = 0
 
@@ -78,6 +79,8 @@ def differences(compiler, version):
     """The stored compilers of a version that are not what its source gives."""
     wrong = []
     for path in STORED:
+        if git("cat-file", "-e", f"{version}:{path}", check=False) is None:
+            continue
         made, _ = compiled(compiler, version, path.split("/")[1])
         if made != read(version, path):
             wrong.append(path)

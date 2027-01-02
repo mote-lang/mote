@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\n\ndef matches(p, t):\n    i = 0\n    j = 0\n    star = -1\n    mark = 0\n    n = len(p)\n    m = len(t)\n    while j < m:\n        if i < n and p[i] == '*':\n            star = i\n            mark = j\n            i += 1\n        elif i < n and (p[i] == '?' or p[i] == t[j]):\n            i += 1\n            j += 1\n        elif star != -1:\n            i = star + 1\n            mark += 1\n            j = mark\n        else:\n            return False\n    while i < n and p[i] == '*':\n        i += 1\n    return i == n\n\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    count = 0\n    out = []\n    for raw in data:\n        line = raw.rstrip('\\r')\n        if not line.strip():\n            continue\n        parts = line.split(' ', 1)\n        if len(parts) < 2:\n            pattern = parts[0]\n            text = ''\n        else:\n            pattern = parts[0]\n            text = parts[1].strip()\n        if matches(pattern, text):\n            out.append('yes')\n            count += 1\n        else:\n            out.append('no')\n    out.append('matches %d' % count)\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000773,
+    "input": 2,
+    "cache_write": 1045,
+    "cache_read": 0,
+    "output": 1128,
+    "thinking": 604
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

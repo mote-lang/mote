@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    lines = sys.stdin.read().split(\"\\n\")\n    names = lines[0].split()\n    pre = {n: set() for n in names}\n    for line in lines[1:]:\n        p = line.split()\n        if len(p) >= 2:\n            a, b = p[0], p[1]\n            if a in pre and b in pre:\n                pre[b].add(a)\n    done = set()\n    order = []\n    remaining = sorted(names)\n    while True:\n        pick = None\n        for n in remaining:\n            if n not in done and pre[n] <= done:\n                pick = n\n                break\n        if pick is None:\n            break\n        done.add(pick)\n        order.append(pick)\n    print(\"order:\" + \"\".join(\" \" + x for x in order))\n    never = [n for n in sorted(names) if n not in done]\n    if never:\n        print(\"never:\" + \"\".join(\" \" + x for x in never))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.009478,
+    "input": 2,
+    "cache_write": 1066,
+    "cache_read": 0,
+    "output": 521,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -7,35 +7,49 @@ Written 2026-12-30, updated 2026-12-31. This document says what happens next, an
 **The compiler is written in Mote and compiles itself.** Steps 1 and 4 are done, and contracts are
 checked at run time. Steps 0 and 2 were passed over, so two things are missing:
 
-- **Nothing has been tested with AIs.** Whether Mote helps them is as open as before.
+- **Only a small test with AIs.** They can write correct Mote, but need more tokens than for other languages. Whether
+  Mote helps them is still open. `STEP0.md` has the results.
 - **There is no sandbox.** Programs have limits on time and memory. The language gives them no way to
-  use files or the network, but nothing stops them if the compiler has a mistake.
+  use files, or to be a server without permission, but nothing stops them if the compiler has a mistake.
 
-The compiler makes executable files itself, for macOS and Linux on 64-bit Intel. The C that it started from is gone.
+The compiler makes executable files itself, for macOS and Linux on 64-bit Intel, and for Linux on 64-bit ARM. The C that it started from is gone.
 
-**Next, recommended:** test with AIs, which is now easier because Mote runs. Then step 2, on Linux.
+**The purpose changed on 2027-01-01:** servers and edge devices come first, and AI agents second. `DESIGN.md` has the goals.
+
+**Next, in this order:**
+
+1. **Step 7, done:** the size of programs, their memory and the time to compile, against Rust, Go and C. `MEASUREMENTS.md` has
+   the results. Mote is small and compiles fast, but its programs run slowly.
+2. **Step 8, done:** compile and run programs in memory only.
+3. **Step 5, first part done:** a small HTTP server works, and needs permission. Next are files, and connecting to others.
+4. **Step 6:** tasks, so that a server can answer many requests at once.
+5. **Step 9, done for Linux:** ARM.
+
+The test of contracts is paused, and can go on from its saved results. Step 2 is still needed before code that nobody reviewed is run.
 
 | Step | Builds | State |
 |---|---|---|
-| 0 | A test of the idea with AIs | planned, not run |
+| 0 | A test of the idea with AIs | two trials done, contracts not tested |
 | 1 | A small language, complete enough for real tasks | done |
 | 2 | A sandbox worth trusting | only the limits on time and memory |
 | 3 | Contracts, then the decision whether to continue | contracts work, the test with AIs is open |
 | 4 | Self-hosting | done |
-| 5 | Modules and permissions, then files and networking | modules work, with `import` and `public` |
+| 5 | Modules and permissions, then files and networking | modules and a web server work, with a permission for it |
 | 6 | Tasks | not started |
+| 7 | Measurements against other languages | done, `make bench` repeats them |
+| 8 | Working without a disk | done for programs of one file, and for running all others |
+| 9 | ARM processors | Linux works |
 
 ## 2. Steps
 
-These are proposals, not commitments. The order follows one principle: **build next whatever
-teaches us most about whether agents benefit**, and not whatever is most useful for
-the compiler itself. Self-hosting was the one exception. It was meant to wait until step 3 had answered
-that question, but was built first.
+These are proposals, not commitments. The numbers are names and not the order, which is in section 1. Steps 0 to 6 were
+written when AI agents were the main purpose, and their order followed from what would teach us most about agents. Now
+the goals in `DESIGN.md` decide.
 
 ### Step 0: Test the idea
-Find out, before building a compiler, whether AIs can cope with ownership and an unfamiliar language,
-and whether contracts catch mistakes that ordinary tests miss. `STEP0.md` has the plan, the tasks and
-the pass marks.
+Find out whether AIs can cope with ownership and an unfamiliar language, and whether contracts catch
+mistakes that ordinary tests miss. This was meant to come before the compiler. `STEP0.md` has the plan,
+the tasks, the pass marks and the cost.
 
 **If ownership is the obstacle, change that decision before building on it.** The main alternative
 is to copy values by default, with the compiler removing copies it can prove unnecessary. That is
@@ -65,7 +79,7 @@ try deliberately to escape.
 ### Step 3: Contracts
 Start by checking them at run time. Proving them in advance is a much larger project.
 
-**Repeat step 0 with Mote here.** Step 0 tested contracts only for whole programs, and not whether they
+**Test with AIs again here.** Step 0 tests contracts only for whole programs, and not whether they
 help an agent correct itself. Contracts and better errors are main claims, so this is the point to
 decide whether Mote deserves the remaining steps.
 
@@ -109,14 +123,32 @@ adding files or networking, so that neither ever exists without them.
 ### Step 6: Tasks
 Decide how many may run at once, and whether they share a pool of threads.
 
+### Step 7: Measurements
+The same few programs in Mote, Rust, Go and C: the size of the executable, the most memory used, the time to compile
+and the time to run. One command repeats them, so that a change that makes Mote larger or slower is seen. Each of the other
+languages is measured with its usual settings and with those for small programs.
+
+### Step 8: Working without a disk
+**Done** on macOS and Linux: `mote run` writes no file, and `mote run -` reads the program from the input. `mote session` keeps
+programs of several files in memory. `DESIGN.md` says how.
+
+### Step 9: ARM
+**Done for Linux.** `mote build --for arm` makes a program for 64-bit ARM on any system, and the compiler itself runs there. All tests
+pass, and the compilers made on ARM and on a Mac are the same byte for byte.
+
+- **Tested on a real processor** by the checks on GitHub since 2027-01-02, and on an emulated one by `make arm`. Systems with pages
+  larger than 4 KB were not tried. The files are made for pages of up to 64 KB.
+- Arguments are still passed in memory, as on Intel. Registers would be faster.
+- macOS on ARM is missing. It starts only programs that are signed and use its system library, and Mote does neither.
+
 ## 3. Open questions
 
 ### Before step 0
-- The tasks, pass marks, AI models and budget. See section 6 of `STEP0.md`.
+- Whether to change the plan after the two trials. See section 7 of `STEP0.md`.
 
 ### Built one way, but not final
-- **Is a borrow written `ref` or `&`?** The compiler uses `ref`. Section 4 shows both, and part B of
-  step 0 decides. The longer programs exist in one spelling, the more a change costs.
+- **Is a borrow written `ref` or `&`?** The compiler uses `ref`. Section 4 shows both. `&` is only
+  tested if step 0 shows that `ref` is a common obstacle. The longer programs exist in one spelling, the more a change costs.
 
 ### Before step 3
 - **Changing a value in a contract.** `ensures` needs a way to mention the value from before.
@@ -127,7 +159,7 @@ Decide how many may run at once, and whether they share a pool of threads.
   `countChars`. Changing between capital and small letters, and replacing text, are not covered.
 - **Named constants.** There are none, because there are no globals. The compiler writes the numbers of
   its types as plain `7`, which is hard to read. A constant could be allowed without allowing globals.
-- **Syntax for later features.** Permissions, tasks and bitwise operators have none yet.
+- **Syntax for later features.** Tasks and bitwise operators have none yet.
 - Do functions as values (closures) belong in the language? They are natural in JavaScript, but they
   can hold on to borrowed data. Not at first.
 - **Checking one file of a library alone.** Paths start at the folder of the program, so `mote check shop/prices.mt`
@@ -138,9 +170,8 @@ Decide how many may run at once, and whether they share a pool of threads.
 These come from `AGENTIC_AI.md`.
 
 **Purpose**
-- Is Mote for short programs that are run once, or for lasting projects that agents maintain?
-  Recommended: short programs that nobody reviews, first. Limits and strictness matter most there,
-  and the missing libraries matter least. This is not decided.
+- Decided on 2027-01-01: programs for servers and edge devices first, and code by AI agents second.
+- How small is small enough? There are no marks yet for size, memory and time to compile. `MEASUREMENTS.md` shows where Mote is.
 
 **Trust**
 - Who writes the contracts: a person, a second AI, or the same one with a person's approval?
@@ -155,9 +186,9 @@ These come from `AGENTIC_AI.md`.
 ## 4. `ref` or `&`
 
 The documents write borrows as `ref` and `mut ref`. The other candidate is `&` and `&mut`, as in Rust.
-Only the spelling differs: every rule in section 8 of `SYNTAX.md` stays the same. Part B of `STEP0.md`
-compares them, and the language will keep only one. **Recommended:** `ref`, unless AIs do clearly
-better with `&`.
+Only the spelling differs: every rule in section 8 of `SYNTAX.md` stays the same. The
+language will keep only one. **Recommended:** `ref`, unless step 0 shows that AIs have trouble with it
+(`STEP0.md`, section 3).
 
 | | With `ref` (current) | With `&` |
 |---|---|---|

@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "String check(ref String line) {\n    List<String> cs = chars(ref line);\n    mut List<String> stack = [];\n    for (int p = 0; p < cs.length; p++) {\n        String c = copy(ref cs[p]);\n        if (c == \"(\") {\n            add(mut ref stack, \")\");\n        } else if (c == \"[\") {\n            add(mut ref stack, \"]\");\n        } else if (c == \"{\") {\n            add(mut ref stack, \"}\");\n        } else if (c == \")\" || c == \"]\" || c == \"}\") {\n            if (stack.length == 0) {\n                return \"wrong at \" + toString(p + 1);\n            }\n            String top = orStop(removeLast(mut ref stack), \"stack empty\");\n            if (top != c) {\n                return \"wrong at \" + toString(p + 1);\n            }\n        }\n    }\n    if (stack.length == 0) {\n        return \"ok\";\n    }\n    mut String out = \"missing \";\n    for (int i = stack.length - 1; i >= 0; i--) {\n        out += stack[i];\n    }\n    return out;\n}\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> lines = split(ref input, \"\\n\");\n    String first = trim(ref lines[0]);\n    int n = parseInt(ref first)?;\n    for (int i = 1; i <= n; i++) {\n        mut String line = \"\";\n        if (i < lines.length) {\n            line = copy(ref lines[i]);\n        }\n        print(check(ref line));\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.0324,
+    "input": 2,
+    "cache_write": 917,
+    "cache_read": 15280,
+    "output": 1100,
+    "thinking": 591
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

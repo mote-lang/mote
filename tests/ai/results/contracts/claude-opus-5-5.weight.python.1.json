@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print(0)\n        return\n    W = int(data[0])\n    N = int(data[1]) if len(data) > 1 else 0\n    dp = [0] * (W + 1)\n    idx = 2\n    for _ in range(N):\n        if idx + 1 >= len(data) + 1:\n            break\n        w = int(data[idx]); v = int(data[idx + 1]); idx += 2\n        if w > W:\n            continue\n        for c in range(W, w - 1, -1):\n            nv = dp[c - w] + v\n            if nv > dp[c]:\n                dp[c] = nv\n    print(dp[W])\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.017208,
+    "input": 2,
+    "cache_write": 985,
+    "cache_read": 0,
+    "output": 466,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\").split(\"\\n\").map(l => l.replace(/\\r$/, \"\"));\nconst W = parseInt(data[0].trim(), 10);\nconst lines = data.slice(1);\nconst paras: string[][] = [];\nlet curPara: string[] | null = null;\nfor (const l of lines) {\n  const words = l.split(\" \").filter(x => x.length > 0);\n  if (words.length === 0) {\n    curPara = null;\n  } else {\n    if (curPara === null) {\n      curPara = [];\n      paras.push(curPara);\n    }\n    for (const w of words) curPara.push(w);\n  }\n}\nconst outParas: string[] = [];\nfor (const p of paras) {\n  const out: string[] = [];\n  let cur = \"\";\n  for (const w of p) {\n    if (w.length > W) {\n      if (cur.length > 0) {\n        out.push(cur);\n        cur = \"\";\n      }\n      let i = 0;\n      while (w.length - i > W) {\n        out.push(w.substr(i, W));\n        i += W;\n      }\n      cur = w.substring(i);\n      if (cur.length === W) {\n        out.push(cur);\n        cur = \"\";\n      }\n    } else if (cur.length === 0) {\n      cur = w;\n    } else if (cur.length + 1 + w.length <= W) {\n      cur += \" \" + w;\n    } else {\n      out.push(cur);\n      cur = w;\n    }\n  }\n  if (cur.length > 0) out.push(cur);\n  outParas.push(out.join(\"\\n\"));\n}\nif (outParas.length > 0) {\n  process.stdout.write(outParas.join(\"\\n\\n\") + \"\\n\");\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.015554,
+    "input": 2,
+    "cache_write": 1195,
+    "cache_read": 0,
+    "output": 1077,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

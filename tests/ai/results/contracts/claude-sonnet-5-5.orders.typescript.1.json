@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst lines: string[] = fs.readFileSync(0, \"utf8\").split(\"\\n\").map(s => s.trim()).filter(s => s.length > 0);\nconst n = parseInt(lines[0] ?? \"0\", 10);\ninterface C { id: number; name: string; cnt: number; sum: number; max: number }\nconst map = new Map<number, C>();\nconst list: C[] = [];\nfor (let i = 1; i <= n; i++) {\n  const p = lines[i].split(/\\s+/);\n  const c: C = { id: parseInt(p[0], 10), name: p[1], cnt: 0, sum: 0, max: 0 };\n  map.set(c.id, c);\n  list.push(c);\n}\nconst unknown: number[] = [];\nconst seen = new Set<number>();\nlet total = 0;\nfor (let i = n + 1; i < lines.length; i++) {\n  const p = lines[i].split(/\\s+/);\n  const id = parseInt(p[0], 10);\n  const a = parseInt(p[1], 10);\n  const c = map.get(id);\n  if (c) {\n    c.cnt++;\n    c.sum += a;\n    if (a > c.max) c.max = a;\n    total += a;\n  } else if (!seen.has(id)) {\n    seen.add(id);\n    unknown.push(id);\n  }\n}\nlist.sort((a, b) => {\n  if (b.sum !== a.sum) return b.sum - a.sum;\n  if (a.name !== b.name) return a.name < b.name ? -1 : 1;\n  return a.id - b.id;\n});\nconst out: string[] = [];\nfor (const c of list) out.push(`${c.name} ${c.cnt} ${c.sum} ${c.max}`);\nfor (const u of unknown) out.push(`unknown ${u}`);\nout.push(`sum ${total}`);\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.012384,
+    "input": 2,
+    "cache_write": 1235,
+    "cache_read": 0,
+    "output": 744,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "3\n5 bob\n3 bob\n4 al\n5 10\n3 4\n3 6\n4 5\n",
+   "output": "bob 2 10 6\nbob 1 10 10\nal 1 5 5\nsum 25\n"
+  },
+  {
+   "input": "1\n1 x\n99 5\n1 7\n50 3\n99 1\n",
+   "output": "x 1 7 7\nunknown 99\nunknown 50\nsum 7\n"
+  },
+  {
+   "input": "0\n",
+   "output": "sum 0\n"
+  },
+  {
+   "input": "2\n10000 zed\n1 amy\n10000 1000000\n1 1000000\n10000 1000000\n",
+   "output": "zed 2 2000000 1000000\namy 1 1000000 1000000\nsum 3000000\n"
+  },
+  {
+   "input": "2\n1 zed\n2 amy\n1 5\n2 5\n",
+   "output": "amy 1 5 5\nzed 1 5 5\nsum 10\n"
+  },
+  {
+   "input": "3\n1 alice\n2 al\n3 a\n",
+   "output": "a 0 0 0\nal 0 0 0\nalice 0 0 0\nsum 0\n"
+  },
+  {
+   "input": "3\n10 c\n20 b\n30 a\n10 5\n10 9\n10 2\n20 16\n30 1\n",
+   "output": "b 1 16 16\nc 3 16 9\na 1 1 1\nsum 33\n"
+  },
+  {
+   "input": "2\n2 q\n1 p\n3 1\n3 2\n4 5\n",
+   "output": "p 0 0 0\nq 0 0 0\nunknown 3\nunknown 4\nsum 0\n"
+  },
+  {
+   "input": "2\n10 kim\n9 kim\n10 3\n9 6\n10 3\n",
+   "output": "kim 1 6 6\nkim 2 6 3\nsum 12\n"
+  },
+  {
+   "input": "2\n10000 mo\n1 mo\n1 2\n10000 1\n1 1\n",
+   "output": "mo 2 3 2\nmo 1 1 1\nsum 4\n"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"3\\n5 bob\\n3 bob\\n4 al\\n5 10\\n3 4\\n3 6\\n4 5\\n\",\"output\":\"bob 2 10 6\\nbob 1 10 10\\nal 1 5 5\\nsum 25\\n\"},\n{\"input\":\"1\\n1 x\\n99 5\\n1 7\\n50 3\\n99 1\\n\",\"output\":\"x 1 7 7\\nunknown 99\\nunknown 50\\nsum 7\\n\"},\n{\"input\":\"0\\n\",\"output\":\"sum 0\\n\"},\n{\"input\":\"2\\n10000 zed\\n1 amy\\n10000 1000000\\n1 1000000\\n10000 1000000\\n\",\"output\":\"zed 2 2000000 1000000\\namy 1 1000000 1000000\\nsum 3000000\\n\"},\n{\"input\":\"2\\n1 zed\\n2 amy\\n1 5\\n2 5\\n\",\"output\":\"amy 1 5 5\\nzed 1 5 5\\nsum 10\\n\"},\n{\"input\":\"3\\n1 alice\\n2 al\\n3 a\\n\",\"output\":\"a 0 0 0\\nal 0 0 0\\nalice 0 0 0\\nsum 0\\n\"},\n{\"input\":\"3\\n10 c\\n20 b\\n30 a\\n10 5\\n10 9\\n10 2\\n20 16\\n30 1\\n\",\"output\":\"b 1 16 16\\nc 3 16 9\\na 1 1 1\\nsum 33\\n\"},\n{\"input\":\"2\\n2 q\\n1 p\\n3 1\\n3 2\\n4 5\\n\",\"output\":\"p 0 0 0\\nq 0 0 0\\nunknown 3\\nunknown 4\\nsum 0\\n\"},\n{\"input\":\"2\\n10 kim\\n9 kim\\n10 3\\n9 6\\n10 3\\n\",\"output\":\"kim 1 6 6\\nkim 2 6 3\\nsum 12\\n\"},\n{\"input\":\"2\\n10000 mo\\n1 mo\\n1 2\\n10000 1\\n1 1\\n\",\"output\":\"mo 2 3 2\\nmo 1 1 1\\nsum 4\\n\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.025982,
+    "input": 2,
+    "cache_write": 1252,
+    "cache_read": 0,
+    "output": 2097,
+    "thinking": 1393
+   }
+  }
+ ]
+}

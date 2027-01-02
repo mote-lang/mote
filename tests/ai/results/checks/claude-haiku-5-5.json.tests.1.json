@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "json",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "{}",
+   "output": "{}"
+  },
+  {
+   "input": "[]",
+   "output": "[]"
+  },
+  {
+   "input": "{\"a\":{\"b\":[]},\"a\":null}",
+   "output": "{\n  \"a\": {\n    \"b\": []\n  },\n  \"a\": null\n}"
+  },
+  {
+   "input": "  -0  ",
+   "output": "invalid"
+  },
+  {
+   "input": "-123456789012345",
+   "output": "-123456789012345"
+  },
+  {
+   "input": "[-12, 0, true, false]",
+   "output": "[\n  -12,\n  0,\n  true,\n  false\n]"
+  },
+  {
+   "input": "\"a\\b\"",
+   "output": "invalid"
+  },
+  {
+   "input": "   \"x y  z\"   ",
+   "output": "\"x y  z\""
+  },
+  {
+   "input": "{\"k\":012}",
+   "output": "invalid"
+  },
+  {
+   "input": "[[[1]],{\"z\":[{}]}]",
+   "output": "[\n  [\n    [\n      1\n    ]\n  ],\n  {\n    \"z\": [\n      {}\n    ]\n  }\n]"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"{}\",\n    \"output\": \"{}\"\n  },\n  {\n    \"input\": \"[]\",\n    \"output\": \"[]\"\n  },\n  {\n    \"input\": \"{\\\"a\\\":{\\\"b\\\":[]},\\\"a\\\":null}\",\n    \"output\": \"{\\n  \\\"a\\\": {\\n    \\\"b\\\": []\\n  },\\n  \\\"a\\\": null\\n}\"\n  },\n  {\n    \"input\": \"  -0  \",\n    \"output\": \"invalid\"\n  },\n  {\n    \"input\": \"-123456789012345\",\n    \"output\": \"-123456789012345\"\n  },\n  {\n    \"input\": \"[-12, 0, true, false]\",\n    \"output\": \"[\\n  -12,\\n  0,\\n  true,\\n  false\\n]\"\n  },\n  {\n    \"input\": \"\\\"a\\\\b\\\"\",\n    \"output\": \"invalid\"\n  },\n  {\n    \"input\": \"   \\\"x y  z\\\"   \",\n    \"output\": \"\\\"x y  z\\\"\"\n  },\n  {\n    \"input\": \"{\\\"k\\\":012}\",\n    \"output\": \"invalid\"\n  },\n  {\n    \"input\": \"[[[1]],{\\\"z\\\":[{}]}]\",\n    \"output\": \"[\\n  [\\n    [\\n      1\\n    ]\\n  ],\\n  {\\n    \\\"z\\\": [\\n      {}\\n    ]\\n  }\\n]\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001318,
+    "input": 2,
+    "cache_write": 1481,
+    "cache_read": 0,
+    "output": 2044,
+    "thinking": 1603
+   }
+  }
+ ]
+}

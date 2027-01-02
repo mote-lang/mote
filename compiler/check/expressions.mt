@@ -500,6 +500,29 @@ int checkBuiltin(ref syntax.Tree p, mut ref checker.Checker c, int e, int call) 
         int bytes = typing.makeType(mut ref c.types, "List", -1, 4, 0);
         return typing.makeType(mut ref c.types, "Result", -1, bytes, 0);
     }
+    if (slice(f + "   ", 0, 3) == "net") {        // only the library can call these: see checker.libraryMarks
+        if (f == "netTime") { return 2; }
+        int bytes = typing.makeType(mut ref c.types, "List", -1, 4, 0);
+        if (f == "netReady") {
+            int numbers = typing.makeType(mut ref c.types, "List", -1, 1, 0);
+            lent(ref p, mut ref c, e, 0, numbers, "ref", call);
+            argument(ref p, mut ref c, e, 1, 1);
+            return typing.makeType(mut ref c.types, "Result", -1, numbers, 0);
+        }
+        argument(ref p, mut ref c, e, 0, 1);
+        if (f == "netRead") {
+            argument(ref p, mut ref c, e, 1, 1);
+            return typing.makeType(mut ref c.types, "Option", -1, bytes, 0);
+        }
+        if (f == "netWrite") {
+            lent(ref p, mut ref c, e, 1, bytes, "ref", call);
+            argument(ref p, mut ref c, e, 2, 1);
+            return 1;
+        }
+        if (f == "netAccept") { return typing.makeType(mut ref c.types, "Option", -1, 1, 0); }
+        if (f == "netListen") { return typing.makeType(mut ref c.types, "Result", -1, 1, 0); }
+        return 6;
+    }
     if (f == "print") {
         int t = checkSeen(ref p, mut ref c, ref p.exprs[e].items[0], 0, call);
         if (!typing.isCopied(t) && t != 7) {
@@ -740,7 +763,8 @@ int checkCall(ref syntax.Tree p, mut ref checker.Checker c, int e, int want) {
         }
     } else {
         String name = copy(ref p.exprs[e].text);
-        if (name == "print" || name == "readInput" || name == "readBytes" || name == "writeBytes") {
+        if (name == "print" || name == "readInput" || name == "readBytes" || name == "writeBytes"
+            || slice(name + "   ", 0, 3) == "net") {
             if (c.in_contract) {
                 messages.report(mut ref c.errors, p.exprs[e].at, "contract-changes",
                                 "A contract cannot print or read input.", "", ref name);

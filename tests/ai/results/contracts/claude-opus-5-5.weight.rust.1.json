@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read};\n\nfn main() {\n    let mut s = String::new();\n    io::stdin().read_to_string(&mut s).unwrap();\n    let mut it = s.split_ascii_whitespace().map(|x| x.parse::<u64>().unwrap());\n    let w = it.next().unwrap_or(0) as usize;\n    let n = it.next().unwrap_or(0) as usize;\n    let mut dp = vec![0u64; w + 1];\n    for _ in 0..n {\n        let wt = match it.next() { Some(v) => v as usize, None => break };\n        let val = it.next().unwrap_or(0);\n        if wt > w { continue; }\n        let mut c = w;\n        loop {\n            if c < wt { break; }\n            let cand = dp[c - wt] + val;\n            if cand > dp[c] { dp[c] = cand; }\n            if c == 0 { break; }\n            c -= 1;\n        }\n    }\n    println!(\"{}\", dp[w]);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.018036,
+    "input": 2,
+    "cache_write": 1001,
+    "cache_read": 0,
+    "output": 501,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

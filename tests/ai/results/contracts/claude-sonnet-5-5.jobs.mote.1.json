@@ -1,0 +1,54 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    List<String> names = strings.words(ref lines[0]);\n    sort(mut ref names);\n    int n = names.length;\n    mut Map<String, int> idx = Map {};\n    for (int i = 0; i < n; i++) {\n        put(mut ref idx, copy(ref names[i]), i);\n    }\n    mut List<boolean> edge = [];\n    for (int i = 0; i < n * n; i++) {\n        add(mut ref edge, false);\n    }\n    for (int k = 1; k < lines.length; k++) {\n        List<String> w = strings.words(ref lines[k]);\n        if (w.length == 2) {\n            int a = orStop(get(ref idx, ref w[0]), \"unknown job\");\n            int b = orStop(get(ref idx, ref w[1]), \"unknown job\");\n            edge[a * n + b] = true;\n        }\n    }\n    mut List<boolean> done = [];\n    for (int i = 0; i < n; i++) {\n        add(mut ref done, false);\n    }\n    mut String order = \"order:\";\n    mut boolean progress = true;\n    while (progress) {\n        progress = false;\n        for (int i = 0; i < n; i++) {\n            if (!done[i]) {\n                mut boolean ok = true;\n                for (int j = 0; j < n; j++) {\n                    if (edge[j * n + i] && !done[j]) {\n                        ok = false;\n                    }\n                }\n                if (ok) {\n                    done[i] = true;\n                    order += \" \" + names[i];\n                    progress = true;\n                    break;\n                }\n            }\n        }\n    }\n    print(ref order);\n    mut String never = \"never:\";\n    mut boolean any = false;\n    for (int i = 0; i < n; i++) {\n        if (!done[i]) {\n            never += \" \" + names[i];\n            any = true;\n        }\n    }\n    if (any) {\n        print(ref never);\n    }\n    return Ok();\n}\n",
+   "result": "not-built",
+   "errors": "It does not compile:\n```\nmain.mt:7:18: error [not-mutable]: This variable cannot change.\n  source says: \"names\"\n  see also: line 6, column 5\n  fix: Declare it with `mut`.\n\n```",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.022998,
+    "input": 2,
+    "cache_write": 894,
+    "cache_read": 15280,
+    "output": 1789,
+    "thinking": 1106
+   }
+  },
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    mut List<String> names = strings.words(ref lines[0]);\n    sort(mut ref names);\n    int n = names.length;\n    mut Map<String, int> idx = Map {};\n    for (int i = 0; i < n; i++) {\n        put(mut ref idx, copy(ref names[i]), i);\n    }\n    mut List<boolean> edge = [];\n    for (int i = 0; i < n * n; i++) {\n        add(mut ref edge, false);\n    }\n    for (int k = 1; k < lines.length; k++) {\n        List<String> w = strings.words(ref lines[k]);\n        if (w.length == 2) {\n            int a = orStop(get(ref idx, ref w[0]), \"unknown job\");\n            int b = orStop(get(ref idx, ref w[1]), \"unknown job\");\n            edge[a * n + b] = true;\n        }\n    }\n    mut List<boolean> done = [];\n    for (int i = 0; i < n; i++) {\n        add(mut ref done, false);\n    }\n    mut String order = \"order:\";\n    mut boolean progress = true;\n    while (progress) {\n        progress = false;\n        for (int i = 0; i < n; i++) {\n            if (!done[i]) {\n                mut boolean ok = true;\n                for (int j = 0; j < n; j++) {\n                    if (edge[j * n + i] && !done[j]) {\n                        ok = false;\n                    }\n                }\n                if (ok) {\n                    done[i] = true;\n                    order += \" \" + names[i];\n                    progress = true;\n                    break;\n                }\n            }\n        }\n    }\n    print(ref order);\n    mut String never = \"never:\";\n    mut boolean any = false;\n    for (int i = 0; i < n; i++) {\n        if (!done[i]) {\n            never += \" \" + names[i];\n            any = true;\n        }\n    }\n    if (any) {\n        print(ref never);\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.016919,
+    "input": 4,
+    "cache_write": 1876,
+    "cache_read": 16174,
+    "output": 779,
+    "thinking": 56
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(\"\\n\");\nconst q = new Map<string, { p: number; t: number }>();\nlet time = 0;\nconst out: string[] = [];\n\nfor (const raw of lines) {\n  const line = raw.trim();\n  if (line.length === 0) continue;\n  const parts = line.split(/\\s+/);\n  const cmd = parts[0];\n  if (cmd === \"add\") {\n    const name = parts[1];\n    const p = parseInt(parts[2], 10);\n    if (q.has(name)) out.push(\"refused\");\n    else q.set(name, { p, t: time++ });\n  } else if (cmd === \"change\") {\n    const name = parts[1];\n    const p = parseInt(parts[2], 10);\n    const e = q.get(name);\n    if (!e) out.push(\"refused\");\n    else e.p = p;\n  } else if (cmd === \"leave\") {\n    const name = parts[1];\n    if (!q.has(name)) out.push(\"refused\");\n    else q.delete(name);\n  } else if (cmd === \"next\") {\n    let best: string | null = null;\n    let bp = 0, bt = 0;\n    for (const [name, e] of q) {\n      if (best === null || e.p > bp || (e.p === bp && e.t < bt)) {\n        best = name; bp = e.p; bt = e.t;\n      }\n    }\n    if (best === null) out.push(\"nobody\");\n    else { out.push(best); q.delete(best); }\n  }\n}\nout.push(`waiting ${q.size}`);\nprocess.stdout.write(out.join(\"\\n\") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.023176,
+    "input": 2,
+    "cache_write": 1241,
+    "cache_read": 0,
+    "output": 662,
+    "thinking": 49
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

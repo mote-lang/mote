@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst raw = fs.readFileSync(0, \"utf8\");\nlet lines = raw.split(\"\\n\").map(l => l.replace(/\\r$/, \"\"));\nwhile (lines.length > 0 && lines[lines.length - 1] === \"\") lines.pop();\n\nconst trim = (s: string) => s.replace(/^ +| +$/g, \"\");\nconst header = lines[0].split(\"|\").map(trim);\nconst n = header.length;\nconst rows: string[][] = [];\nfor (let i = 1; i < lines.length; i++) {\n  const cells = lines[i].split(\"|\").map(trim);\n  while (cells.length < n) cells.push(\"\");\n  rows.push(cells.slice(0, n));\n}\n\nconst widths: number[] = [];\nconst numeric: boolean[] = [];\nconst re = /^-?\\d+$/;\nfor (let c = 0; c < n; c++) {\n  let w = header[c].length;\n  let any = false, all = true;\n  for (const r of rows) {\n    w = Math.max(w, r[c].length);\n    if (r[c] !== \"\") {\n      any = true;\n      if (!re.test(r[c])) all = false;\n    }\n  }\n  widths.push(w);\n  numeric.push(any && all);\n}\n\nconst out: string[] = [];\nconst fmt = (cells: string[]) =>\n  cells\n    .map((s, c) => (numeric[c] ? s.padStart(widths[c]) : s.padEnd(widths[c])))\n    .join(\"  \")\n    .replace(/ +$/, \"\");\n\nout.push(fmt(header));\nout.push(widths.map(w => \"-\".repeat(w)).join(\"  \").replace(/ +$/, \"\"));\nfor (const r of rows) out.push(fmt(r));\nfor (let c = 0; c < n; c++) {\n  if (!numeric[c]) continue;\n  let sum = 0n;\n  for (const r of rows) if (r[c] !== \"\") sum += BigInt(r[c]);\n  out.push(header[c] + \": \" + sum.toString());\n}\nprocess.stdout.write(out.join(\"\\n\") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.032384,
+    "input": 2,
+    "cache_write": 1292,
+    "cache_read": 0,
+    "output": 1102,
+    "thinking": 187
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

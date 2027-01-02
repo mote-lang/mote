@@ -1,6 +1,7 @@
 # Mote for agentic AI: ideas and concerns
 
-Written 2026-12-30. Serving AI agents is Mote's main purpose. This document collects the ideas and
+Written 2026-12-30. Serving AI agents is Mote's second purpose. It was the first until 2027-01-01, and `DESIGN.md` has
+the goals that now come before it. This document collects the ideas and
 worries behind that choice. It does not plan an implementation. Mote has a compiler now, but
 **permissions, tasks and the sandbox are still ideas**, and nothing here has been tested with AIs.
 
@@ -177,11 +178,9 @@ one using an existing language.** These would test it:
 | Are the limits real? | Deliberate attempts to escape fail | Any success |
 | Do contracts find mistakes? | They catch errors that ordinary tests miss | Agents write contracts that say nothing |
 
-The first question can be tested before Mote exists. The prototype has nearly the same ownership
-rules, so it can stand in for Mote. The test would not be exact, because the prototype lacks
-structs, enums and text, but a poor answer would change everything else in this document. The
-question about contracts can be tested early too, by trying contracts written by AIs on programs known
-to be wrong. Both are part of step 0 in `ROADMAP.md`, and `STEP0.md` has the plan.
+The first two questions can be tested by giving AIs the same tasks in Mote, Rust, Python and TypeScript.
+The one about contracts can be tested by trying contracts written by AIs on programs known to be wrong.
+Both are step 0 in `ROADMAP.md`, and `STEP0.md` has the plan and the first results.
 
 ## Related
 

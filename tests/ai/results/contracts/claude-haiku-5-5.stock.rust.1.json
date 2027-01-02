@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::BTreeMap;\nuse std::io::{self, Read, Write};\n\nstruct Item {\n    delivered: bool,\n    stock: i64,\n    sold: i64,\n    returned: i64,\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n\n    let mut items: BTreeMap<String, Item> = BTreeMap::new();\n    let mut refused: u64 = 0;\n\n    for line in input.lines() {\n        let mut parts = line.split_whitespace();\n        let cmd = match parts.next() {\n            Some(c) => c,\n            None => continue,\n        };\n        let name = match parts.next() {\n            Some(n) => n,\n            None => continue,\n        };\n        let n: i64 = match parts.next().and_then(|s| s.parse().ok()) {\n            Some(v) => v,\n            None => continue,\n        };\n\n        let e = items.entry(name.to_string()).or_insert(Item {\n            delivered: false,\n            stock: 0,\n            sold: 0,\n            returned: 0,\n        });\n\n        match cmd {\n            \"deliver\" => {\n                e.delivered = true;\n                e.stock += n;\n            }\n            \"sell\" => {\n                if e.stock >= n {\n                    e.stock -= n;\n                    e.sold += n;\n                } else {\n                    refused += 1;\n                }\n            }\n            \"return\" => {\n                if e.returned + n <= e.sold {\n                    e.returned += n;\n                    e.stock += n;\n                } else {\n                    refused += 1;\n                }\n            }\n            _ => {}\n        }\n    }\n\n    let mut out = String::new();\n    for (name, e) in &items {\n        if e.delivered {\n            out.push_str(&format!(\"{} {} {}\\n\", name, e.stock, e.sold - e.returned));\n        }\n    }\n    out.push_str(&format!(\"refused {}\\n\", refused));\n\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001192,
+    "input": 2,
+    "cache_write": 1247,
+    "cache_read": 0,
+    "output": 1884,
+    "thinking": 1114
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

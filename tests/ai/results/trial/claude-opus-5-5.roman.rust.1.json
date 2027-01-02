@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::HashMap;\nuse std::io::{self, Read, Write};\n\nfn to_roman(mut n: u32) -> String {\n    let table = [\n        (1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"),\n        (100, \"C\"), (90, \"XC\"), (50, \"L\"), (40, \"XL\"),\n        (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"), (1, \"I\"),\n    ];\n    let mut s = String::new();\n    for &(v, r) in table.iter() {\n        while n >= v {\n            s.push_str(r);\n            n -= v;\n        }\n    }\n    s\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut map: HashMap<String, u32> = HashMap::new();\n    for i in 1..=3999u32 {\n        map.insert(to_roman(i), i);\n    }\n    let mut out = String::new();\n    let mut sum: u64 = 0;\n    for line in input.lines() {\n        let t = line.trim();\n        if t.is_empty() {\n            continue;\n        }\n        let bytes = t.as_bytes();\n        if bytes[0] == b'-' {\n            out.push_str(\"bad\\n\");\n            continue;\n        }\n        if bytes.iter().all(|b| b.is_ascii_digit()) {\n            let stripped = t.trim_start_matches('0');\n            if stripped.is_empty() || stripped.len() > 4 {\n                out.push_str(\"bad\\n\");\n                continue;\n            }\n            let v: u32 = stripped.parse().unwrap();\n            if (1..=3999).contains(&v) {\n                out.push_str(&to_roman(v));\n                out.push('\\n');\n                sum += v as u64;\n            } else {\n                out.push_str(\"bad\\n\");\n            }\n            continue;\n        }\n        if let Some(&v) = map.get(t) {\n            out.push_str(&format!(\"{}\\n\", v));\n            sum += v as u64;\n        } else {\n            out.push_str(\"bad\\n\");\n        }\n    }\n    out.push_str(&format!(\"sum {}\\n\", sum));\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.035072,
+    "input": 2,
+    "cache_write": 1118,
+    "cache_read": 0,
+    "output": 1306,
+    "thinking": 252
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

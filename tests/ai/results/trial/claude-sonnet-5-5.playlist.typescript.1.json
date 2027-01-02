@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst lines = fs.readFileSync(0, \"utf8\").split(\"\\n\");\nconst first = lines[0].trim().split(/\\s+/);\nconst n = parseInt(first[0], 10) || 0;\nlet list: string[] = first.slice(1, 1 + n);\nconst stack: string[][] = [];\nconst out: string[] = [];\n\nfunction show(): string {\n  return list.length === 0 ? \"empty\" : list.join(\" \");\n}\n\nfor (let i = 1; i < lines.length; i++) {\n  const line = lines[i].trim();\n  if (line === \"\") continue;\n  const t = line.split(/\\s+/);\n  const cmd = t[0];\n  const len = list.length;\n  let ok = true;\n  if (cmd === \"insert\") {\n    const p = Number(t[1]);\n    if (!(p >= 1 && p <= len + 1)) ok = false;\n    else {\n      stack.push(list);\n      list = list.slice();\n      list.splice(p - 1, 0, t[2]);\n    }\n  } else if (cmd === \"remove\") {\n    const p = Number(t[1]);\n    if (!(p >= 1 && p <= len)) ok = false;\n    else {\n      stack.push(list);\n      list = list.slice();\n      list.splice(p - 1, 1);\n    }\n  } else if (cmd === \"move\") {\n    const p = Number(t[1]);\n    const q = Number(t[2]);\n    if (!(p >= 1 && p <= len && q >= 1 && q <= len)) ok = false;\n    else {\n      stack.push(list);\n      list = list.slice();\n      const x = list.splice(p - 1, 1)[0];\n      list.splice(q - 1, 0, x);\n    }\n  } else if (cmd === \"reverse\") {\n    const p = Number(t[1]);\n    const q = Number(t[2]);\n    if (!(p >= 1 && q <= len && p <= q)) ok = false;\n    else {\n      stack.push(list);\n      list = list.slice();\n      const seg = list.slice(p - 1, q).reverse();\n      list.splice(p - 1, q - p + 1, ...seg);\n    }\n  } else if (cmd === \"undo\") {\n    if (stack.length === 0) ok = false;\n    else list = stack.pop()!;\n  } else {\n    ok = false;\n  }\n  out.push(ok ? show() : \"invalid\");\n}\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.017028,
+    "input": 2,
+    "cache_write": 1321,
+    "cache_read": 0,
+    "output": 1174,
+    "thinking": 362
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

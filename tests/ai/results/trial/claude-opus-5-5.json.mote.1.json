@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "json",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "struct P {\n    List<byte> b;\n    int pos;\n    List<byte> out;\n}\n\nvoid skipWs(mut ref P p) {\n    while (p.pos < p.b.length) {\n        byte c = p.b[p.pos];\n        if (c == 32 || c == 10 || c == 13) {\n            p.pos += 1;\n        } else {\n            return;\n        }\n    }\n}\n\nvoid newline(mut ref List<byte> out, int n) {\n    add(mut ref out, 10);\n    for (int i = 0; i < n; i++) {\n        add(mut ref out, 32);\n    }\n}\n\nboolean parseString(mut ref P p) {\n    if (p.pos >= p.b.length) {\n        return false;\n    }\n    if (p.b[p.pos] != 34) {\n        return false;\n    }\n    add(mut ref p.out, 34);\n    p.pos += 1;\n    while (true) {\n        if (p.pos >= p.b.length) {\n            return false;\n        }\n        byte c = p.b[p.pos];\n        p.pos += 1;\n        if (c == 34) {\n            add(mut ref p.out, 34);\n            return true;\n        }\n        if (c < 32 || c > 126 || c == 92) {\n            return false;\n        }\n        add(mut ref p.out, c);\n    }\n}\n\nboolean parseNumber(mut ref P p) {\n    mut boolean neg = false;\n    if (p.b[p.pos] == 45) {\n        neg = true;\n        add(mut ref p.out, 45);\n        p.pos += 1;\n    }\n    int start = p.pos;\n    while (p.pos < p.b.length) {\n        byte c = p.b[p.pos];\n        if (c >= 48 && c <= 57) {\n            add(mut ref p.out, c);\n            p.pos += 1;\n        } else {\n            break;\n        }\n    }\n    int n = p.pos - start;\n    if (n == 0 || n > 15) {\n        return false;\n    }\n    if (p.b[start] == 48 && n > 1) {\n        return false;\n    }\n    if (neg && p.b[start] == 48) {\n        return false;\n    }\n    return true;\n}\n\nboolean parseWord(mut ref P p, String w) {\n    List<byte> wb = toBytes(ref w);\n    for (byte x : wb) {\n        if (p.pos >= p.b.length) {\n            return false;\n        }\n        if (p.b[p.pos] != x) {\n            return false;\n        }\n        add(mut ref p.out, x);\n        p.pos += 1;\n    }\n    return true;\n}\n\nboolean parseValue(mut ref P p, int indent) {\n    if (indent > 400) {\n        return false;\n    }\n    skipWs(mut ref p);\n    if (p.pos >= p.b.length) {\n        return false;\n    }\n    byte c = p.b[p.pos];\n    if (c == 123) {\n        p.pos += 1;\n        skipWs(mut ref p);\n        if (p.pos < p.b.length && p.b[p.pos] == 125) {\n            p.pos += 1;\n            add(mut ref p.out, 123);\n            add(mut ref p.out, 125);\n            return true;\n        }\n        add(mut ref p.out, 123);\n        while (true) {\n            newline(mut ref p.out, indent + 2);\n            skipWs(mut ref p);\n            if (!parseString(mut ref p)) {\n                return false;\n            }\n            skipWs(mut ref p);\n            if (p.pos >= p.b.length) {\n                return false;\n            }\n            if (p.b[p.pos] != 58) {\n                return false;\n            }\n            p.pos += 1;\n            add(mut ref p.out, 58);\n            add(mut ref p.out, 32);\n            if (!parseValue(mut ref p, indent + 2)) {\n                return false;\n            }\n            skipWs(mut ref p);\n            if (p.pos >= p.b.length) {\n                return false;\n            }\n            byte d = p.b[p.pos];\n            p.pos += 1;\n            if (d == 44) {\n                add(mut ref p.out, 44);\n            } else if (d == 125) {\n                newline(mut ref p.out, indent);\n                add(mut ref p.out, 125);\n                return true;\n            } else {\n                return false;\n            }\n        }\n    }\n    if (c == 91) {\n        p.pos += 1;\n        skipWs(mut ref p);\n        if (p.pos < p.b.length && p.b[p.pos] == 93) {\n            p.pos += 1;\n            add(mut ref p.out, 91);\n            add(mut ref p.out, 93);\n            return true;\n        }\n        add(mut ref p.out, 91);\n        while (true) {\n            newline(mut ref p.out, indent + 2);\n            if (!parseValue(mut ref p, indent + 2)) {\n                return false;\n            }\n            skipWs(mut ref p);\n            if (p.pos >= p.b.length) {\n                return false;\n            }\n            byte d = p.b[p.pos];\n            p.pos += 1;\n            if (d == 44) {\n                add(mut ref p.out, 44);\n            } else if (d == 93) {\n                newline(mut ref p.out, indent);\n                add(mut ref p.out, 93);\n                return true;\n            } else {\n                return false;\n            }\n        }\n    }\n    if (c == 34) {\n        return parseString(mut ref p);\n    }\n    if (c == 45 || (c >= 48 && c <= 57)) {\n        return parseNumber(mut ref p);\n    }\n    if (c == 116) {\n        return parseWord(mut ref p, \"true\");\n    }\n    if (c == 102) {\n        return parseWord(mut ref p, \"false\");\n    }\n    if (c == 110) {\n        return parseWord(mut ref p, \"null\");\n    }\n    return false;\n}\n\nvoid main() {\n    switch (readBytes()) {\n        case Ok(bytes) -> {\n            mut P p = P { b: bytes, pos: 0, out: [] };\n            if (parseValue(mut ref p, 0)) {\n                skipWs(mut ref p);\n                if (p.pos == p.b.length) {\n                    add(mut ref p.out, 10);\n                    writeBytes(ref p.out);\n                    return;\n                }\n            }\n            print(\"invalid\");\n        }\n        case Fail(m) -> {\n            print(\"invalid\");\n        }\n    }\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.103536,
+    "input": 2,
+    "cache_write": 1244,
+    "cache_read": 15280,
+    "output": 4526,
+    "thinking": 2196
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

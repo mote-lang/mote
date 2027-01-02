@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read, Write};\n\nfn fmt_list(list: &[i64]) -> String {\n    if list.is_empty() {\n        \"empty\".to_string()\n    } else {\n        list.iter()\n            .map(|x| x.to_string())\n            .collect::<Vec<_>>()\n            .join(\" \")\n    }\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut lines = input.lines();\n\n    // Find the first non-empty line: N followed by N numbers.\n    let mut first = \"0\";\n    for l in lines.by_ref() {\n        if !l.trim().is_empty() {\n            first = l;\n            break;\n        }\n    }\n    let mut toks = first.split_whitespace();\n    let n: usize = toks\n        .next()\n        .and_then(|t| t.parse::<usize>().ok())\n        .unwrap_or(0);\n    let mut list: Vec<i64> = toks\n        .take(n)\n        .filter_map(|t| t.parse::<i64>().ok())\n        .collect();\n\n    let mut stack: Vec<Vec<i64>> = Vec::new();\n    let mut out = String::new();\n\n    for line in lines {\n        let parts: Vec<&str> = line.split_whitespace().collect();\n        if parts.is_empty() {\n            continue;\n        }\n        let len = list.len() as i64;\n        let arg = |i: usize| -> Option<i64> {\n            parts.get(i).and_then(|s| s.parse::<i64>().ok())\n        };\n\n        let ok = match parts[0] {\n            \"insert\" => match (arg(1), arg(2)) {\n                (Some(p), Some(x)) if p >= 1 && p <= len + 1 => {\n                    stack.push(list.clone());\n                    list.insert((p - 1) as usize, x);\n                    true\n                }\n                _ => false,\n            },\n            \"remove\" => match arg(1) {\n                Some(p) if p >= 1 && p <= len => {\n                    stack.push(list.clone());\n                    list.remove((p - 1) as usize);\n                    true\n                }\n                _ => false,\n            },\n            \"move\" => match (arg(1), arg(2)) {\n                (Some(p), Some(q)) if p >= 1 && p <= len && q >= 1 && q <= len => {\n                    stack.push(list.clone());\n                    let v = list.remove((p - 1) as usize);\n                    list.insert((q - 1) as usize, v);\n                    true\n                }\n                _ => false,\n            },\n            \"reverse\" => match (arg(1), arg(2)) {\n                (Some(p), Some(q)) if p >= 1 && p <= q && q <= len => {\n                    stack.push(list.clone());\n                    list[(p - 1) as usize..q as usize].reverse();\n                    true\n                }\n                _ => false,\n            },\n            \"undo\" => match stack.pop() {\n                Some(prev) => {\n                    list = prev;\n                    true\n                }\n                None => false,\n            },\n            _ => false,\n        };\n\n        if ok {\n            out.push_str(&fmt_list(&list));\n        } else {\n            out.push_str(\"invalid\");\n        }\n        out.push('\\n');\n    }\n\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001868,
+    "input": 2,
+    "cache_write": 1341,
+    "cache_read": 0,
+    "output": 3199,
+    "thinking": 2020
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

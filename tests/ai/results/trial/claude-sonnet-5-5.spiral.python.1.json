@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print()\n        return\n    r, c = int(data[0]), int(data[1])\n    vals = data[2:2 + r * c]\n    if r == 0 or c == 0:\n        print()\n        return\n    g = [vals[i * c:(i + 1) * c] for i in range(r)]\n    top, bot, left, right = 0, r - 1, 0, c - 1\n    out = []\n    while top <= bot and left <= right:\n        for j in range(left, right + 1):\n            out.append(g[top][j])\n        top += 1\n        for i in range(top, bot + 1):\n            out.append(g[i][right])\n        right -= 1\n        if top <= bot:\n            for j in range(right, left - 1, -1):\n                out.append(g[bot][j])\n            bot -= 1\n        if left <= right:\n            for i in range(bot, top - 1, -1):\n                out.append(g[i][left])\n            left += 1\n    print(\" \".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.0081,
+    "input": 2,
+    "cache_write": 1039,
+    "cache_read": 0,
+    "output": 394,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

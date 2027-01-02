@@ -2,12 +2,12 @@
 
 [![test](https://github.com/mote-lang/mote/actions/workflows/test.yml/badge.svg)](https://github.com/mote-lang/mote/actions/workflows/test.yml)
 
-A programming language for code written by AI agents: strict enough to catch many mistakes
-before running, and limited enough that unreviewed code can do little harm.
+A simple, memory-safe programming language for servers and edge devices. It aims for small programs that need little memory
+and compile fast, without a garbage collector. It is also meant for code written by AI agents.
 
 **Status: early, but it works.** The compiler is written in Mote and compiles itself. Programs can
-have several files, but can only print and read their input. Whether Mote really helps AIs
-[has not been tested yet](docs/STEP0.md).
+have several files, print, read their input, and be a small web server. **Files, tasks and connecting to other servers are still missing**. In a [first small test](docs/STEP0.md), AIs
+wrote correct Mote from its description alone, but needed more tokens than for Rust. Whether Mote really helps them is still open.
 
 ```java
 long total(ref List<Item> items) {      // borrows the list, to read it
@@ -27,13 +27,14 @@ long total(ref List<Item> items) {      // borrows the list, to read it
 | How programs are written | [Syntax](docs/SYNTAX.md). Section 2 shows the language on one page |
 | Why the language is the way it is | [Design](docs/DESIGN.md) |
 | What happens next, and what is undecided | [Roadmap](docs/ROADMAP.md) |
+| How small and fast it is, next to Rust, Go and C | [Measurements](docs/MEASUREMENTS.md) |
 | How the idea will be tested with AIs | [Step 0](docs/STEP0.md) |
 | How to download or build the compiler | [Building](docs/BUILDING.md) |
 | How the compiler should work, and what exists | [Compiler](docs/COMPILER.md) |
 
 ## Install
 
-Mote runs on macOS and Linux, on 64-bit Intel processors. It needs nothing else: no C compiler and no libraries.
+Mote runs on macOS with a 64-bit Intel processor, and on Linux with 64-bit Intel or ARM. It needs nothing else: no C compiler and no libraries.
 Download the package for your system from the [releases](https://github.com/mote-lang/mote/releases), then:
 
 ```sh
@@ -54,6 +55,9 @@ git clone https://github.com/mote-lang/mote.git
 cd mote
 make                              # builds the compiler with an older copy of itself
 bin/mote run tests/run/items.mt   # compiles and runs a program, with limits on time and memory
+echo 'void main() { print("hi"); }' | bin/mote run -   # the same without any file
+bin/mote build --for arm tests/run/items.mt -o items   # a program for another system, here Linux on ARM
+bin/mote session                  # keeps several files in memory, until you save them: type `help`
 bin/mote check --json file.mt     # only looks for mistakes
 bin/mote outline std/strings      # shows what a file or a part of the library offers
 make test

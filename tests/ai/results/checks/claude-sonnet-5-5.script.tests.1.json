@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "script",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "let x = 1;\nfn f() { return x; }\nfn g() { let x = 5; return f() + x; }\nprint g();\nif true { let x = 2; x = x + 1; print x; }\nprint x;\n",
+   "output": "6\n3\n1\n"
+  },
+  {
+   "input": "fn f() { return y; }\nfn g() { let y = 1; return f(); }\nprint 1;\nprint g();\nprint 2;\n",
+   "output": "1\nerror: name\n"
+  },
+  {
+   "input": "print -7 / 2;\nprint -7 % 2;\nprint 7 / -2;\nprint 7 % -2;\nprint 5 / 0;\nprint 9;\n",
+   "output": "-3\n-1\n-3\n1\nerror: zero\n"
+  },
+  {
+   "input": "let a = [1];\nprint pop(a);\nprint pop(a);\nprint 3;\n",
+   "output": "1\nerror: index\n"
+  },
+  {
+   "input": "fn f() { return 1; }\nprint 4;\nprint f(1 / 0);\n",
+   "output": "4\nerror: arguments\n"
+  },
+  {
+   "input": "print 4;\nprint nofn(1 / 0);\n",
+   "output": "4\nerror: name\n"
+  },
+  {
+   "input": "print true + (1 / 0);\n",
+   "output": "error: zero\n"
+  },
+  {
+   "input": "print \"abc\"[1];\nprint \"b\" > \"abc\";\nprint str([1, \"a\", [true]]) + \"!\";\nprint [1] == [1];\nlet a = [1];\nprint a == a;\nprint 1 == \"1\";\nprint \"abc\"[3];\n",
+   "output": "b\ntrue\n[1, \"a\", [true]]!\nfalse\ntrue\nfalse\nerror: index\n"
+  },
+  {
+   "input": "fn fib(n) { if n < 2 { return n; } return fib(n - 1) + fib(n - 2); }\nlet i = 0;\nlet r = [];\nwhile i < 10 { push(r, fib(i)); i = i + 1; }\nprint r;\nlet l = [r, r];\nl[1][0] = 99;\nprint l[0][0];\nprint len(l);\n",
+   "output": "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\n99\n2\n"
+  },
+  {
+   "input": "fn f() { let a = 1; }\nprint f();\nprint false && 1;\nprint -2 - -3;\nprint 1 || missing;\n",
+   "output": "0\nfalse\n1\nerror: type\n"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"let x = 1;\\nfn f() { return x; }\\nfn g() { let x = 5; return f() + x; }\\nprint g();\\nif true { let x = 2; x = x + 1; print x; }\\nprint x;\\n\",\"output\":\"6\\n3\\n1\\n\"},\n{\"input\":\"fn f() { return y; }\\nfn g() { let y = 1; return f(); }\\nprint 1;\\nprint g();\\nprint 2;\\n\",\"output\":\"1\\nerror: name\\n\"},\n{\"input\":\"print -7 / 2;\\nprint -7 % 2;\\nprint 7 / -2;\\nprint 7 % -2;\\nprint 5 / 0;\\nprint 9;\\n\",\"output\":\"-3\\n-1\\n-3\\n1\\nerror: zero\\n\"},\n{\"input\":\"let a = [1];\\nprint pop(a);\\nprint pop(a);\\nprint 3;\\n\",\"output\":\"1\\nerror: index\\n\"},\n{\"input\":\"fn f() { return 1; }\\nprint 4;\\nprint f(1 / 0);\\n\",\"output\":\"4\\nerror: arguments\\n\"},\n{\"input\":\"print 4;\\nprint nofn(1 / 0);\\n\",\"output\":\"4\\nerror: name\\n\"},\n{\"input\":\"print true + (1 / 0);\\n\",\"output\":\"error: zero\\n\"},\n{\"input\":\"print \\\"abc\\\"[1];\\nprint \\\"b\\\" > \\\"abc\\\";\\nprint str([1, \\\"a\\\", [true]]) + \\\"!\\\";\\nprint [1] == [1];\\nlet a = [1];\\nprint a == a;\\nprint 1 == \\\"1\\\";\\nprint \\\"abc\\\"[3];\\n\",\"output\":\"b\\ntrue\\n[1, \\\"a\\\", [true]]!\\nfalse\\ntrue\\nfalse\\nerror: index\\n\"},\n{\"input\":\"fn fib(n) { if n < 2 { return n; } return fib(n - 1) + fib(n - 2); }\\nlet i = 0;\\nlet r = [];\\nwhile i < 10 { push(r, fib(i)); i = i + 1; }\\nprint r;\\nlet l = [r, r];\\nl[1][0] = 99;\\nprint l[0][0];\\nprint len(l);\\n\",\"output\":\"[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\\n99\\n2\\n\"},\n{\"input\":\"fn f() { let a = 1; }\\nprint f();\\nprint false && 1;\\nprint -2 - -3;\\nprint 1 || missing;\\n\",\"output\":\"0\\nfalse\\n1\\nerror: type\\n\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.031496,
+    "input": 2,
+    "cache_write": 2698,
+    "cache_read": 0,
+    "output": 2070,
+    "thinking": 1197
+   }
+  }
+ ]
+}

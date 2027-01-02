@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "common",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst tok = fs.readFileSync(0, \"utf8\").split(/\\s+/).filter(s => s.length > 0).map(Number);\nlet p = 0;\nconst n = p < tok.length ? tok[p++] : 0;\nconst a: number[] = [];\nfor (let k = 0; k < n; k++) a.push(tok[p++]);\nconst m = p < tok.length ? tok[p++] : 0;\nconst b: number[] = [];\nfor (let k = 0; k < m; k++) b.push(tok[p++]);\n\nconst dp: number[][] = [];\nfor (let i = 0; i <= n; i++) dp.push(new Array(m + 1).fill(0));\nfor (let i = n - 1; i >= 0; i--) {\n  for (let j = m - 1; j >= 0; j--) {\n    if (a[i] === b[j]) dp[i][j] = dp[i + 1][j + 1] + 1;\n    else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);\n  }\n}\n\nconst res: number[] = [];\nlet i = 0, j = 0, L = dp[0][0];\nwhile (L > 0) {\n  let found = false;\n  for (let ii = i; ii < n && !found; ii++) {\n    let jj = j;\n    while (jj < m && b[jj] !== a[ii]) jj++;\n    if (jj < m && dp[ii + 1][jj + 1] === L - 1) {\n      res.push(a[ii]);\n      i = ii + 1;\n      j = jj + 1;\n      L--;\n      found = true;\n    }\n  }\n  if (!found) break;\n}\n\nconsole.log(String(res.length));\nconsole.log(res.length === 0 ? \"empty\" : res.join(\" \"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.036964,
+    "input": 2,
+    "cache_write": 1072,
+    "cache_read": 0,
+    "output": 1419,
+    "thinking": 403
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

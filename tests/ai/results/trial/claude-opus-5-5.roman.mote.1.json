@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nString toRoman(int n0) {\n    List<int> vals = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];\n    List<String> syms = [\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"];\n    mut int n = n0;\n    mut String s = \"\";\n    for (int i = 0; i < 13; i++) {\n        while (n >= vals[i]) {\n            s += syms[i];\n            n -= vals[i];\n        }\n    }\n    return s;\n}\n\nResult<void> main() {\n    mut Map<String, int> roman = Map {};\n    for (int i = 1; i <= 3999; i++) {\n        put(mut ref roman, toRoman(i), i);\n    }\n    String text = readInput()?;\n    List<String> all = strings.lines(ref text);\n    mut long sum = 0;\n    for (ref String raw : all) {\n        String line = trim(ref raw);\n        if (countBytes(ref line) == 0) {\n            continue;\n        }\n        String first = slice(ref line, 0, 1);\n        boolean isNum = first == \"-\" || (first >= \"0\" && first <= \"9\");\n        if (isNum) {\n            switch (parseLong(ref line)) {\n                case Ok(v) -> {\n                    if (v >= 1 && v <= 3999) {\n                        print(toRoman(toInt(v)));\n                        sum += v;\n                    } else {\n                        print(\"bad\");\n                    }\n                }\n                case Fail(m) -> { print(\"bad\"); }\n            }\n        } else {\n            switch (ref roman[line]) {\n                case Some(v) -> {\n                    print(v);\n                    sum += v;\n                }\n                case None -> { print(\"bad\"); }\n            }\n        }\n    }\n    print(\"sum \" + toString(sum));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.04252,
+    "input": 2,
+    "cache_write": 927,
+    "cache_read": 15280,
+    "output": 1602,
+    "thinking": 773
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        print(0)\n        return\n    W = int(data[0])\n    n = int(data[1]) if len(data) > 1 else 0\n    items = []\n    idx = 2\n    for _ in range(n):\n        if idx + 1 >= len(data):\n            break\n        w = int(data[idx])\n        v = int(data[idx + 1])\n        items.append((w, v))\n        idx += 2\n\n    # dp[c] = best value achievable with total weight at most c\n    dp = [0] * (W + 1)\n    for w, v in items:\n        if w > W:\n            continue\n        # iterate capacities downward so each item is used at most once\n        for c in range(W, w - 1, -1):\n            cand = dp[c - w] + v\n            if cand > dp[c]:\n                dp[c] = cand\n\n    print(dp[W])\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000468,
+    "input": 2,
+    "cache_write": 1008,
+    "cache_read": 0,
+    "output": 533,
+    "thinking": 127
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

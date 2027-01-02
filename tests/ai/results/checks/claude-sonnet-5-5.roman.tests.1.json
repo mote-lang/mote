@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "1\n0\n-1\n3999\n4000",
+   "output": "I\nbad\nbad\nMMMCMXCIX\nbad\nsum 4000"
+  },
+  {
+   "input": "4\n9\n40\n90\n400\n900",
+   "output": "IV\nIX\nXL\nXC\nCD\nCM\nsum 1443"
+  },
+  {
+   "input": "IV\nIX\nXL\nXC\nCD\nCM",
+   "output": "4\n9\n40\n90\n400\n900\nsum 1443"
+  },
+  {
+   "input": "VX\nIL\nIM\nVV\nXXXX\nMMMM\nIXI\nCMD\nXCX\nIIV",
+   "output": "bad\nbad\nbad\nbad\nbad\nbad\nbad\nbad\nbad\nbad\nsum 0"
+  },
+  {
+   "input": "MMMDCCCLXXXVIII\n3888",
+   "output": "3888\nMMMDCCCLXXXVIII\nsum 7776"
+  },
+  {
+   "input": "1994\n2024\n444\n49\n58",
+   "output": "MCMXCIV\nMMXXIV\nCDXLIV\nXLIX\nLVIII\nsum 4569"
+  },
+  {
+   "input": "MMMM\nMMM\nM\nDCCC\nLXXX\nIII",
+   "output": "bad\n3000\n1000\n800\n80\n3\nsum 4883"
+  },
+  {
+   "input": "0",
+   "output": "bad\nsum 0"
+  },
+  {
+   "input": "-3999\n99999\nXCIX\n99",
+   "output": "bad\nbad\n99\nXCIX\nsum 198"
+  },
+  {
+   "input": "XIX\n19\nXXIV\n24",
+   "output": "19\nXIX\n24\nXXIV\nsum 86"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"1\\n0\\n-1\\n3999\\n4000\",\"output\":\"I\\nbad\\nbad\\nMMMCMXCIX\\nbad\\nsum 4000\"},\n{\"input\":\"4\\n9\\n40\\n90\\n400\\n900\",\"output\":\"IV\\nIX\\nXL\\nXC\\nCD\\nCM\\nsum 1443\"},\n{\"input\":\"IV\\nIX\\nXL\\nXC\\nCD\\nCM\",\"output\":\"4\\n9\\n40\\n90\\n400\\n900\\nsum 1443\"},\n{\"input\":\"VX\\nIL\\nIM\\nVV\\nXXXX\\nMMMM\\nIXI\\nCMD\\nXCX\\nIIV\",\"output\":\"bad\\nbad\\nbad\\nbad\\nbad\\nbad\\nbad\\nbad\\nbad\\nbad\\nsum 0\"},\n{\"input\":\"MMMDCCCLXXXVIII\\n3888\",\"output\":\"3888\\nMMMDCCCLXXXVIII\\nsum 7776\"},\n{\"input\":\"1994\\n2024\\n444\\n49\\n58\",\"output\":\"MCMXCIV\\nMMXXIV\\nCDXLIV\\nXLIX\\nLVIII\\nsum 4569\"},\n{\"input\":\"MMMM\\nMMM\\nM\\nDCCC\\nLXXX\\nIII\",\"output\":\"bad\\n3000\\n1000\\n800\\n80\\n3\\nsum 4883\"},\n{\"input\":\"0\",\"output\":\"bad\\nsum 0\"},\n{\"input\":\"-3999\\n99999\\nXCIX\\n99\",\"output\":\"bad\\nbad\\n99\\nXCIX\\nsum 198\"},\n{\"input\":\"XIX\\n19\\nXXIV\\n24\",\"output\":\"19\\nXIX\\n24\\nXXIV\\nsum 86\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01985,
+    "input": 2,
+    "cache_write": 1144,
+    "cache_read": 0,
+    "output": 1527,
+    "thinking": 934
+   }
+  }
+ ]
+}

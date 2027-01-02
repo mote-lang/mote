@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst tokens: string[] = fs.readFileSync(0, \"utf8\").split(/\\s+/).filter(s => s.length > 0);\nlet p = 0;\nconst W = parseInt(tokens[p++] ?? \"0\", 10);\nconst N = parseInt(tokens[p++] ?? \"0\", 10);\nconst dp: number[] = new Array<number>(W + 1).fill(0);\nfor (let i = 0; i < N; i++) {\n  const wt = parseInt(tokens[p++] ?? \"0\", 10);\n  const val = parseInt(tokens[p++] ?? \"0\", 10);\n  for (let w = W; w >= wt; w--) {\n    const c = dp[w - wt] + val;\n    if (c > dp[w]) dp[w] = c;\n  }\n}\nconsole.log(String(dp[W]));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.008966,
+    "input": 2,
+    "cache_write": 1008,
+    "cache_read": 0,
+    "output": 493,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

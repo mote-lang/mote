@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys, re\n\ndef to_roman(n):\n    vals = [(1000,'M'),(900,'CM'),(500,'D'),(400,'CD'),(100,'C'),(90,'XC'),\n            (50,'L'),(40,'XL'),(10,'X'),(9,'IX'),(5,'V'),(4,'IV'),(1,'I')]\n    r = []\n    for v, s in vals:\n        while n >= v:\n            r.append(s)\n            n -= v\n    return ''.join(r)\n\ndef from_roman(w):\n    m = {'I':1,'V':5,'X':10,'L':50,'C':100,'D':500,'M':1000}\n    if not w or any(c not in m for c in w):\n        return None\n    t = 0\n    for i, c in enumerate(w):\n        v = m[c]\n        if i + 1 < len(w) and m[w[i+1]] > v:\n            t -= v\n        else:\n            t += v\n    if 1 <= t <= 3999 and to_roman(t) == w:\n        return t\n    return None\n\nout = []\ntotal = 0\nfor line in sys.stdin.read().split('\\n'):\n    line = line.strip()\n    if not line:\n        continue\n    if re.fullmatch(r'-?[0-9]+', line):\n        n = int(line)\n        if 1 <= n <= 3999:\n            out.append(to_roman(n))\n            total += n\n        else:\n            out.append('bad')\n    else:\n        v = from_roman(line)\n        if v is None:\n            out.append('bad')\n        else:\n            out.append(str(v))\n            total += v\nout.append('sum %d' % total)\nprint('\\n'.join(out))\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.014066,
+    "input": 2,
+    "cache_write": 1103,
+    "cache_read": 0,
+    "output": 965,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

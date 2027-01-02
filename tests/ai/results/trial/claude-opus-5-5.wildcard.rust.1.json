@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read, Write};\n\nfn matches(p: &[u8], t: &[u8]) -> bool {\n    let (mut i, mut j) = (0usize, 0usize);\n    let mut star: Option<usize> = None;\n    let mut mark = 0usize;\n    while j < t.len() {\n        if i < p.len() && (p[i] == b'?' || p[i] == t[j]) {\n            i += 1;\n            j += 1;\n        } else if i < p.len() && p[i] == b'*' {\n            star = Some(i);\n            mark = j;\n            i += 1;\n        } else if let Some(s) = star {\n            i = s + 1;\n            mark += 1;\n            j = mark;\n        } else {\n            return false;\n        }\n    }\n    while i < p.len() && p[i] == b'*' {\n        i += 1;\n    }\n    i == p.len()\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut out = String::new();\n    let mut count = 0u64;\n    for line in input.lines() {\n        let line = line.trim_end_matches('\\r');\n        if line.is_empty() {\n            continue;\n        }\n        let (p, t) = match line.find(' ') {\n            Some(k) => (&line[..k], &line[k + 1..]),\n            None => (line, \"\"),\n        };\n        if matches(p.as_bytes(), t.as_bytes()) {\n            count += 1;\n            out.push_str(\"yes\\n\");\n        } else {\n            out.push_str(\"no\\n\");\n        }\n    }\n    out.push_str(&format!(\"matches {}\\n\", count));\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.022024,
+    "input": 2,
+    "cache_write": 1037,
+    "cache_read": 0,
+    "output": 686,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

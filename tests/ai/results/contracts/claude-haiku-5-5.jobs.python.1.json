@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\nimport heapq\n\n\ndef main():\n    data = sys.stdin.read().split(\"\\n\")\n    # First non-empty line holds the job names.\n    idx = 0\n    while idx < len(data) and not data[idx].strip():\n        idx += 1\n    if idx >= len(data):\n        print(\"order:\")\n        return\n    jobs = data[idx].split()\n    idx += 1\n\n    nodes = set(jobs)\n    succ = {}\n    indeg = {}\n    for j in nodes:\n        succ[j] = set()\n        indeg[j] = 0\n\n    edges = set()\n    for line in data[idx:]:\n        parts = line.split()\n        if len(parts) < 2:\n            continue\n        a, b = parts[0], parts[1]\n        if a not in succ:\n            succ[a] = set()\n            indeg[a] = 0\n            nodes.add(a)\n        if b not in succ:\n            succ[b] = set()\n            indeg[b] = 0\n            nodes.add(b)\n        if (a, b) not in edges:\n            edges.add((a, b))\n            succ[a].add(b)\n            indeg[b] += 1\n\n    heap = [j for j in nodes if indeg[j] == 0]\n    heapq.heapify(heap)\n    done = set()\n    order = []\n    while heap:\n        j = heapq.heappop(heap)\n        if j in done:\n            continue\n        done.add(j)\n        order.append(j)\n        for s in succ[j]:\n            indeg[s] -= 1\n            if indeg[s] == 0:\n                heapq.heappush(heap, s)\n\n    out = [\"order:\" + \"\".join(\" \" + x for x in order)]\n    remaining = sorted(n for n in nodes if n not in done)\n    if remaining:\n        out.append(\"never:\" + \"\".join(\" \" + x for x in remaining))\n    print(\"\\n\".join(out))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.00096,
+    "input": 2,
+    "cache_write": 1089,
+    "cache_read": 0,
+    "output": 1484,
+    "thinking": 748
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

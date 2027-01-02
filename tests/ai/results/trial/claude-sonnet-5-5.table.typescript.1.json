@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst text = fs.readFileSync(0, \"utf8\");\nlet lines = text.split(\"\\n\").map((l) => l.replace(/\\r$/, \"\"));\nwhile (lines.length > 0 && lines[lines.length - 1] === \"\") lines.pop();\nif (lines.length > 0) {\n  const header = lines[0].split(\"|\").map((c) => c.trim());\n  const n = header.length;\n  const rows: string[][] = [];\n  for (let i = 1; i < lines.length; i++) {\n    const cells = lines[i].split(\"|\").map((c) => c.trim());\n    while (cells.length < n) cells.push(\"\");\n    rows.push(cells);\n  }\n  const width: number[] = [];\n  const numeric: boolean[] = [];\n  for (let j = 0; j < n; j++) {\n    let w = header[j].length;\n    let any = false;\n    let ok = true;\n    for (const r of rows) {\n      const c = r[j];\n      if (c.length > w) w = c.length;\n      if (c !== \"\") {\n        any = true;\n        if (!/^-?\\d+$/.test(c)) ok = false;\n      }\n    }\n    width.push(w);\n    numeric.push(any && ok);\n  }\n  const fmt = (cells: string[]): string =>\n    cells\n      .map((c, j) => (numeric[j] ? c.padStart(width[j]) : c.padEnd(width[j])))\n      .join(\"  \")\n      .replace(/ +$/, \"\");\n  const out: string[] = [];\n  out.push(fmt(header));\n  out.push(fmt(width.map((w) => \"-\".repeat(w))));\n  for (const r of rows) out.push(fmt(r));\n  for (let j = 0; j < n; j++) {\n    if (numeric[j]) {\n      let s = 0n;\n      for (const r of rows) if (r[j] !== \"\") s += BigInt(r[j]);\n      out.push(header[j] + \": \" + s.toString());\n    }\n  }\n  console.log(out.join(\"\\n\"));\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.013928,
+    "input": 2,
+    "cache_write": 1296,
+    "cache_read": 0,
+    "output": 874,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

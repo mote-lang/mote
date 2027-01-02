@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(/\\r?\\n/);\n\ninterface Item { stock: number; net: number; delivered: boolean; }\nconst items = new Map<string, Item>();\nlet refused = 0;\n\nfor (const raw of lines) {\n  const line = raw.trim();\n  if (line.length === 0) continue;\n  const parts = line.split(/\\s+/);\n  if (parts.length < 3) continue;\n  const [op, name, nStr] = parts;\n  const n = parseInt(nStr, 10);\n  let it = items.get(name);\n  if (!it) {\n    it = { stock: 0, net: 0, delivered: false };\n    items.set(name, it);\n  }\n  if (op === \"deliver\") {\n    it.stock += n;\n    it.delivered = true;\n  } else if (op === \"sell\") {\n    if (it.stock < n) refused++;\n    else { it.stock -= n; it.net += n; }\n  } else if (op === \"return\") {\n    if (n > it.net) refused++;\n    else { it.stock += n; it.net -= n; }\n  }\n}\n\nconst names = [...items.keys()].filter(k => items.get(k)!.delivered).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));\nconst out: string[] = [];\nfor (const k of names) {\n  const it = items.get(k)!;\n  out.push(`${k} ${it.stock} ${it.net}`);\n}\nout.push(`refused ${refused}`);\nprocess.stdout.write(out.join(\"\\n\") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.028124,
+    "input": 2,
+    "cache_write": 1227,
+    "cache_read": 0,
+    "output": 915,
+    "thinking": 142
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

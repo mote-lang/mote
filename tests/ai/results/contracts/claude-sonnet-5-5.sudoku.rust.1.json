@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn solve(g: &mut [u8; 81], r: &mut [u16; 9], c: &mut [u16; 9], b: &mut [u16; 9]) -> bool {\n    let mut best = 100usize;\n    let mut bi = 0;\n    let mut bm = 0u16;\n    for i in 0..81 {\n        if g[i] == 0 {\n            let (y, x) = (i / 9, i % 9);\n            let used = r[y] | c[x] | b[y / 3 * 3 + x / 3];\n            let m = !used & 0x1ff;\n            let n = m.count_ones() as usize;\n            if n < best {\n                best = n;\n                bi = i;\n                bm = m;\n                if n == 0 {\n                    return false;\n                }\n            }\n        }\n    }\n    if best == 100 {\n        return true;\n    }\n    let (y, x) = (bi / 9, bi % 9);\n    let bx = y / 3 * 3 + x / 3;\n    for d in 0..9 {\n        if bm & (1 << d) != 0 {\n            g[bi] = d as u8 + 1;\n            r[y] |= 1 << d;\n            c[x] |= 1 << d;\n            b[bx] |= 1 << d;\n            if solve(g, r, c, b) {\n                return true;\n            }\n            r[y] &= !(1 << d);\n            c[x] &= !(1 << d);\n            b[bx] &= !(1 << d);\n            g[bi] = 0;\n        }\n    }\n    false\n}\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let ch: Vec<char> = s.chars().filter(|c| !c.is_whitespace()).collect();\n    if ch.len() < 81 {\n        println!(\"none\");\n        return;\n    }\n    let mut g = [0u8; 81];\n    let mut r = [0u16; 9];\n    let mut c = [0u16; 9];\n    let mut b = [0u16; 9];\n    for i in 0..81 {\n        let c_ = ch[i];\n        if c_ >= '1' && c_ <= '9' {\n            let d = c_ as u8 - b'1';\n            let (y, x) = (i / 9, i % 9);\n            let bx = y / 3 * 3 + x / 3;\n            let m = 1u16 << d;\n            if (r[y] | c[x] | b[bx]) & m != 0 {\n                println!(\"none\");\n                return;\n            }\n            r[y] |= m;\n            c[x] |= m;\n            b[bx] |= m;\n            g[i] = d + 1;\n        }\n    }\n    if solve(&mut g, &mut r, &mut c, &mut b) {\n        let mut o = String::new();\n        for y in 0..9 {\n            for x in 0..9 {\n                o.push((b'0' + g[y * 9 + x]) as char);\n            }\n            o.push('\\n');\n        }\n        print!(\"{}\", o);\n    } else {\n        println!(\"none\");\n    }\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.015666,
+    "input": 2,
+    "cache_write": 1168,
+    "cache_read": 0,
+    "output": 1099,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

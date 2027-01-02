@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import { readFileSync } from \"node:fs\";\n\nconst data = readFileSync(0, \"utf8\");\nconst lines = data.split(\"\\n\").map((l) => l.replace(/\\r$/, \"\"));\n\nconst jobNames: string[] = (lines[0] ?? \"\")\n  .trim()\n  .split(/\\s+/)\n  .filter((s) => s.length > 0);\n\nconst jobs = Array.from(new Set(jobNames));\nconst jobSet = new Set<string>(jobs);\n\nconst succ = new Map<string, Set<string>>();\nconst indeg = new Map<string, number>();\nfor (const j of jobs) {\n  succ.set(j, new Set<string>());\n  indeg.set(j, 0);\n}\n\nfor (let i = 1; i < lines.length; i++) {\n  const parts = lines[i].trim().split(/\\s+/).filter((s) => s.length > 0);\n  if (parts.length < 2) continue;\n  const a = parts[0];\n  const b = parts[1];\n  if (!jobSet.has(a) || !jobSet.has(b)) continue;\n  const sa = succ.get(a) as Set<string>;\n  if (!sa.has(b)) {\n    sa.add(b);\n    indeg.set(b, (indeg.get(b) as number) + 1);\n  }\n}\n\nconst done = new Set<string>();\nconst order: string[] = [];\n\nwhile (true) {\n  let chosen: string | null = null;\n  for (const j of jobs) {\n    if (done.has(j)) continue;\n    if ((indeg.get(j) as number) !== 0) continue;\n    if (chosen === null || j < chosen) chosen = j;\n  }\n  if (chosen === null) break;\n  done.add(chosen);\n  order.push(chosen);\n  for (const s of succ.get(chosen) as Set<string>) {\n    indeg.set(s, (indeg.get(s) as number) - 1);\n  }\n}\n\nconst never = jobs.filter((j) => !done.has(j)).sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));\n\nlet out = \"order:\";\nfor (const j of order) out += \" \" + j;\nout += \"\\n\";\nif (never.length > 0) {\n  out += \"never:\";\n  for (const j of never) out += \" \" + j;\n  out += \"\\n\";\n}\nprocess.stdout.write(out);\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001191,
+    "input": 2,
+    "cache_write": 1110,
+    "cache_read": 0,
+    "output": 1937,
+    "thinking": 1067
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

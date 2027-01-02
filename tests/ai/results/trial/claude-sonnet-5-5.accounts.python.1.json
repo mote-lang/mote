@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    accts = {}\n    out = []\n    lines = sys.stdin.read().split(\"\\n\")\n    n = 0\n    for line in lines:\n        if line.strip() == \"\":\n            continue\n        n += 1\n        p = line.split()\n        ok = False\n        try:\n            c = p[0]\n            if c == \"open\":\n                name, amt = p[1], int(p[2])\n                if name not in accts:\n                    accts[name] = amt\n                    ok = True\n            elif c == \"deposit\":\n                name, amt = p[1], int(p[2])\n                if name in accts:\n                    accts[name] += amt\n                    ok = True\n            elif c == \"transfer\":\n                f, t, amt = p[1], p[2], int(p[3])\n                if f in accts and t in accts and accts[f] >= amt:\n                    if f != t:\n                        accts[f] -= amt\n                        accts[t] += amt\n                    ok = True\n            elif c == \"close\":\n                a, t = p[1], p[2]\n                if a in accts and t in accts and a != t:\n                    accts[t] += accts.pop(a)\n                    ok = True\n        except (IndexError, ValueError):\n            ok = False\n        if not ok:\n            out.append(\"line %d refused\" % n)\n    for k in sorted(accts):\n        out.append(\"%s %d\" % (k, accts[k]))\n    out.append(\"total %d\" % sum(accts.values()))\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.011318,
+    "input": 2,
+    "cache_write": 1271,
+    "cache_read": 0,
+    "output": 623,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

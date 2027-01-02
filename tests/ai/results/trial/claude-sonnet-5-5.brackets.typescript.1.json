@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\").split(\"\\n\");\nconst n = parseInt(data[0].trim(), 10) || 0;\nconst pairs: Record<string, string> = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\nconst close: Record<string, string> = { \"(\": \")\", \"[\": \"]\", \"{\": \"}\" };\nconst out: string[] = [];\nfor (let i = 1; i <= n; i++) {\n  let line = data[i] ?? \"\";\n  if (line.endsWith(\"\\r\")) line = line.slice(0, -1);\n  const st: string[] = [];\n  let wrong = -1;\n  for (let j = 0; j < line.length; j++) {\n    const c = line[j];\n    if (c === \"(\" || c === \"[\" || c === \"{\") st.push(c);\n    else if (c === \")\" || c === \"]\" || c === \"}\") {\n      if (st.length === 0 || st[st.length - 1] !== pairs[c]) {\n        wrong = j + 1;\n        break;\n      }\n      st.pop();\n    }\n  }\n  if (wrong > 0) out.push(\"wrong at \" + wrong);\n  else if (st.length > 0) out.push(\"missing \" + st.reverse().map((c) => close[c]).join(\"\"));\n  else out.push(\"ok\");\n}\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.010612,
+    "input": 2,
+    "cache_write": 1117,
+    "cache_read": 0,
+    "output": 614,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

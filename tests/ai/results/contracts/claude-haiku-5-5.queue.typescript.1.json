@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "export {};\n\ndeclare const require: (m: string) => any;\n\ninterface Entry {\n  p: number;\n  s: number;\n}\n\nconst fs = require(\"fs\");\n\nconst data: string = fs.readFileSync(0, \"utf8\");\nconst lines: string[] = data.split(\"\\n\");\n\nconst queue: Record<string, Entry> = Object.create(null);\nlet size = 0;\nlet seq = 0;\nconst out: string[] = [];\n\nfor (const raw of lines) {\n  const line = raw.trim();\n  if (line === \"\") {\n    continue;\n  }\n  const parts = line.split(/\\s+/);\n  const cmd = parts[0];\n\n  if (cmd === \"add\") {\n    const name = parts[1];\n    const p = Number(parts[2]);\n    if (Object.prototype.hasOwnProperty.call(queue, name)) {\n      out.push(\"refused\");\n    } else {\n      queue[name] = { p: p, s: seq };\n      seq++;\n      size++;\n    }\n  } else if (cmd === \"change\") {\n    const name = parts[1];\n    const p = Number(parts[2]);\n    if (!Object.prototype.hasOwnProperty.call(queue, name)) {\n      out.push(\"refused\");\n    } else {\n      queue[name].p = p;\n    }\n  } else if (cmd === \"leave\") {\n    const name = parts[1];\n    if (!Object.prototype.hasOwnProperty.call(queue, name)) {\n      out.push(\"refused\");\n    } else {\n      delete queue[name];\n      size--;\n    }\n  } else if (cmd === \"next\") {\n    if (size === 0) {\n      out.push(\"nobody\");\n    } else {\n      let bestName: string | null = null;\n      let bestP = 0;\n      let bestS = 0;\n      for (const name of Object.keys(queue)) {\n        const e = queue[name];\n        if (\n          bestName === null ||\n          e.p > bestP ||\n          (e.p === bestP && e.s < bestS)\n        ) {\n          bestName = name;\n          bestP = e.p;\n          bestS = e.s;\n        }\n      }\n      if (bestName !== null) {\n        out.push(bestName);\n        delete queue[bestName];\n        size--;\n      }\n    }\n  }\n}\n\nout.push(\"waiting \" + size);\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001189,
+    "input": 2,
+    "cache_write": 1267,
+    "cache_read": 0,
+    "output": 1871,
+    "thinking": 1113
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

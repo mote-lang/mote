@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\nuse std::cmp::Ordering;\n\nfn add(a: &mut Vec<u8>, s: &str) {\n    let d: Vec<u8> = s.bytes().rev().map(|c| c - b'0').collect();\n    let mut carry = 0u8;\n    let n = a.len().max(d.len());\n    a.resize(n, 0);\n    for i in 0..n {\n        let x = a[i] + if i < d.len() { d[i] } else { 0 } + carry;\n        a[i] = x % 10;\n        carry = x / 10;\n    }\n    if carry > 0 {\n        a.push(carry);\n    }\n}\n\nfn strip(a: &mut Vec<u8>) {\n    while let Some(&0) = a.last() {\n        a.pop();\n    }\n}\n\nfn cmp(a: &Vec<u8>, b: &Vec<u8>) -> Ordering {\n    if a.len() != b.len() {\n        return a.len().cmp(&b.len());\n    }\n    for i in (0..a.len()).rev() {\n        if a[i] != b[i] {\n            return a[i].cmp(&b[i]);\n        }\n    }\n    Ordering::Equal\n}\n\nfn sub(a: &Vec<u8>, b: &Vec<u8>) -> Vec<u8> {\n    let mut r = a.clone();\n    let mut borrow = 0i8;\n    for i in 0..r.len() {\n        let mut x = r[i] as i8 - borrow - if i < b.len() { b[i] as i8 } else { 0 };\n        if x < 0 {\n            x += 10;\n            borrow = 1;\n        } else {\n            borrow = 0;\n        }\n        r[i] = x as u8;\n    }\n    strip(&mut r);\n    r\n}\n\nfn is_num(s: &str) -> bool {\n    let t = s.strip_prefix('-').unwrap_or(s);\n    !t.is_empty() && t.bytes().all(|c| c.is_ascii_digit())\n}\n\nfn main() {\n    let mut inp = String::new();\n    stdin().read_to_string(&mut inp).unwrap();\n    let mut lines = inp.lines().map(|l| l.trim_end_matches('\\r'));\n    let header: Vec<String> = lines\n        .next()\n        .unwrap()\n        .split('|')\n        .map(|c| c.trim_matches(' ').to_string())\n        .collect();\n    let n = header.len();\n    let mut rows: Vec<Vec<String>> = Vec::new();\n    for l in lines {\n        let mut r: Vec<String> = l.split('|').map(|c| c.trim_matches(' ').to_string()).collect();\n        r.resize(n, String::new());\n        rows.push(r);\n    }\n    let mut width = vec![0usize; n];\n    let mut numeric = vec![true; n];\n    let mut any = vec![false; n];\n    for j in 0..n {\n        width[j] = header[j].len();\n        for r in &rows {\n            let c = &r[j];\n            width[j] = width[j].max(c.len());\n            if !c.is_empty() {\n                any[j] = true;\n                if !is_num(c) {\n                    numeric[j] = false;\n                }\n            }\n        }\n        numeric[j] = numeric[j] && any[j];\n    }\n    let fmt = |r: &Vec<String>| -> String {\n        let parts: Vec<String> = (0..n)\n            .map(|j| {\n                if numeric[j] {\n                    format!(\"{:>w$}\", r[j], w = width[j])\n                } else {\n                    format!(\"{:<w$}\", r[j], w = width[j])\n                }\n            })\n            .collect();\n        parts.join(\"  \").trim_end_matches(' ').to_string()\n    };\n    let mut out = String::new();\n    out.push_str(&fmt(&header));\n    out.push('\\n');\n    let dash: Vec<String> = (0..n).map(|j| \"-\".repeat(width[j])).collect();\n    out.push_str(&dash.join(\"  \"));\n    out.push('\\n');\n    for r in &rows {\n        out.push_str(&fmt(r));\n        out.push('\\n');\n    }\n    for j in 0..n {\n        if !numeric[j] {\n            continue;\n        }\n        let mut p: Vec<u8> = Vec::new();\n        let mut q: Vec<u8> = Vec::new();\n        for r in &rows {\n            let c = &r[j];\n            if c.is_empty() {\n                continue;\n            }\n            if let Some(t) = c.strip_prefix('-') {\n                add(&mut q, t);\n            } else {\n                add(&mut p, c);\n            }\n        }\n        strip(&mut p);\n        strip(&mut q);\n        let (neg, mag) = match cmp(&p, &q) {\n            Ordering::Less => (true, sub(&q, &p)),\n            _ => (false, sub(&p, &q)),\n        };\n        let mut s: String = mag.iter().rev().map(|d| (d + b'0') as char).collect();\n        if s.is_empty() {\n            s = \"0\".to_string();\n        } else if neg {\n            s = format!(\"-{}\", s);\n        }\n        out.push_str(&format!(\"{}: {}\\n\", header[j], s));\n    }\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.028566,
+    "input": 2,
+    "cache_write": 1293,
+    "cache_read": 0,
+    "output": 2339,
+    "thinking": 579
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

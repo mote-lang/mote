@@ -25,29 +25,39 @@ def compress(data):
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FILES = ["bin/mote", "runtime/runtime.mt", "docs/SYNTAX.md", "LICENSE", "NOTICE", "VERSION"]
+FILES = ["bin/mote", "runtime/runtime.mt", "runtime/start.mt", "docs/SYNTAX.md", "LICENSE", "NOTICE", "VERSION"]
 FILES += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "std").rglob("*.mt"))
 version = (ROOT / "VERSION").read_text().strip()
-target = "mac" if sys.platform == "darwin" else "linux"
+sys.path.append(str(ROOT / "tests"))
+from program import TARGET as target
 if (ROOT / "build/mote-compiler").read_bytes() != (ROOT / f"bootstrap/{target}").read_bytes():
     sys.exit("bootstrap/ does not hold the current compiler: run `make freeze` and commit it first")
 if subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, check=True).stdout:
     sys.exit("commit everything first, so that the packages belong to one commit")
 
+
+def start_for(system):
+    """The helper of `mote run`, made as in the Makefile."""
+    source = (ROOT / "runtime/runtime.mt").read_bytes() + (ROOT / "runtime/start.mt").read_bytes()
+    job = f"text {system} {len(source)} start\n".encode() + source
+    return subprocess.run([ROOT / "build/mote-compiler"], input=job, capture_output=True, check=True).stdout
+
+
 out = ROOT / "build/release"
 out.mkdir(parents=True, exist_ok=True)
 sums = ""
-for system in "mac", "linux":
-    folder = f"mote-{version}-{system}-x86_64"
+for system in "mac", "linux", "arm":
+    folder = f"mote-{version}-" + ("linux-arm64" if system == "arm" else f"{system}-x86_64")
     contents = {name: (ROOT / name).read_bytes() for name in FILES}
     contents["lib/mote-compiler"] = (ROOT / "bootstrap" / system).read_bytes()
+    contents["lib/mote-start"] = start_for(system)
     contents["examples/items.mt"] = (ROOT / "tests/run/items.mt").read_bytes()
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.USTAR_FORMAT) as tar:
         for name, data in sorted(contents.items()):
             info = tarfile.TarInfo(f"{folder}/{name}")
             info.size = len(data)
-            info.mode = 0o755 if name in ("bin/mote", "lib/mote-compiler") else 0o644
+            info.mode = 0o755 if name in ("bin/mote", "lib/mote-compiler", "lib/mote-start") else 0o644
             tar.addfile(info, io.BytesIO(data))
     data = compress(raw.getvalue())
     (out / f"{folder}.tar.gz").write_bytes(data)

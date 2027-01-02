@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "",
+   "output": "refused 0"
+  },
+  {
+   "input": "deliver zeta 3\ndeliver alpha 7",
+   "output": "alpha 7 0\nzeta 3 0\nrefused 0"
+  },
+  {
+   "input": "deliver x 3\nsell x 3\nsell x 1",
+   "output": "x 0 3\nrefused 1"
+  },
+  {
+   "input": "deliver x 10\nsell x 10\nreturn x 10",
+   "output": "x 10 0\nrefused 0"
+  },
+  {
+   "input": "deliver x 10\nsell x 4\nreturn x 5\nreturn x 4\nreturn x 1",
+   "output": "x 10 0\nrefused 2"
+  },
+  {
+   "input": "deliver x 2\nsell x 3\nsell x 2",
+   "output": "x 0 2\nrefused 1"
+  },
+  {
+   "input": "deliver r 1\nreturn r 1\nsell s 1\nreturn s 1",
+   "output": "r 1 0\nrefused 3"
+  },
+  {
+   "input": "deliver big 1000000\ndeliver big 1000000\nsell big 1000000",
+   "output": "big 1000000 1000000\nrefused 0"
+  },
+  {
+   "input": "deliver m 5\nsell m 5\nreturn m 2",
+   "output": "m 2 3\nrefused 0"
+  },
+  {
+   "input": "deliver ab 1\ndeliver a 1\ndeliver b 1\ndeliver abc 1",
+   "output": "a 1 0\nab 1 0\nabc 1 0\nb 1 0\nrefused 0"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"\",\n    \"output\": \"refused 0\"\n  },\n  {\n    \"input\": \"deliver zeta 3\\ndeliver alpha 7\",\n    \"output\": \"alpha 7 0\\nzeta 3 0\\nrefused 0\"\n  },\n  {\n    \"input\": \"deliver x 3\\nsell x 3\\nsell x 1\",\n    \"output\": \"x 0 3\\nrefused 1\"\n  },\n  {\n    \"input\": \"deliver x 10\\nsell x 10\\nreturn x 10\",\n    \"output\": \"x 10 0\\nrefused 0\"\n  },\n  {\n    \"input\": \"deliver x 10\\nsell x 4\\nreturn x 5\\nreturn x 4\\nreturn x 1\",\n    \"output\": \"x 10 0\\nrefused 2\"\n  },\n  {\n    \"input\": \"deliver x 2\\nsell x 3\\nsell x 2\",\n    \"output\": \"x 0 2\\nrefused 1\"\n  },\n  {\n    \"input\": \"deliver r 1\\nreturn r 1\\nsell s 1\\nreturn s 1\",\n    \"output\": \"r 1 0\\nrefused 3\"\n  },\n  {\n    \"input\": \"deliver big 1000000\\ndeliver big 1000000\\nsell big 1000000\",\n    \"output\": \"big 1000000 1000000\\nrefused 0\"\n  },\n  {\n    \"input\": \"deliver m 5\\nsell m 5\\nreturn m 2\",\n    \"output\": \"m 2 3\\nrefused 0\"\n  },\n  {\n    \"input\": \"deliver ab 1\\ndeliver a 1\\ndeliver b 1\\ndeliver abc 1\",\n    \"output\": \"a 1 0\\nab 1 0\\nabc 1 0\\nb 1 0\\nrefused 0\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001689,
+    "input": 2,
+    "cache_write": 1269,
+    "cache_read": 0,
+    "output": 2871,
+    "thinking": 2282
+   }
+  }
+ ]
+}

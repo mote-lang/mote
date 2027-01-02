@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    stock = {}\n    net = {}\n    delivered = set()\n    refused = 0\n    for line in sys.stdin.read().split(\"\\n\"):\n        p = line.split()\n        if len(p) != 3:\n            continue\n        cmd, item, n = p[0], p[1], int(p[2])\n        if cmd == \"deliver\":\n            stock[item] = stock.get(item, 0) + n\n            delivered.add(item)\n        elif cmd == \"sell\":\n            if stock.get(item, 0) >= n:\n                stock[item] -= n\n                net[item] = net.get(item, 0) + n\n            else:\n                refused += 1\n        elif cmd == \"return\":\n            if net.get(item, 0) >= n:\n                net[item] -= n\n                stock[item] = stock.get(item, 0) + n\n            else:\n                refused += 1\n    out = []\n    for item in sorted(delivered):\n        out.append(f\"{item} {stock.get(item, 0)} {net.get(item, 0)}\")\n    out.append(f\"refused {refused}\")\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.010114,
+    "input": 2,
+    "cache_write": 1210,
+    "cache_read": 0,
+    "output": 527,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(\"\\n\");\nconst q = new Map<string, { p: number; s: number }>();\nlet seq = 0;\nconst out: string[] = [];\n\nfor (const raw of lines) {\n  const line = raw.trim();\n  if (line === \"\") continue;\n  const t = line.split(/\\s+/);\n  const cmd = t[0];\n  if (cmd === \"add\") {\n    const name = t[1];\n    const p = parseInt(t[2], 10);\n    if (q.has(name)) out.push(\"refused\");\n    else q.set(name, { p, s: seq++ });\n  } else if (cmd === \"change\") {\n    const e = q.get(t[1]);\n    if (!e) out.push(\"refused\");\n    else e.p = parseInt(t[2], 10);\n  } else if (cmd === \"leave\") {\n    if (!q.has(t[1])) out.push(\"refused\");\n    else q.delete(t[1]);\n  } else if (cmd === \"next\") {\n    let bestName: string | null = null;\n    let best: { p: number; s: number } | null = null;\n    for (const [name, e] of q) {\n      if (best === null || e.p > best.p || (e.p === best.p && e.s < best.s)) {\n        best = e;\n        bestName = name;\n      }\n    }\n    if (bestName === null) out.push(\"nobody\");\n    else {\n      out.push(bestName);\n      q.delete(bestName);\n    }\n  }\n}\nout.push(\"waiting \" + q.size);\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.011214,
+    "input": 2,
+    "cache_write": 1245,
+    "cache_read": 0,
+    "output": 623,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

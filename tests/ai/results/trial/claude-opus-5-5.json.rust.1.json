@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "json",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read, Write};\n\nenum V {\n    Obj(Vec<(Vec<u8>, V)>),\n    Arr(Vec<V>),\n    Lit(Vec<u8>),\n}\n\nstruct P<'a> {\n    s: &'a [u8],\n    i: usize,\n}\n\nimpl<'a> P<'a> {\n    fn ws(&mut self) {\n        while self.i < self.s.len() && matches!(self.s[self.i], b' ' | b'\\n' | b'\\r') {\n            self.i += 1;\n        }\n    }\n    fn peek(&self) -> Option<u8> {\n        self.s.get(self.i).copied()\n    }\n    fn string(&mut self) -> Option<Vec<u8>> {\n        if self.peek() != Some(b'\"') {\n            return None;\n        }\n        let st = self.i;\n        self.i += 1;\n        loop {\n            let c = self.peek()?;\n            self.i += 1;\n            if c == b'\"' {\n                break;\n            }\n            if c < 0x20 || c > 0x7e || c == b'\\\\' {\n                return None;\n            }\n        }\n        Some(self.s[st..self.i].to_vec())\n    }\n    fn value(&mut self) -> Option<V> {\n        self.ws();\n        let c = self.peek()?;\n        let r = match c {\n            b'{' => {\n                self.i += 1;\n                let mut m = Vec::new();\n                self.ws();\n                if self.peek() == Some(b'}') {\n                    self.i += 1;\n                } else {\n                    loop {\n                        self.ws();\n                        let k = self.string()?;\n                        self.ws();\n                        if self.peek() != Some(b':') {\n                            return None;\n                        }\n                        self.i += 1;\n                        let v = self.value()?;\n                        m.push((k, v));\n                        self.ws();\n                        match self.peek()? {\n                            b',' => self.i += 1,\n                            b'}' => {\n                                self.i += 1;\n                                break;\n                            }\n                            _ => return None,\n                        }\n                    }\n                }\n                V::Obj(m)\n            }\n            b'[' => {\n                self.i += 1;\n                let mut a = Vec::new();\n                self.ws();\n                if self.peek() == Some(b']') {\n                    self.i += 1;\n                } else {\n                    loop {\n                        let v = self.value()?;\n                        a.push(v);\n                        self.ws();\n                        match self.peek()? {\n                            b',' => self.i += 1,\n                            b']' => {\n                                self.i += 1;\n                                break;\n                            }\n                            _ => return None,\n                        }\n                    }\n                }\n                V::Arr(a)\n            }\n            b'\"' => V::Lit(self.string()?),\n            b'-' | b'0'..=b'9' => {\n                let st = self.i;\n                if c == b'-' {\n                    self.i += 1;\n                }\n                let ds = self.i;\n                while self.i < self.s.len() && self.s[self.i].is_ascii_digit() {\n                    self.i += 1;\n                }\n                let n = self.i - ds;\n                if n == 0 || n > 15 {\n                    return None;\n                }\n                if self.s[ds] == b'0' && (n > 1 || c == b'-') {\n                    return None;\n                }\n                V::Lit(self.s[st..self.i].to_vec())\n            }\n            _ => {\n                for w in [&b\"true\"[..], &b\"false\"[..], &b\"null\"[..]] {\n                    if self.s[self.i..].starts_with(w) {\n                        self.i += w.len();\n                        return Some(V::Lit(w.to_vec()));\n                    }\n                }\n                return None;\n            }\n        };\n        Some(r)\n    }\n}\n\nfn pr(v: &V, ind: usize, o: &mut Vec<u8>) {\n    match v {\n        V::Lit(s) => o.extend_from_slice(s),\n        V::Obj(m) => {\n            if m.is_empty() {\n                o.extend_from_slice(b\"{}\");\n                return;\n            }\n            o.extend_from_slice(b\"{\\n\");\n            for (j, (k, x)) in m.iter().enumerate() {\n                o.extend(std::iter::repeat(b' ').take(ind + 2));\n                o.extend_from_slice(k);\n                o.extend_from_slice(b\": \");\n                pr(x, ind + 2, o);\n                if j + 1 < m.len() {\n                    o.push(b',');\n                }\n                o.push(b'\\n');\n            }\n            o.extend(std::iter::repeat(b' ').take(ind));\n            o.push(b'}');\n        }\n        V::Arr(a) => {\n            if a.is_empty() {\n                o.extend_from_slice(b\"[]\");\n                return;\n            }\n            o.extend_from_slice(b\"[\\n\");\n            for (j, x) in a.iter().enumerate() {\n                o.extend(std::iter::repeat(b' ').take(ind + 2));\n                pr(x, ind + 2, o);\n                if j + 1 < a.len() {\n                    o.push(b',');\n                }\n                o.push(b'\\n');\n            }\n            o.extend(std::iter::repeat(b' ').take(ind));\n            o.push(b']');\n        }\n    }\n}\n\nfn run() {\n    let mut inp = Vec::new();\n    io::stdin().read_to_end(&mut inp).unwrap();\n    let mut p = P { s: &inp, i: 0 };\n    let mut out = Vec::new();\n    match p.value() {\n        Some(v) => {\n            p.ws();\n            if p.i != inp.len() {\n                out.extend_from_slice(b\"invalid\\n\");\n            } else {\n                pr(&v, 0, &mut out);\n                out.push(b'\\n');\n            }\n        }\n        None => out.extend_from_slice(b\"invalid\\n\"),\n    }\n    io::stdout().write_all(&out).unwrap();\n}\n\nfn main() {\n    std::thread::Builder::new()\n        .stack_size(256 << 20)\n        .spawn(run)\n        .unwrap()\n        .join()\n        .unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.061416,
+    "input": 2,
+    "cache_write": 1436,
+    "cache_read": 0,
+    "output": 2496,
+    "thinking": 258
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

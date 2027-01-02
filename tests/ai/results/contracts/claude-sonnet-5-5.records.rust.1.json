@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "records",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\nuse std::cmp::Ordering;\n\nfn cmp_field(f: &str, a: &(String, i32, i32), b: &(String, i32, i32)) -> Ordering {\n    match f {\n        \"name\" => a.0.cmp(&b.0),\n        \"age\" => a.1.cmp(&b.1),\n        _ => a.2.cmp(&b.2),\n    }\n}\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut lines = s.lines();\n    let h = lines.next().unwrap_or(\"\");\n    let mut it = h.split_whitespace();\n    let r1 = it.next().unwrap_or(\"+name\");\n    let r2 = it.next().unwrap_or(\"+name\");\n    let (d1, f1) = (r1.as_bytes()[0] == b'-', &r1[1..]);\n    let (d2, f2) = (r2.as_bytes()[0] == b'-', &r2[1..]);\n    let mut v: Vec<(String, i32, i32)> = Vec::new();\n    for l in lines {\n        let p: Vec<&str> = l.split_whitespace().collect();\n        if p.len() < 3 {\n            continue;\n        }\n        v.push((p[0].to_string(), p[1].parse().unwrap(), p[2].parse().unwrap()));\n    }\n    let c = |f: &str, d: bool, a: &(String, i32, i32), b: &(String, i32, i32)| {\n        let o = cmp_field(f, a, b);\n        if d { o.reverse() } else { o }\n    };\n    v.sort_by(|a, b| c(f1, d1, a, b).then_with(|| c(f2, d2, a, b)));\n    let mut out = String::new();\n    for r in &v {\n        out.push_str(&format!(\"{} {} {}\\n\", r.0, r.1, r.2));\n    }\n    if v.is_empty() {\n        out.push_str(\"first: none\\n\");\n    } else {\n        let f = &v[0];\n        let names: Vec<&str> = v\n            .iter()\n            .filter(|r| cmp_field(f1, f, r) == Ordering::Equal && cmp_field(f2, f, r) == Ordering::Equal)\n            .map(|r| r.0.as_str())\n            .collect();\n        out.push_str(&format!(\"first: {}\\n\", names.join(\" \")));\n    }\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.015356,
+    "input": 2,
+    "cache_write": 1223,
+    "cache_read": 0,
+    "output": 1046,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

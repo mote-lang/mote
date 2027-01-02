@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef seg_match_at(t, pos, s):\n    # does segment s (letters and '?') match t starting at pos\n    if pos + len(s) > len(t):\n        return False\n    for i, c in enumerate(s):\n        if c != '?' and c != t[pos + i]:\n            return False\n    return True\n\ndef match(p, t):\n    if '*' not in p:\n        return len(p) == len(t) and seg_match_at(t, 0, p)\n    parts = p.split('*')\n    first, last, mids = parts[0], parts[-1], parts[1:-1]\n    if len(first) + len(last) > len(t):\n        return False\n    if not seg_match_at(t, 0, first):\n        return False\n    end_limit = len(t) - len(last)\n    if not seg_match_at(t, end_limit, last):\n        return False\n    pos = len(first)\n    for s in mids:\n        if not s:\n            continue\n        L = len(s)\n        found = -1\n        # fast path for pure-letter segments\n        if '?' not in s:\n            idx = t.find(s, pos, end_limit)\n            if idx != -1:\n                found = idx\n        else:\n            q = pos\n            while q + L <= end_limit:\n                if seg_match_at(t, q, s):\n                    found = q\n                    break\n                q += 1\n        if found == -1:\n            return False\n        pos = found + L\n    return pos <= end_limit\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    out = []\n    cnt = 0\n    for line in data:\n        line = line.rstrip('\\r')\n        if not line:\n            continue\n        sp = line.find(' ')\n        if sp == -1:\n            p, t = line, ''\n        else:\n            p, t = line[:sp], line[sp + 1:]\n        if match(p, t):\n            out.append(\"yes\")\n            cnt += 1\n        else:\n            out.append(\"no\")\n    out.append(\"matches %d\" % cnt)\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.032112,
+    "input": 2,
+    "cache_write": 1018,
+    "cache_read": 0,
+    "output": 1198,
+    "thinking": 276
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

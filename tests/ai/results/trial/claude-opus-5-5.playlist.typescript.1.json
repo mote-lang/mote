@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(/\\r?\\n/);\nconst out: string[] = [];\n\nlet list: number[] = [];\nlet idx = 0;\nwhile (idx < lines.length && lines[idx].trim() === \"\") idx++;\nif (idx < lines.length) {\n  const parts = lines[idx].trim().split(/\\s+/).map(Number);\n  const n = parts[0];\n  list = parts.slice(1, 1 + n);\n  idx++;\n}\n\nconst history: number[][] = [];\n\nfunction show(): string {\n  return list.length === 0 ? \"empty\" : list.join(\" \");\n}\n\nfunction isInt(x: number): boolean {\n  return Number.isInteger(x);\n}\n\nfor (; idx < lines.length; idx++) {\n  const line = lines[idx].trim();\n  if (line === \"\") continue;\n  const t = line.split(/\\s+/);\n  const cmd = t[0];\n  const a = t.slice(1).map(Number);\n  const len = list.length;\n  let ok = false;\n  if (cmd === \"insert\" && a.length >= 2 && isInt(a[0]) && isInt(a[1])) {\n    const p = a[0];\n    if (p >= 1 && p <= len + 1) {\n      history.push(list.slice());\n      list.splice(p - 1, 0, a[1]);\n      ok = true;\n    }\n  } else if (cmd === \"remove\" && a.length >= 1 && isInt(a[0])) {\n    const p = a[0];\n    if (p >= 1 && p <= len) {\n      history.push(list.slice());\n      list.splice(p - 1, 1);\n      ok = true;\n    }\n  } else if (cmd === \"move\" && a.length >= 2 && isInt(a[0]) && isInt(a[1])) {\n    const p = a[0], q = a[1];\n    if (p >= 1 && p <= len && q >= 1 && q <= len) {\n      history.push(list.slice());\n      const [x] = list.splice(p - 1, 1);\n      list.splice(q - 1, 0, x);\n      ok = true;\n    }\n  } else if (cmd === \"reverse\" && a.length >= 2 && isInt(a[0]) && isInt(a[1])) {\n    const p = a[0], q = a[1];\n    if (p >= 1 && q <= len && p <= q) {\n      history.push(list.slice());\n      const mid = list.slice(p - 1, q).reverse();\n      list.splice(p - 1, q - p + 1, ...mid);\n      ok = true;\n    }\n  } else if (cmd === \"undo\") {\n    if (history.length > 0) {\n      list = history.pop()!;\n      ok = true;\n    }\n  }\n  out.push(ok ? show() : \"invalid\");\n}\n\nprocess.stdout.write(out.length ? out.join(\"\\n\") + \"\\n\" : \"\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.037616,
+    "input": 2,
+    "cache_write": 1316,
+    "cache_read": 0,
+    "output": 1354,
+    "thinking": 175
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

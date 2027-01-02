@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(/\\r?\\n/).map((l) => l.trim()).filter((l) => l.length > 0);\n\nlet idx = 0;\nconst n = lines.length > 0 ? parseInt(lines[idx++], 10) : 0;\n\ninterface Customer {\n  id: number;\n  name: string;\n  count: number;\n  total: number;\n  max: number;\n}\n\nconst customers: Customer[] = [];\nconst byId = new Map<number, Customer>();\n\nfor (let i = 0; i < n && idx < lines.length; i++) {\n  const parts = lines[idx++].split(/\\s+/);\n  const c: Customer = { id: parseInt(parts[0], 10), name: parts[1] ?? \"\", count: 0, total: 0, max: 0 };\n  customers.push(c);\n  byId.set(c.id, c);\n}\n\nconst unknownOrder: number[] = [];\nconst unknownSeen = new Set<number>();\nlet sum = 0;\n\nfor (; idx < lines.length; idx++) {\n  const parts = lines[idx].split(/\\s+/);\n  if (parts.length < 2) continue;\n  const id = parseInt(parts[0], 10);\n  const amt = parseInt(parts[1], 10);\n  const c = byId.get(id);\n  if (c) {\n    c.count++;\n    c.total += amt;\n    if (amt > c.max) c.max = amt;\n    sum += amt;\n  } else if (!unknownSeen.has(id)) {\n    unknownSeen.add(id);\n    unknownOrder.push(id);\n  }\n}\n\ncustomers.sort((a, b) => {\n  if (a.total !== b.total) return b.total - a.total;\n  if (a.name < b.name) return -1;\n  if (a.name > b.name) return 1;\n  return a.id - b.id;\n});\n\nconst out: string[] = [];\nfor (const c of customers) out.push(`${c.name} ${c.count} ${c.total} ${c.max}`);\nfor (const u of unknownOrder) out.push(`unknown ${u}`);\nout.push(`sum ${sum}`);\nprocess.stdout.write(out.join(\"\\n\") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.025884,
+    "input": 2,
+    "cache_write": 1232,
+    "cache_read": 0,
+    "output": 801,
+    "thinking": 57
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

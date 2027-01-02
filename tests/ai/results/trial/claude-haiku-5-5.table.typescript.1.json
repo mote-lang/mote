@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from 'fs';\n\nconst input = fs.readFileSync(0, 'utf8');\nconst lines: string[] = input.split('\\n');\nif (lines.length > 0 && lines[lines.length - 1] === '') {\n  lines.pop();\n}\n\nconst headerLine = lines.length > 0 ? lines[0] : '';\nconst header: string[] = headerLine.split('|').map(s => s.trim());\nconst ncol = header.length;\n\nconst rows: string[][] = [];\nfor (let i = 1; i < lines.length; i++) {\n  const cells = lines[i].split('|').map(s => s.trim());\n  const row: string[] = [];\n  for (let c = 0; c < ncol; c++) {\n    row.push(c < cells.length ? cells[c] : '');\n  }\n  rows.push(row);\n}\n\nconst intRe = /^-?[0-9]+$/;\nconst isNum: boolean[] = [];\nfor (let c = 0; c < ncol; c++) {\n  let any = false;\n  let all = true;\n  for (const row of rows) {\n    const cell = row[c];\n    if (cell !== '') {\n      any = true;\n      if (!intRe.test(cell)) {\n        all = false;\n      }\n    }\n  }\n  isNum.push(any && all);\n}\n\nconst width: number[] = [];\nfor (let c = 0; c < ncol; c++) {\n  let w = header[c].length;\n  for (const row of rows) {\n    if (row[c].length > w) w = row[c].length;\n  }\n  width.push(w);\n}\n\nfunction formatLine(cells: string[]): string {\n  const parts: string[] = [];\n  for (let c = 0; c < ncol; c++) {\n    const s = cells[c];\n    parts.push(isNum[c] ? s.padStart(width[c]) : s.padEnd(width[c]));\n  }\n  return parts.join('  ').trimEnd();\n}\n\nconst out: string[] = [];\nout.push(formatLine(header));\nout.push(width.map(w => '-'.repeat(w)).join('  ').trimEnd());\nfor (const row of rows) {\n  out.push(formatLine(row));\n}\n\nfor (let c = 0; c < ncol; c++) {\n  if (!isNum[c]) continue;\n  let sum = 0n;\n  for (const row of rows) {\n    const cell = row[c];\n    if (cell === '') continue;\n    const neg = cell.startsWith('-');\n    const digits = neg ? cell.slice(1) : cell;\n    const v = BigInt(digits);\n    sum += neg ? -v : v;\n  }\n  out.push(`${header[c]}: ${sum.toString()}`);\n}\n\nprocess.stdout.write(out.join('\\n') + '\\n');\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001791,
+    "input": 2,
+    "cache_write": 1316,
+    "cache_read": 0,
+    "output": 3055,
+    "thinking": 2030
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

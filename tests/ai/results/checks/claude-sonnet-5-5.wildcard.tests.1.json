@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "a*b*c axbyc\na*b*c axbyd\n*** a\n?*? ab\n?*? a\n",
+   "output": "yes\nno\nyes\nyes\nno\nmatches 3"
+  },
+  {
+   "input": "*ab*ab ababab\n*ab*ab abab\n*ab*ab aba\na*a*a aa\na*a*a aaa\n",
+   "output": "yes\nyes\nno\nno\nyes\nmatches 3"
+  },
+  {
+   "input": "? a\n",
+   "output": "yes\nmatches 1"
+  },
+  {
+   "input": "? ab\n",
+   "output": "no\nmatches 0"
+  },
+  {
+   "input": "*a*a*a*a*a*a*b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+   "output": "no\nmatches 0"
+  },
+  {
+   "input": "*c abcabc\n*c abcabd\na*a a\na?* a\na* a\n",
+   "output": "yes\nno\nno\nno\nyes\nmatches 2"
+  },
+  {
+   "input": "abc* abc\nabc? abc\n?bc abc\na?c* axcyz\n*?* a\n",
+   "output": "yes\nno\nyes\nyes\nyes\nmatches 4"
+  },
+  {
+   "input": "a* abc",
+   "output": "yes\nmatches 1"
+  },
+  {
+   "input": "*a*b* ba\n*b*a* ba\n*ab ab\n*ab b\n",
+   "output": "no\nyes\nyes\nno\nmatches 2"
+  },
+  {
+   "input": "a?b*c aabbbc\n*?*?*? ab\n*?*?*? abc\nx*y*z xyz\n",
+   "output": "yes\nno\nyes\nyes\nmatches 3"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"a*b*c axbyc\\na*b*c axbyd\\n*** a\\n?*? ab\\n?*? a\\n\",\"output\":\"yes\\nno\\nyes\\nyes\\nno\\nmatches 3\"},\n{\"input\":\"*ab*ab ababab\\n*ab*ab abab\\n*ab*ab aba\\na*a*a aa\\na*a*a aaa\\n\",\"output\":\"yes\\nyes\\nno\\nno\\nyes\\nmatches 3\"},\n{\"input\":\"? a\\n\",\"output\":\"yes\\nmatches 1\"},\n{\"input\":\"? ab\\n\",\"output\":\"no\\nmatches 0\"},\n{\"input\":\"*a*a*a*a*a*a*b aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\n\",\"output\":\"no\\nmatches 0\"},\n{\"input\":\"*c abcabc\\n*c abcabd\\na*a a\\na?* a\\na* a\\n\",\"output\":\"yes\\nno\\nno\\nno\\nyes\\nmatches 2\"},\n{\"input\":\"abc* abc\\nabc? abc\\n?bc abc\\na?c* axcyz\\n*?* a\\n\",\"output\":\"yes\\nno\\nyes\\nyes\\nyes\\nmatches 4\"},\n{\"input\":\"a* abc\",\"output\":\"yes\\nmatches 1\"},\n{\"input\":\"*a*b* ba\\n*b*a* ba\\n*ab ab\\n*ab b\\n\",\"output\":\"no\\nyes\\nyes\\nno\\nmatches 2\"},\n{\"input\":\"a?b*c aabbbc\\n*?*?*? ab\\n*?*?*? abc\\nx*y*z xyz\\n\",\"output\":\"yes\\nno\\nyes\\nyes\\nmatches 3\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.021676,
+    "input": 2,
+    "cache_write": 1063,
+    "cache_read": 0,
+    "output": 1742,
+    "thinking": 1162
+   }
+  }
+ ]
+}

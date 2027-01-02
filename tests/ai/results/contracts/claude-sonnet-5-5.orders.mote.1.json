@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\nimport std/lists;\n\nstruct Cust {\n    int id;\n    String name;\n    long count;\n    long total;\n    long maxv;\n}\n\nboolean before(ref Cust a, ref Cust b) {\n    if (a.total != b.total) {\n        return a.total > b.total;\n    }\n    if (a.name != b.name) {\n        return a.name < b.name;\n    }\n    return a.id < b.id;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> lines = strings.lines(ref text);\n    mut List<Cust> customers = [];\n    mut Map<int, int> index = Map {};\n    mut Map<int, boolean> seen = Map {};\n    mut List<int> unknown = [];\n    mut long sum = 0;\n    int n = parseInt(trim(ref lines[0]))?;\n    for (int i = 1; i <= n; i++) {\n        List<String> parts = strings.words(ref lines[i]);\n        int id = parseInt(ref parts[0])?;\n        add(mut ref customers, Cust { name: copy(ref parts[1]), id: id, count: 0, total: 0, maxv: 0 });\n        put(mut ref index, id, i - 1);\n    }\n    for (int i = n + 1; i < lines.length; i++) {\n        List<String> parts = strings.words(ref lines[i]);\n        if (parts.length >= 2) {\n            int cid = parseInt(ref parts[0])?;\n            long amt = parseLong(ref parts[1])?;\n            Option<int> pos = get(ref index, cid);\n            switch (pos) {\n                case Some(p) -> {\n                    customers[p].count += 1;\n                    customers[p].total += amt;\n                    if (amt > customers[p].maxv) {\n                        customers[p].maxv = amt;\n                    }\n                    sum += amt;\n                }\n                case None -> {\n                    if (!has(ref seen, cid)) {\n                        put(mut ref seen, cid, true);\n                        add(mut ref unknown, cid);\n                    }\n                }\n            }\n        }\n    }\n    lists.sortBy(mut ref customers, before);\n    for (ref Cust c : customers) {\n        print(c.name + \" \" + toString(c.count) + \" \" + toString(c.total) + \" \" + toString(c.maxv));\n    }\n    for (int u : unknown) {\n        print(\"unknown \" + toString(u));\n    }\n    print(\"sum \" + toString(sum));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.035716,
+    "input": 2,
+    "cache_write": 1041,
+    "cache_read": 15280,
+    "output": 3002,
+    "thinking": 1312
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    n = int(data[0])\n    idx = 1\n    names = {}\n    for _ in range(n):\n        c = int(data[idx]); name = data[idx + 1]\n        idx += 2\n        names[c] = name\n    stats = {c: [0, 0, 0] for c in names}\n    unknown = []\n    seen = set()\n    total = 0\n    while idx + 1 < len(data):\n        c = int(data[idx]); a = int(data[idx + 1])\n        idx += 2\n        if c in stats:\n            s = stats[c]\n            s[0] += 1\n            s[1] += a\n            if a > s[2]:\n                s[2] = a\n            total += a\n        else:\n            if c not in seen:\n                seen.add(c)\n                unknown.append(c)\n    order = sorted(names, key=lambda c: (-stats[c][1], names[c], c))\n    out = []\n    for c in order:\n        s = stats[c]\n        out.append(f\"{names[c]} {s[0]} {s[1]} {s[2]}\")\n    for c in unknown:\n        out.append(f\"unknown {c}\")\n    out.append(f\"sum {total}\")\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.008994,
+    "input": 2,
+    "cache_write": 1215,
+    "cache_read": 0,
+    "output": 413,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

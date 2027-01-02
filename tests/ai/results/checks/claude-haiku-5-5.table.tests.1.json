@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "table",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "a|bb",
+   "output": "a  bb\n-  --"
+  },
+  {
+   "input": "x|y\n-5|a\n10|b",
+   "output": " x  y\n--  -\n-5  a\n10  b\nx: 5"
+  },
+  {
+   "input": "a|b\n|\nx|",
+   "output": "a  b\n-  -\n\nx"
+  },
+  {
+   "input": "item|qty|cost\napple|3\npear|12|x",
+   "output": "item   qty  cost\n-----  ---  ----\napple    3\npear    12  x\nqty: 15"
+  },
+  {
+   "input": "identifier|n\n1|22\n-333|4",
+   "output": "identifier   n\n----------  --\n         1  22\n      -333   4\nidentifier: -332\nn: 26"
+  },
+  {
+   "input": "full name|v\nJohn  Smith |7\n  A|8",
+   "output": "full name    v\n-----------  -\nJohn  Smith  7\nA            8\nv: 15"
+  },
+  {
+   "input": "code|k\n007|1\n-0|2\n+1|3",
+   "output": "code  k\n----  -\n007   1\n-0    2\n+1    3\nk: 6"
+  },
+  {
+   "input": "a|b\n007|-0\n-010|5",
+   "output": "   a   b\n----  --\n 007  -0\n-010   5\na: -3\nb: 5"
+  },
+  {
+   "input": "p|q|r\n1||x\n22|3|",
+   "output": " p  q  r\n--  -  -\n 1     x\n22  3\np: 23\nq: 3"
+  },
+  {
+   "input": "amount|id\n123456789012|1\n-999999999999|2",
+   "output": "       amount  id\n-------------  --\n 123456789012   1\n-999999999999   2\namount: -876543210987\nid: 3"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"a|bb\",\n    \"output\": \"a  bb\\n-  --\"\n  },\n  {\n    \"input\": \"x|y\\n-5|a\\n10|b\",\n    \"output\": \" x  y\\n--  -\\n-5  a\\n10  b\\nx: 5\"\n  },\n  {\n    \"input\": \"a|b\\n|\\nx|\",\n    \"output\": \"a  b\\n-  -\\n\\nx\"\n  },\n  {\n    \"input\": \"item|qty|cost\\napple|3\\npear|12|x\",\n    \"output\": \"item   qty  cost\\n-----  ---  ----\\napple    3\\npear    12  x\\nqty: 15\"\n  },\n  {\n    \"input\": \"identifier|n\\n1|22\\n-333|4\",\n    \"output\": \"identifier   n\\n----------  --\\n         1  22\\n      -333   4\\nidentifier: -332\\nn: 26\"\n  },\n  {\n    \"input\": \"full name|v\\nJohn  Smith |7\\n  A|8\",\n    \"output\": \"full name    v\\n-----------  -\\nJohn  Smith  7\\nA            8\\nv: 15\"\n  },\n  {\n    \"input\": \"code|k\\n007|1\\n-0|2\\n+1|3\",\n    \"output\": \"code  k\\n----  -\\n007   1\\n-0    2\\n+1    3\\nk: 6\"\n  },\n  {\n    \"input\": \"a|b\\n007|-0\\n-010|5\",\n    \"output\": \"   a   b\\n----  --\\n 007  -0\\n-010   5\\na: -3\\nb: 5\"\n  },\n  {\n    \"input\": \"p|q|r\\n1||x\\n22|3|\",\n    \"output\": \" p  q  r\\n--  -  -\\n 1     x\\n22  3\\np: 23\\nq: 3\"\n  },\n  {\n    \"input\": \"amount|id\\n123456789012|1\\n-999999999999|2\",\n    \"output\": \"       amount  id\\n-------------  --\\n 123456789012   1\\n-999999999999   2\\namount: -876543210987\\nid: 3\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.002803,
+    "input": 2,
+    "cache_write": 1335,
+    "cache_read": 0,
+    "output": 5072,
+    "thinking": 4408
+   }
+  }
+ ]
+}

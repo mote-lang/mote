@@ -4,8 +4,8 @@
 //
 //     json mac 41234 input
 //
-// The first word is `json` or `text`, for the errors. The second is the system that the file is for, `mac` or
-// `linux`. Then comes the size in bytes of the runtime, runtime/runtime.mt. The rest is the name of the
+// The first word is `json` or `text`, for the errors. The second is the system that the file is for, `mac`,
+// `linux`, or `arm` for Linux on 64-bit ARM. Then comes the size in bytes of the runtime, runtime/runtime.mt. The rest is the name of the
 // program's file, for the messages. The runtime itself follows on the next line, and the program after it.
 //
 // To look only for errors, the second word is `check`, or `syntax` to look at nothing but the syntax. Then there
@@ -97,7 +97,7 @@ Result<Job> readJob() {
     if (words.length < 3 || (words[0] != "json" && words[0] != "text")) { badJob(); }
     mut int before = 2;                     // how many words come before the name of the file
     mut List<byte> runtime = [];
-    if (words[1] == "mac" || words[1] == "linux") {
+    if (words[1] == "mac" || words[1] == "linux" || words[1] == "arm") {
         before = 3;
         if (words.length < 4) { badJob(); }
         runtime = readPart(ref input, mut ref at, parseInt(ref words[2])?);
@@ -246,7 +246,7 @@ Result<void> main() {
         messages.report(mut ref errors, bad, "bad-encoding", "The file is not valid UTF-8 text.", "", "");
         return finish(mut ref errors, ref job);
     }
-    boolean native = job.action == "mac" || job.action == "linux";
+    boolean native = job.action == "mac" || job.action == "linux" || job.action == "arm";
     mut parser.Parser p = parser.Parser {
         tokens: [], i: 0, imports: Map {}, words: lexer.languageWords(),
         tree: syntax.Tree { paths: [""], imports: [], decls: [], exprs: [], types: [], calls: [] },
@@ -281,6 +281,6 @@ Result<void> main() {
     if (parsed && complete) { program.check(ref p.tree, mut ref c, native); }
     if (c.errors.list.length == 0) { instances.makeInstances(mut ref p.tree, mut ref c); }
     if (c.errors.list.length > 0 || !native) { return finish(mut ref c.errors, ref job); }
-    writeBytes(executable.generateNative(ref p.tree, c, job.action == "linux"));
+    writeBytes(executable.generateNative(ref p.tree, c, job.action != "mac", job.action == "arm"));
     return Ok();
 }

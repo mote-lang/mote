@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "table",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn cmp_mag(a: &Vec<u8>, b: &Vec<u8>) -> std::cmp::Ordering {\n    if a.len() != b.len() { return a.len().cmp(&b.len()); }\n    for i in (0..a.len()).rev() {\n        if a[i] != b[i] { return a[i].cmp(&b[i]); }\n    }\n    std::cmp::Ordering::Equal\n}\nfn trim(v: &mut Vec<u8>) { while v.len() > 0 && *v.last().unwrap() == 0 { v.pop(); } }\nfn add_mag(a: &Vec<u8>, b: &Vec<u8>) -> Vec<u8> {\n    let mut r = Vec::new();\n    let mut c = 0u8;\n    for i in 0..a.len().max(b.len()) {\n        let s = a.get(i).copied().unwrap_or(0) + b.get(i).copied().unwrap_or(0) + c;\n        r.push(s % 10); c = s / 10;\n    }\n    if c > 0 { r.push(c); }\n    trim(&mut r); r\n}\n// a >= b\nfn sub_mag(a: &Vec<u8>, b: &Vec<u8>) -> Vec<u8> {\n    let mut r = Vec::new();\n    let mut br = 0i8;\n    for i in 0..a.len() {\n        let mut s = a[i] as i8 - b.get(i).copied().unwrap_or(0) as i8 - br;\n        if s < 0 { s += 10; br = 1; } else { br = 0; }\n        r.push(s as u8);\n    }\n    trim(&mut r); r\n}\n\nfn is_num(s: &str) -> bool {\n    let d = s.strip_prefix('-').unwrap_or(s);\n    !d.is_empty() && d.bytes().all(|c| c.is_ascii_digit())\n}\n\nfn main() {\n    let mut inp = String::new();\n    stdin().read_to_string(&mut inp).unwrap();\n    let lines: Vec<&str> = inp.lines().map(|l| l.trim_end_matches('\\r')).filter(|l| !l.is_empty()).collect();\n    if lines.is_empty() { return; }\n    let split = |l: &str| -> Vec<String> { l.split('|').map(|c| c.trim_matches(' ').to_string()).collect() };\n    let header = split(lines[0]);\n    let n = header.len();\n    let mut rows: Vec<Vec<String>> = Vec::new();\n    for l in &lines[1..] {\n        let mut r = split(l);\n        r.resize(n, String::new());\n        rows.push(r);\n    }\n    let mut w = vec![0usize; n];\n    let mut numeric = vec![false; n];\n    for j in 0..n {\n        w[j] = header[j].len();\n        let mut any = false; let mut all = true;\n        for r in &rows {\n            w[j] = w[j].max(r[j].len());\n            if !r[j].is_empty() { any = true; if !is_num(&r[j]) { all = false; } }\n        }\n        numeric[j] = any && all;\n    }\n    let mut out = String::new();\n    let fmt = |cells: &Vec<String>, out: &mut String| {\n        let mut line = String::new();\n        for j in 0..n {\n            if j > 0 { line.push_str(\"  \"); }\n            let pad = \" \".repeat(w[j] - cells[j].len());\n            if numeric[j] { line.push_str(&pad); line.push_str(&cells[j]); }\n            else { line.push_str(&cells[j]); line.push_str(&pad); }\n        }\n        out.push_str(line.trim_end_matches(' '));\n        out.push('\\n');\n    };\n    fmt(&header, &mut out);\n    let dashes: Vec<String> = (0..n).map(|j| \"-\".repeat(w[j])).collect();\n    fmt(&dashes, &mut out);\n    for r in &rows { fmt(r, &mut out); }\n    for j in 0..n {\n        if !numeric[j] { continue; }\n        let mut neg = false;\n        let mut mag: Vec<u8> = Vec::new();\n        for r in &rows {\n            let s = &r[j];\n            if s.is_empty() { continue; }\n            let (bn, d) = if let Some(d) = s.strip_prefix('-') { (true, d) } else { (false, s.as_str()) };\n            let mut bm: Vec<u8> = d.bytes().rev().map(|c| c - b'0').collect();\n            trim(&mut bm);\n            if bn == neg {\n                mag = add_mag(&mag, &bm);\n            } else if cmp_mag(&mag, &bm) != std::cmp::Ordering::Less {\n                mag = sub_mag(&mag, &bm);\n            } else {\n                mag = sub_mag(&bm, &mag);\n                neg = bn;\n            }\n            if mag.is_empty() { neg = false; }\n        }\n        let s: String = if mag.is_empty() { \"0\".to_string() } else {\n            let mut t = String::new();\n            if neg { t.push('-'); }\n            for &d in mag.iter().rev() { t.push((b'0' + d) as char); }\n            t\n        };\n        out.push_str(&format!(\"{}: {}\\n\", header[j], s));\n    }\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.05714,
+    "input": 2,
+    "cache_write": 1289,
+    "cache_read": 0,
+    "output": 2341,
+    "thinking": 291
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

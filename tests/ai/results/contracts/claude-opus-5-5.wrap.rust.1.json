@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "wrap",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut lines = s.split('\\n');\n    let w: usize = match lines.next() {\n        Some(l) => l.trim().parse().unwrap_or(1),\n        None => return,\n    };\n    let mut paras: Vec<Vec<String>> = Vec::new();\n    let mut cur: Vec<String> = Vec::new();\n    for l in lines {\n        let l = l.strip_suffix('\\r').unwrap_or(l);\n        let ws: Vec<String> = l.split(' ').filter(|x| !x.is_empty()).map(|x| x.to_string()).collect();\n        if ws.is_empty() {\n            if !cur.is_empty() {\n                paras.push(std::mem::take(&mut cur));\n            }\n        } else {\n            cur.extend(ws);\n        }\n    }\n    if !cur.is_empty() {\n        paras.push(cur);\n    }\n    let mut out = String::new();\n    for (pi, p) in paras.iter().enumerate() {\n        if pi > 0 {\n            out.push('\\n');\n        }\n        let mut line = String::new();\n        for word in p {\n            let wl = word.len();\n            if !line.is_empty() && line.len() + 1 + wl <= w {\n                line.push(' ');\n                line.push_str(word);\n            } else if wl <= w {\n                if !line.is_empty() {\n                    out.push_str(&line);\n                    out.push('\\n');\n                }\n                line = word.clone();\n            } else {\n                if !line.is_empty() {\n                    out.push_str(&line);\n                    out.push('\\n');\n                }\n                line.clear();\n                let b = word.as_bytes();\n                let mut i = 0;\n                while i < b.len() {\n                    let e = (i + w).min(b.len());\n                    let piece = std::str::from_utf8(&b[i..e]).unwrap();\n                    if e - i == w {\n                        out.push_str(piece);\n                        out.push('\\n');\n                    } else {\n                        line = piece.to_string();\n                    }\n                    i = e;\n                }\n            }\n        }\n        if !line.is_empty() {\n            out.push_str(&line);\n            out.push('\\n');\n        }\n    }\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.036096,
+    "input": 2,
+    "cache_write": 1186,
+    "cache_read": 0,
+    "output": 1330,
+    "thinking": 307
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

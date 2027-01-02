@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "Result<void> main() {\n    String text = readInput()?;\n    List<String> lines = split(ref text, \"\\n\");\n    mut Map<String, long> stock = Map {};\n    mut Map<String, long> net = Map {};\n    mut int refused = 0;\n    for (ref String raw : lines) {\n        String line = trim(ref raw);\n        if (countBytes(ref line) == 0) {\n            continue;\n        }\n        List<String> parts = split(ref line, \" \");\n        String cmd = copy(ref parts[0]);\n        String name = copy(ref parts[1]);\n        long n = parseLong(ref parts[2])?;\n        long s = orElse(get(ref stock, ref name), 0);\n        long cur = orElse(get(ref net, ref name), 0);\n        if (cmd == \"deliver\") {\n            put(mut ref stock, copy(ref name), s + n);\n            put(mut ref net, copy(ref name), cur);\n        } else if (cmd == \"sell\") {\n            if (s < n) {\n                refused += 1;\n            } else {\n                put(mut ref stock, copy(ref name), s - n);\n                put(mut ref net, copy(ref name), cur + n);\n            }\n        } else {\n            if (cur < n) {\n                refused += 1;\n            } else {\n                put(mut ref stock, copy(ref name), s + n);\n                put(mut ref net, copy(ref name), cur - n);\n            }\n        }\n    }\n    mut List<String> ks = keys(ref stock);\n    sort(mut ref ks);\n    for (ref String k : ks) {\n        long s = orElse(get(ref stock, ref k), 0);\n        long c = orElse(get(ref net, ref k), 0);\n        print(k + \" \" + toString(s) + \" \" + toString(c));\n    }\n    print(\"refused \" + toString(refused));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.022362,
+    "input": 2,
+    "cache_write": 1035,
+    "cache_read": 15280,
+    "output": 1669,
+    "thinking": 1049
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

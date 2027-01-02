@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\nuse std::collections::*;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut lines = s.lines();\n    let first = lines.next().unwrap_or(\"\");\n    let mut names: Vec<String> = first.split_whitespace().map(|x| x.to_string()).collect();\n    names.sort();\n    names.dedup();\n    let idx: HashMap<String, usize> = names.iter().cloned().enumerate().map(|(i, n)| (n, i)).collect();\n    let n = names.len();\n    let mut edges: BTreeSet<(usize, usize)> = BTreeSet::new();\n    for l in lines {\n        let t: Vec<&str> = l.split_whitespace().collect();\n        if t.len() >= 2 {\n            if let (Some(&a), Some(&b)) = (idx.get(t[0]), idx.get(t[1])) {\n                edges.insert((a, b));\n            }\n        }\n    }\n    let mut indeg = vec![0usize; n];\n    let mut adj = vec![vec![]; n];\n    for &(a, b) in &edges {\n        indeg[b] += 1;\n        adj[a].push(b);\n    }\n    let mut ready: BTreeSet<usize> = (0..n).filter(|&i| indeg[i] == 0).collect();\n    let mut done = vec![false; n];\n    let mut order = vec![];\n    while let Some(&u) = ready.iter().next() {\n        ready.remove(&u);\n        done[u] = true;\n        order.push(u);\n        for &v in &adj[u] {\n            indeg[v] -= 1;\n            if indeg[v] == 0 {\n                ready.insert(v);\n            }\n        }\n    }\n    let mut out = String::from(\"order:\");\n    for &i in &order {\n        out.push(' ');\n        out.push_str(&names[i]);\n    }\n    println!(\"{}\", out);\n    if order.len() < n {\n        let mut o = String::from(\"never:\");\n        for i in 0..n {\n            if !done[i] {\n                o.push(' ');\n                o.push_str(&names[i]);\n            }\n        }\n        println!(\"{}\", o);\n    }\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01407,
+    "input": 2,
+    "cache_write": 1084,
+    "cache_read": 0,
+    "output": 973,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

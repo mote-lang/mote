@@ -2,23 +2,26 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Mote is a programming language for code written by AI agents: Java-like syntax, Rust-like ownership, no garbage
-collector. The compiler is written in Mote, compiles itself, and writes x86-64 executables for macOS and Linux directly,
-with no C compiler, assembler, linker or system library. ARM is not supported.
+Mote is a simple, memory-safe programming language for servers and edge devices: small executables, little memory, fast
+compiling. Code written by AI agents comes second. Java-like syntax, Rust-like ownership, no garbage collector. The compiler is written in Mote, compiles itself, and writes executables for macOS and Linux on x86-64, and for Linux on 64-bit ARM, directly,
+with no C compiler, assembler, linker or system library. `arm` always means Linux on 64-bit ARM.
 
 ## Commands
 
 ```sh
 make            # bootstrap/<system> builds the compiler, which then rebuilds itself and must give the same bytes
-make test       # run.py (compiler), command.py (bin/mote), reals.py (reading and printing doubles)
+make test       # run.py (compiler), command.py (bin/mote), reals.py (reading and printing doubles), network.py (std/http)
 make fuzz       # damaged programs, compared with what the compiler in bootstrap/ makes
 make linux      # build, test and fuzz on Linux in Docker
+make arm        # the same on ARM, emulated, and compares damaged programs with those for Intel. Takes 7 minutes
+make bench      # size, memory and speed against Rust, Go and C in Docker; update docs/MEASUREMENTS.md with what it prints
 make chain      # rebuild every stored compiler from the git history
 make freeze     # test, then store the current compiler in bootstrap/ for both systems
 make hooks      # once in each clone: turns on the git hooks
 
 python3 tests/fuzz.py 2000 88     # rounds, and the seed that a failed run printed; saves to build/fuzz-failure.mt
-bin/mote run|check|build [--json] file.mt [-o program]
+bin/mote run|check|build [--json] file.mt [-o program]      # `-` reads the source from the input
+bin/mote session                        # keeps files in memory and runs them: type `help`, or see docs/DESIGN.md
 bin/mote outline compiler/typing.mt     # what a module offers, without the bodies
 ```
 
@@ -56,7 +59,8 @@ broken. The C compiler that everything started from is in `bootstrap-1` (`7ce64e
 `bin/mote` (shell) does everything with files, because Mote programs can only read standard input and write standard
 output. It sends the compiler one job line, then the runtime's source, then the program. The compiler writes an executable
 or a list of errors. For imports, it first asks the compiler which files are missing, until none are. The protocol is at
-the top of `compiler/mote.mt`.
+the top of `compiler/mote.mt`. `mote run` writes no file: it pipes the program into `build/mote-start`, which is made from
+`runtime/start.mt` and becomes that program.
 
 **`compiler/`** is a Mote program of several modules. `mote.mt` reads the job and calls the others. Every other `.mt` file in
 the folder is given to the compiler, in the order of the paths: the Makefile and `tests/chain.py` must agree on that.
@@ -67,7 +71,7 @@ the folder is given to the compiler, in the order of the paths: the Makefile and
 - **`native/emit`, `evaluate`, `units`:** turn each function into a list of `Ins` operations on `Cell`s, which are places in the frame.
   `owned` tracks the values that must be freed. Functions are "units", and only those that are reached are made, including
   the ones that drop or copy a type.
-- **`native/x86`, `executable`:** encode the instructions, choose registers, and write the Mach-O or ELF file.
+- **`native/machine`, `x86`, `arm64`, `executable`:** choose registers, encode the instructions for each processor, and write the Mach-O or ELF file. A new `Op` needs code in both `x86` and `arm64`.
 
 The checker and the generator must visit expressions in the same order, or ownership is wrong at run time.
 
@@ -75,7 +79,8 @@ The checker and the generator must visit expressions in the same order, or owner
 use raw memory: the lexer accepts names that start with `$` only there, and that is the whole safety barrier. The memory
 layouts at its top must match `sizeOf`, `caseSpot` and `nativePlace` in the compiler.
 
-**`std/`** is the library that programs import, `std/strings` and `std/lists`, in ordinary Mote. `bin/mote` takes these files from
+**`std/`** is the library that programs import, `std/strings`, `std/lists` and `std/http`, in ordinary Mote. Only its files may call the
+built-in functions in `libraryMarks`, which reach the network, and the runtime asks `$allowed` first. `bin/mote` takes these files from
 here and never from the program's folder. A new function there also goes into `compiler/library.mt`, which lets
 errors point to it, and into section 19 of `docs/SYNTAX.md`. `run.py` checks that the three agree.
 
@@ -93,9 +98,11 @@ needs an entry in `builtinMarks`, its types in `checkBuiltin` or `checkTextCall`
 - Errors have a fixed code. Text from the source may only go in the fields for quoted text, never in `message` or `fix`, so
   that hostile code cannot speak as the compiler.
 - Wrong machine code just runs, and no second compiler checks it. After a change to the generator or the runtime, also run
-  `make fuzz` and `make linux`.
+  `make fuzz`, `make linux` and `make arm`.
+- System calls have a number of their own on each system: `$number(mac, linux, arm)` in the runtime chooses.
 
 ## Documents
 
-`docs/DESIGN.md` holds the decisions, `docs/ROADMAP.md` what is next and undecided, `docs/COMPILER.md` compiler notes and
+`docs/STEP0.md` has the test with AIs and its results, and `tests/ai/` its programs, which use up the limits of a Claude
+subscription: only start them when asked. `docs/DESIGN.md` holds the decisions, `docs/ROADMAP.md` what is next and undecided, `docs/COMPILER.md` compiler notes and
 the steps of a release, and `docs/BUILDING.md` how to build. Documents and comments use plain, simple English.

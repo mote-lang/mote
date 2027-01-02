@@ -1,0 +1,54 @@
+[
+ {
+  "input": "name|price|note\npen|250|blue\nbook|1200\nink | 90|  dark red \n",
+  "output": "name  price  note\n----  -----  --------\npen     250  blue\nbook   1200\nink      90  dark red\nprice: 1540\n"
+ },
+ {
+  "input": "a|b\nx|1\ny|-\n",
+  "output": "a  b\n-  -\nx  1\ny  -\n"
+ },
+ {
+  "input": "only\n",
+  "output": "only\n----\n"
+ },
+ {
+  "input": "n\n5\n-12\n100\n",
+  "output": "  n\n---\n  5\n-12\n100\nn: 93\n"
+ },
+ {
+  "input": "a|b|c\n||\n1||3\n",
+  "output": "a  b  c\n-  -  -\n\n1     3\na: 1\nc: 3\n"
+ },
+ {
+  "input": "long name|x\na|1\nb|22\n",
+  "output": "long name   x\n---------  --\na           1\nb          22\nx: 23\n"
+ },
+ {
+  "input": "a|b\n|7\nz|\n",
+  "output": "a  b\n-  -\n   7\nz\nb: 7\n"
+ },
+ {
+  "input": "x|y\n1|2\n3|4.5\n",
+  "output": "x  y\n-  ---\n1  2\n3  4.5\nx: 4\n"
+ },
+ {
+  "input": "p|q|r\n1\n2|3\n||6\n",
+  "output": "p  q  r\n-  -  -\n1\n2  3\n      6\np: 3\nq: 3\nr: 6\n"
+ },
+ {
+  "input": "a b | c\n d  e |+5\nf|6\n",
+  "output": "a b   c\n----  --\nd  e  +5\nf     6\n"
+ },
+ {
+  "input": "v|w\n00|1\n-5|1-2\n7|3\n",
+  "output": " v  w\n--  ---\n00  1\n-5  1-2\n 7  3\nv: 2\n"
+ },
+ {
+  "input": "name|m|n\nwg|-174448|\nitikn|-728397|70\nupgvzcts|298893|\nsmb|-196523|\nateyshne|-318394|\nzwpzpm|-416865|\namyjfpqb|262940|86\nni|709338|\n|385255|\nj|261116|15\njtjmf|873205|\ndhqevv|-619650|\n|806154|63\nup|490134|\nrjxrjltm|-895681|\nn|43673|1\nnlqda|326828|75\nvdpm|719003|92\nvbu|-483781|37\nfcgpriewh|-78117|99\nyzunmv|890512|\ngiky|44275|\nxmdh|-144704|58\ncc|816302|65\nkxwlarmne|-259536|\ntxqlyqg|-52559|49\nensmw|-148020|52\nih|-347140|\nhtxwhx|-377221|\nwxsizhs|-753999|\nccwero|783760|\nbzcxpoa|-34048|\ntihctde|671965|25\nqbghj|-272140|19\nnjckj|-778982|90\nzvwdlvx|172211|45\ncwlrclib|-293327|\nxzhu|386866|\nrbal|483210|\nazrlzyjfj|835434|85\nbgehnrl|-581321|\nyjchex|840385|73\n|779647|91\nrdomxebe|937691|\nd|-686883|\nwcdendbjm|855577|\nuetz|-65663|\nwlarsfqtr|197366|48\nurabn|759768|59\naq|-847626|\nadtjlo|-179347|8\nv|821040|\nagdljqtjx|906462|\nf|-338358|24\ntwtgnq|-497801|81\n|-665179|35\nytmkpo|328904|\n|-22914|10\n|708819|\nigzv|-9252|92\n",
+  "output": "name             m   n\n---------  -------  --\nwg         -174448\nitikn      -728397  70\nupgvzcts    298893\nsmb        -196523\nateyshne   -318394\nzwpzpm     -416865\namyjfpqb    262940  86\nni          709338\n            385255\nj           261116  15\njtjmf       873205\ndhqevv     -619650\n            806154  63\nup          490134\nrjxrjltm   -895681\nn            43673   1\nnlqda       326828  75\nvdpm        719003  92\nvbu        -483781  37\nfcgpriewh   -78117  99\nyzunmv      890512\ngiky         44275\nxmdh       -144704  58\ncc          816302  65\nkxwlarmne  -259536\ntxqlyqg     -52559  49\nensmw      -148020  52\nih         -347140\nhtxwhx     -377221\nwxsizhs    -753999\nccwero      783760\nbzcxpoa     -34048\ntihctde     671965  25\nqbghj      -272140  19\nnjckj      -778982  90\nzvwdlvx     172211  45\ncwlrclib   -293327\nxzhu        386866\nrbal        483210\nazrlzyjfj   835434  85\nbgehnrl    -581321\nyjchex      840385  73\n            779647  91\nrdomxebe    937691\nd          -686883\nwcdendbjm   855577\nuetz        -65663\nwlarsfqtr   197366  48\nurabn       759768  59\naq         -847626\nadtjlo     -179347   8\nv           821040\nagdljqtjx   906462\nf          -338358  24\ntwtgnq     -497801  81\n           -665179  35\nytmkpo      328904\n            -22914  10\n            708819\nigzv         -9252  92\nm: 6128857\nn: 1547\n"
+ },
+ {
+  "input": "a|b\n|yy\n|\nx|\n|yy\nx|\n|yy\n|\nx|yy\n|yy\nx|\n|yy\nx|\nx|yy\n|yy\nx|yy\nx|\n|\n|\n|yy\n|\n",
+  "output": "a  b\n-  --\n   yy\n\nx\n   yy\nx\n   yy\n\nx  yy\n   yy\nx\n   yy\nx\nx  yy\n   yy\nx  yy\nx\n\n\n   yy\n\n"
+ }
+]

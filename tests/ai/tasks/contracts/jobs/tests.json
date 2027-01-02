@@ -1,0 +1,54 @@
+[
+ {
+  "input": "wash cook eat shop\ncook eat\nshop cook\neat wash\n",
+  "output": "order: shop cook eat wash\n"
+ },
+ {
+  "input": "c b a\n",
+  "output": "order: a b c\n"
+ },
+ {
+  "input": "a b c d\nb c\nc b\nc d\n",
+  "output": "order: a\nnever: b c d\n"
+ },
+ {
+  "input": "a\na a\n",
+  "output": "order:\nnever: a\n"
+ },
+ {
+  "input": "b a\nb a\nb a\n",
+  "output": "order: b a\n"
+ },
+ {
+  "input": "hs as iy ay cx gy dt gt ft js dw aq es iq fq ht eq dz eu fs iw ar hx ew jv av et bt fw hr ev hw gq br bs iu bz at dx jw hy bv dy gr fy hq gx fr iz is gz cv ey hv bx gu bw er jt jz jx gw fx ir fu by fz au ct gv ez gs jr cr dv ex cy aw ds bq fv az cw ax iv dq ix jy ju du cq bu cs jq cu dr hu hz cz it\njt dr\nju iq\nbt az\njz cs\nhy ct\njy fv\niw hy\ngx cy\njy eu\nex dy\nhu dz\ngq dt\nfs ax\ndu bx\niw by\ngx dw\ndv dr\ncy ct\nhq dw\nhw cv\nbr aw\nfx ct\njv aq\nhz by\ngu er\njz ay\ndx av\nju eu\njy fw\nhr fx\nhv ay\niz dv\njs hz\ndz bs\ngy au\nhu hs\njr hz\ndr cz\ngs ev\nhs es\niz hz\nhu aq\nir cx\njw cy\ngz as\njt fu\ngt dw\nfy by\niv fz\niy ay\nht eu\nex br\nfv cw\ndw at\nju gz\nbx ar\ndz cy\nfy av\ndz dt\nfx ct\nfv dy\niz br\nhu fz\niz bx\nfq az\niq ft\nir br\new er\nhr fr\ngr dv\nfv av\njy js\nfw aw\nbq at\ngs et\niv gy\ndy cq\nfx cq\nbz ax\niz ix\nes cw\nfz fq\njr iv\ncq bw\nir hx\ncv bu\ngu gr\nir az\ney bs\njr fx\niy gs\ngz av\njt er\njy jv\nbw av\new az\ngu gs\njv hu\njy ex\ner ax\nit cx\ney dr\ney cu\neu dt\nis ht\ndv au\nis dt\nhz ew\ndy bv\njz gz\nfr cy\nfy cy\njx iu\nhq gs\nbs az\nez es\ner cx\nhv fy\nhv eq\nhs dr\niu dw\njr as\njr at\nbx aw\njy ev\ngt dv\njy ev\njz cv\niz ct\niz gw\nft bt\niv ez\nct bq\ndx at\ngs bt\nfy fs\njr dx\njw dx\njz dq\nit as\nfs eq\ndr ct\njw jv\nht ey\ngs bz\ndv cr\njx gq\nhz dx\njs gz\nhw av\n",
+  "output": "order: ds du gt gu gr gv gx hq hr fr hv fy fs eq hw ir hx is ht ey cu it iw hy iy gs bz et iz bx ar dv cr gw ix jq jr fx iv ez gy au jt fu ju iq ft bt jw jx gq iu dw jy eu ev ex br fv dy bv cq bw fw aw js hz by dx ew er ax cx jv hu aq dz bs cy dt fz fq az hs dr ct bq at cz es cw jz ay cs cv bu dq gz as av\n"
+ },
+ {
+  "input": "aq ar as at au av aw ax ay az bq br bs bt bu bv bw bx by bz cq cr cs ct cu cv cw cx cy cz dq dr ds dt du dv dw dx dy dz eq er es et eu ev ew ex ey ez fq fr fs ft fu fv fw fx fy fz gq gr gs gt gu gv gw gx gy gz hq hr hs ht hu hv hw hx hy hz iq ir is it iu iv iw ix iy iz jq jr js jt ju jv jw jx jy jz\ncx gt\niq iv\nev fx\ncs iq\ndt fr\nju dq\nbz jz\ndt ay\nar fv\niz bw\nax ct\ngw bw\nbr gs\nar gz\nds gq\nfu hw\ngv cu\niw jr\nfu au\nht cw\njz jt\nbu ft\nfx dw\ncz bu\nbs dt\nbt jx\ndv ds\nfw gx\nfr jx\nhw br\nbr bs\nfq fz\nhq es\ndq ju\nbz hx\njx jy\ngv dq\ney fu\nfv ez\niz ix\niz cy\nbw at\ngr iv\ndu dq\ncr iu\nfq hv\njv iz\niv fu\ndw cy\ncx hq\neu jr\njs bs\nft iq\nfr fv\nhr eu\nbx gx\niz du\neq aw\nhx dv\nbs ds\nbx ay\nex gr\ndx fr\njw cv\niy bw\nay br\ndy is\ndz ct\nhz fx\ndt fs\ndz jr\njs bt\naz hv\njq fw\niv ht\ndu cs\net cs\nfw hs\nax fv\nat gx\ngt bw\nft hr\nez ct\ncr cy\ndr gt\ngv fy\nft cq\ngr ct\nfw fv\nct jz\n",
+  "output": "order: aq ar as av ax az bq bv bx by bz cr cx cz bu dr dx dy dz eq aw er et ev ew ex ey fq ft cq fz gr gt gu gv cu fy gw gy gz hq es hr eu hu hv hx dv hy hz fx dw ir is it iu iw iy jq fw hs jr js bt jv iz bw at cy du cs gx iq iv fu au ht cw hw ix jw cv\nnever: ay br bs ct dq ds dt ez fr fs fv gq gs jt ju jx jy jz\n"
+ },
+ {
+  "input": "ab a x b z ba d\nb d\nab ba\nba d\na a\n",
+  "output": "order: ab b ba d x z\nnever: a\n"
+ },
+ {
+  "input": "ba b z a c\nba z\nb z\nb z\nba a\nba c\nb z\na c\n",
+  "output": "order: b ba a c z\n"
+ },
+ {
+  "input": "ba a x b d ab c\nba ab\nba c\nb c\nba b\n",
+  "output": "order: a ba ab b c d x\n"
+ },
+ {
+  "input": "ba a ab b x c d z\nba d\nab z\nb d\na ab\n",
+  "output": "order: a ab b ba c d x z\n"
+ },
+ {
+  "input": "ab b x ba\nab b\nb ba\nx ba\nb x\nx ba\nb ba\nab x\n",
+  "output": "order: ab b x ba\n"
+ },
+ {
+  "input": "b z\nb b\nz z\nz z\nb b\nb z\nb z\nb z\nb z\nb z\n",
+  "output": "order:\nnever: b z\n"
+ }
+]

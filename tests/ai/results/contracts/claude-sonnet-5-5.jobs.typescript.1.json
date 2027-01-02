@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst lines = fs.readFileSync(0, \"utf8\").split(\"\\n\");\nconst jobs = (lines[0] ?? \"\").trim().split(/\\s+/).filter((s) => s.length > 0);\nconst set = new Set(jobs);\nconst edges = new Set<string>();\nconst adj = new Map<string, string[]>();\nconst indeg = new Map<string, number>();\nfor (const j of jobs) {\n  adj.set(j, []);\n  indeg.set(j, 0);\n}\nfor (let i = 1; i < lines.length; i++) {\n  const p = lines[i].trim().split(/\\s+/).filter((s) => s.length > 0);\n  if (p.length < 2) continue;\n  const a = p[0];\n  const b = p[1];\n  if (!set.has(a) || !set.has(b)) continue;\n  const key = a + \" \" + b;\n  if (edges.has(key)) continue;\n  edges.add(key);\n  adj.get(a)!.push(b);\n  indeg.set(b, indeg.get(b)! + 1);\n}\nconst done = new Set<string>();\nconst order: string[] = [];\nconst sorted = [...jobs].sort();\nwhile (true) {\n  let pick: string | null = null;\n  for (const j of sorted) {\n    if (!done.has(j) && indeg.get(j) === 0) {\n      pick = j;\n      break;\n    }\n  }\n  if (pick === null) break;\n  done.add(pick);\n  order.push(pick);\n  for (const n of adj.get(pick)!) indeg.set(n, indeg.get(n)! - 1);\n}\nlet out = \"order:\" + order.map((s) => \" \" + s).join(\"\");\nconst never = sorted.filter((j) => !done.has(j));\nif (never.length > 0) out += \"\\nnever:\" + never.map((s) => \" \" + s).join(\"\");\nconsole.log(out);\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.01228,
+    "input": 2,
+    "cache_write": 1089,
+    "cache_read": 0,
+    "output": 792,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

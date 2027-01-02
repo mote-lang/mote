@@ -1,0 +1,66 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "files",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "mkdir a\ncd a\nmkdir b\nundo\nls .\nundo\npwd\nls /",
+   "output": "(empty)\nerror\n/a\na/"
+  },
+  {
+   "input": "mkdir a\nmkdir a/b\ncd a/b\nrm /a\nrm .\nrm ..\nrm ../b\nrm /a/b/c\ncd /\nrm a/b\nls a\nrm a\nls /",
+   "output": "error\nerror\nerror\nerror\nerror\n(empty)\n(empty)"
+  },
+  {
+   "input": "mkdir a\nmkdir a/b\nwrite a/b/f xy\ncp a a\nls a\nmv a a\nmv a a/b\nmv a a/b/x\nsize /\nfind f\nfind a",
+   "output": "a/\nb/\nerror\nerror\nerror\n4\n/a/a/b/f\n/a/b/f\n/a\n/a/a"
+  },
+  {
+   "input": "mkdir a\nwrite a/f hi\nmv a/. b\nmv a/.. b\ncp b/f /\nls /\ncp b .\nundo\nundo\nls /",
+   "output": "error\nb/\nf\nerror\na/"
+  },
+  {
+   "input": "mkdir a\nmkdir a/b\ncp a/b/.. c\nls /\nls c\ncp a/b/../.. x\nmv a/b/.. c\nls c\nmv / x\ncp /.. x",
+   "output": "a/\nc/\nb/\nerror\na/\nb/\nerror\nerror"
+  },
+  {
+   "input": "write f one two\nwrite f three\nsize f\nls f\nwrite /. x\nwrite d/e x\nmkdir d\nwrite d x\nwrite d/e.txt  a b\nsize d\ncat d\ncat f\nls d/e.txt\nsize /",
+   "output": "5\nf\nerror\nerror\nerror\n4\nerror\nthree\ne.txt\n9"
+  },
+  {
+   "input": "mkdir a\nwrite a.b x\nmkdir a0\nmkdir a.\nwrite a0/a.b yy\nwrite a./a.b z\nls /\nfind a.b\nfind a.\nsize /",
+   "output": "a/\na./\na.b\na0/\n/a./a.b\n/a.b\n/a0/a.b\n/a.\n4"
+  },
+  {
+   "input": "mkdir a\nwrite a/f 1\nrm a\nundo\nls a\nmv a/f a/g\nundo\ncat a/f\nundo\nundo\nundo\nls /",
+   "output": "f\n1\nerror\n(empty)"
+  },
+  {
+   "input": "mkdir a\nmkdir a\ncp a b\ncd b\nundo\npwd\ncd /\nundo\nundo\nls /",
+   "output": "error\nerror\n/b\n(empty)"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n{\"input\":\"\",\"output\":\"\"},\n{\"input\":\"mkdir a\\ncd a\\nmkdir b\\nundo\\nls .\\nundo\\npwd\\nls /\",\"output\":\"(empty)\\nerror\\n/a\\na/\"},\n{\"input\":\"mkdir a\\nmkdir a/b\\ncd a/b\\nrm /a\\nrm .\\nrm ..\\nrm ../b\\nrm /a/b/c\\ncd /\\nrm a/b\\nls a\\nrm a\\nls /\",\"output\":\"error\\nerror\\nerror\\nerror\\nerror\\n(empty)\\n(empty)\"},\n{\"input\":\"mkdir a\\nmkdir a/b\\nwrite a/b/f xy\\ncp a a\\nls a\\nmv a a\\nmv a a/b\\nmv a a/b/x\\nsize /\\nfind f\\nfind a\",\"output\":\"a/\\nb/\\nerror\\nerror\\nerror\\n4\\n/a/a/b/f\\n/a/b/f\\n/a\\n/a/a\"},\n{\"input\":\"mkdir a\\nwrite a/f hi\\nmv a/. b\\nmv a/.. b\\ncp b/f /\\nls /\\ncp b .\\nundo\\nundo\\nls /\",\"output\":\"error\\nb/\\nf\\nerror\\na/\"},\n{\"input\":\"mkdir a\\nmkdir a/b\\ncp a/b/.. c\\nls /\\nls c\\ncp a/b/../.. x\\nmv a/b/.. c\\nls c\\nmv / x\\ncp /.. x\",\"output\":\"a/\\nc/\\nb/\\nerror\\na/\\nb/\\nerror\\nerror\"},\n{\"input\":\"write f one two\\nwrite f three\\nsize f\\nls f\\nwrite /. x\\nwrite d/e x\\nmkdir d\\nwrite d x\\nwrite d/e.txt  a b\\nsize d\\ncat d\\ncat f\\nls d/e.txt\\nsize /\",\"output\":\"5\\nf\\nerror\\nerror\\nerror\\n4\\nerror\\nthree\\ne.txt\\n9\"},\n{\"input\":\"mkdir a\\nwrite a.b x\\nmkdir a0\\nmkdir a.\\nwrite a0/a.b yy\\nwrite a./a.b z\\nls /\\nfind a.b\\nfind a.\\nsize /\",\"output\":\"a/\\na./\\na.b\\na0/\\n/a./a.b\\n/a.b\\n/a0/a.b\\n/a.\\n4\"},\n{\"input\":\"mkdir a\\nwrite a/f 1\\nrm a\\nundo\\nls a\\nmv a/f a/g\\nundo\\ncat a/f\\nundo\\nundo\\nundo\\nls /\",\"output\":\"f\\n1\\nerror\\n(empty)\"},\n{\"input\":\"mkdir a\\nmkdir a\\ncp a b\\ncd b\\nundo\\npwd\\ncd /\\nundo\\nundo\\nls /\",\"output\":\"error\\nerror\\n/b\\n(empty)\"}\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.050142,
+    "input": 2,
+    "cache_write": 2192,
+    "cache_read": 0,
+    "output": 4137,
+    "thinking": 3151
+   }
+  }
+ ]
+}

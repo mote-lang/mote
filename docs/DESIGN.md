@@ -1,17 +1,17 @@
 # Mote: design and direction
 
 Written 2026-12-30, updated 2026-12-31. The language of `SYNTAX.md` works, and its compiler is written
-in Mote. Permissions, tasks and the sandbox do not exist yet. This document records what has been
+in Mote. Permissions exist for servers only. Tasks and the sandbox do not exist yet. This document records what has been
 decided about the language, what is proposed, and why.
 
-Mote is a language for code written by AI agents: strict enough to catch many mistakes
-before running, and limited enough that unreviewed code can do little harm. `AGENTIC_AI.md` explains
-that purpose and its risks, `SYNTAX.md` describes how programs are written, `COMPILER.md` how the
+Mote is a simple, memory-safe language for servers and edge devices. Its programs should be small, need little memory
+and compile fast. Code written by AI agents is its second purpose: `AGENTIC_AI.md` explains that one and its risks, `SYNTAX.md` describes how programs are written, `COMPILER.md` how the
 compiler should work, and `ROADMAP.md` the order of work and what is still open.
 
 ## 1. What is decided
 
-1. **Purpose.** Mote is for code written by AI agents. When goals conflict, this one wins.
+1. **Purpose.** Mote is a simple language for server and edge programs. The goals are in the table below. Serving
+   AI agents comes second: when the two conflict, the goals in the table win. Changed on 2027-01-01. Before, AI agents came first.
 2. **Syntax similar to Java and JavaScript.** It is familiar to people and to AIs.
 3. **Ideas from Rust and Java.** Ownership and borrowing come from Rust, so there is no garbage
    collector. Number types come from Java.
@@ -24,6 +24,20 @@ compiler should work, and `ROADMAP.md` the order of work and what is still open.
 8. **Simple ideas first.** There is one way to write each thing. Calls are always `add(mut ref
    items, x)`, never `items.add(x)`, and variables always state their type.
 9. **Linux is the first place where unreviewed code runs.** Development happens on a Mac.
+
+### The goals
+
+| Goal | Means | State |
+|---|---|---|
+| **Simple** | Few rules, and one way to write each thing | small, but ownership must be learned |
+| **Small programs** | A small executable file that needs nothing else | works: 14 KB for the smallest on Linux. Larger programs take about twice as much as in C |
+| **Little memory** | No garbage collector, and no large runtime | works for small programs, but text and growing lists need more than in C or Rust |
+| **Fast compiling** | Too short to notice | works: about 0.05 seconds for a small program, and 0.25 for 1,000 functions |
+| **Memory safe** | No program can read or write memory that is not its own, or that was freed | works, as far as the compiler has no mistakes |
+| **Servers and edge devices** | Networking, files, many tasks at once, and ARM processors | a small web server and Linux on ARM work: see "Permissions". Files and tasks are missing |
+| **No disk needed** | Write, compile and run a program in memory only. `mote build` still makes the same file as always | works: see "Working without a disk" |
+
+`MEASUREMENTS.md` compares Mote with Rust, Go and C.
 
 ### What the purpose rules out
 
@@ -229,6 +243,53 @@ must not take them for instructions, just as when it reads the file itself.
 scripts. As long as Mote has no files or networking, a library can only compute: it can be wrong or slow, but it cannot
 reach anything.
 
+### Working without a disk
+Decided and built on 2027-01-01. `mote run` keeps the program that it makes in memory, and writes nothing to a disk. With
+`mote run -` the source comes from the input too, so that no file is needed at all. This suits devices without a disk, and
+short cycles of changing and running.
+
+- **The program is the same.** The bytes that are run are those that `mote build` saves, so a program that works in
+  memory works as a file.
+- **A helper starts it.** `mote-start` gets the program from the compiler, puts each part where it belongs, over its own
+  code, and jumps to the start. So the program has a process of its own, with its limits, and never runs inside the compiler.
+- **Nothing else can start programs.** The helper is built from the runtime and is a file of its own. Mote programs and the
+  compiler did not get a new power.
+- **The same way on macOS and Linux.** On macOS it is also much faster, because the system examines every new
+  executable file: a small program runs 78 ms after a change, instead of 366.
+- **Nothing is kept between runs.** Before, `mote run` saved each program to start it faster the next time. Now it always
+  compiles, which takes about 0.25 seconds for 1,000 functions.
+
+**A session** keeps the source in memory as well, also for programs of several files. `mote session` reads commands from its input:
+
+```
+file shop/prices.mt
+public int twice(int n) { return n * 2; }
+.
+file main.mt
+import shop/prices;
+void main() { print(prices.twice(21)); }
+.
+run main.mt
+save my_shop
+```
+
+`file` keeps the lines up to one with only a dot, or another word that follows the name. Each reply ends with a line such as `done 0`, with the exit
+code. `input` sets what programs read, `build` writes a finished program, and `help` lists the rest.
+
+| Decision | Why |
+|---|---|
+| It is part of the `mote` command, and the files are in variables of the shell | No new program, and Mote programs still cannot start others |
+| Text ends with a line, and not after a number of bytes | People can type it, and AI agents count badly |
+| `--done WORD` changes the word that ends a reply | A program could print `done 0`. It cannot know a word that the caller made up |
+| Imports find only files of the session, and the library | What runs is what was sent, and not what happens to be on the disk |
+| Only `save` and `build` write to the disk | That is the point of it |
+| It takes no `--allow` | A server never ends, so the session would wait for ever. `mote run` can start one |
+
+A change means sending the whole file again. 100 KB take about 0.4 seconds, because the shell reads slowly.
+
+A system that forbids programs to make memory executable cannot use it, and needs `mote build`. None was tried. A source that exists only in
+memory is lost in a crash, so whoever works that way must save it: Mote does not.
+
 ### Permissions
 
 The agent writes the source, so a permission written there cannot also be the approval. There are
@@ -238,3 +299,23 @@ two separate parts:
    was not declared.
 2. **Someone else grants.** The approval is kept outside the source, where the agent cannot write,
    and is given when the program is run. The operating system enforces it too.
+
+**Built on 2027-01-01, for the first power: being a server.**
+
+| Decision | Why |
+|---|---|
+| The import is the declaration. `import std/http;` is the only way to the network | Nothing new to learn, and every file that uses it shows it at the top |
+| The raw functions, such as `netListen`, can be called only from `std/` | A program never holds a socket, so it cannot forge, leak or forget one |
+| Allowed with `mote run --allow listen:8080`, or `MOTE_ALLOW` for a program that was built | It is outside the source, and names the port |
+| `listen` is for this computer only, and `listen-public` for all | Opening a program to the world is a separate step |
+| `mote run` ignores a `MOTE_ALLOW` that is already set | Nothing is allowed by a setting that was forgotten |
+| Not being allowed is a `Fail` and not a stop | The program can say what it needs |
+| `http.serve` calls a function for each request | How the server waits can change without a change to programs |
+| One worker watches all connections, and answers run one at a time | `state` needs no locks, the language needs nothing new, and a connection costs little memory. Waiting was the limit, not the processor |
+
+Three other ways to answer many requests were considered. Several copies of the server could use more cores, but each would have its own `state`:
+this may come as a choice when a server is started. Threads that share `state` need locks, and a runtime made for
+threads. Tasks that send messages need new syntax. An `answer` that waits for another server will need one of them.
+
+**Missing:** the operating system does not enforce it yet. The runtime refuses, so a mistake in the compiler could get around it.
+That is step 2 of the roadmap. Connecting to other servers and using files will need powers of their own.

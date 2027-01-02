@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::BTreeMap;\nuse std::io::{self, Read, Write};\n\nfn apply(accts: &mut BTreeMap<String, i128>, p: &[&str]) -> Option<()> {\n    match p {\n        [\"open\", n, a] => {\n            let a: i128 = a.parse().ok()?;\n            if accts.contains_key(*n) {\n                return None;\n            }\n            accts.insert(n.to_string(), a);\n        }\n        [\"deposit\", n, a] => {\n            let a: i128 = a.parse().ok()?;\n            *accts.get_mut(*n)? += a;\n        }\n        [\"transfer\", f, t, a] => {\n            let a: i128 = a.parse().ok()?;\n            let fb = *accts.get(*f)?;\n            if !accts.contains_key(*t) {\n                return None;\n            }\n            if fb < a {\n                return None;\n            }\n            *accts.get_mut(*f)? -= a;\n            *accts.get_mut(*t)? += a;\n        }\n        [\"close\", n, t] => {\n            if n == t {\n                return None;\n            }\n            let a = *accts.get(*n)?;\n            if !accts.contains_key(*t) {\n                return None;\n            }\n            accts.remove(*n);\n            *accts.get_mut(*t)? += a;\n        }\n        _ => return None,\n    }\n    Some(())\n}\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n\n    let mut accts: BTreeMap<String, i128> = BTreeMap::new();\n    let mut out = String::new();\n\n    for (idx, line) in input.lines().enumerate() {\n        let ln = idx + 1;\n        let parts: Vec<&str> = line.split_whitespace().collect();\n        if parts.is_empty() {\n            continue;\n        }\n        if apply(&mut accts, &parts).is_none() {\n            out.push_str(&format!(\"line {} refused\\n\", ln));\n        }\n    }\n\n    let mut total: i128 = 0;\n    for (name, amt) in &accts {\n        out.push_str(&format!(\"{} {}\\n\", name, amt));\n        total += *amt;\n    }\n    out.push_str(&format!(\"total {}\\n\", total));\n\n    let stdout = io::stdout();\n    let mut handle = stdout.lock();\n    handle.write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001539,
+    "input": 2,
+    "cache_write": 1308,
+    "cache_read": 0,
+    "output": 2555,
+    "thinking": 1748
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

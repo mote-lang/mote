@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "records",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "-points -age",
+   "output": "first: none"
+  },
+  {
+   "input": "+age +name\nzed 120 -1000",
+   "output": "zed 120 -1000\nfirst: zed"
+  },
+  {
+   "input": "+age +name\nb 10 0\na 9 0\nc 100 0\nd 2 0",
+   "output": "d 2 0\na 9 0\nb 10 0\nc 100 0\nfirst: d"
+  },
+  {
+   "input": "+name -age\nalan 5 1\nal 9 1\nalb 1 1\nal 3 1",
+   "output": "al 9 1\nal 3 1\nalan 5 1\nalb 1 1\nfirst: al al"
+  },
+  {
+   "input": "-points +age\np 1 -1000\nq 1 1000\nr 0 0\ns 0 -1000\nt 1 -1000",
+   "output": "q 1 1000\nr 0 0\ns 0 -1000\np 1 -1000\nt 1 -1000\nfirst: q"
+  },
+  {
+   "input": "+age -name\nx 5 1\nx 5 1\nw 5 2\nv 5 0",
+   "output": "x 5 1\nx 5 1\nw 5 2\nv 5 0\nfirst: x x"
+  },
+  {
+   "input": "-name -age\nbo 3 1\ncy 2 2\nbo 1 9",
+   "output": "cy 2 2\nbo 3 1\nbo 1 9\nfirst: cy"
+  },
+  {
+   "input": "+points +age\na 1 10\nb 1 9\nc 1 -9\nd 1 100\ne 1 -100",
+   "output": "e 1 -100\nc 1 -9\nb 1 9\na 1 10\nd 1 100\nfirst: e"
+  },
+  {
+   "input": "-points +age\nk 7 4\nj 2 4\nk 2 4\nm 9 3",
+   "output": "j 2 4\nk 2 4\nk 7 4\nm 9 3\nfirst: j k"
+  },
+  {
+   "input": "+name +points\nsam 1 50\nsam 2 -50\nsam 3 50",
+   "output": "sam 2 -50\nsam 1 50\nsam 3 50\nfirst: sam"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"-points -age\",\n    \"output\": \"first: none\"\n  },\n  {\n    \"input\": \"+age +name\\nzed 120 -1000\",\n    \"output\": \"zed 120 -1000\\nfirst: zed\"\n  },\n  {\n    \"input\": \"+age +name\\nb 10 0\\na 9 0\\nc 100 0\\nd 2 0\",\n    \"output\": \"d 2 0\\na 9 0\\nb 10 0\\nc 100 0\\nfirst: d\"\n  },\n  {\n    \"input\": \"+name -age\\nalan 5 1\\nal 9 1\\nalb 1 1\\nal 3 1\",\n    \"output\": \"al 9 1\\nal 3 1\\nalan 5 1\\nalb 1 1\\nfirst: al al\"\n  },\n  {\n    \"input\": \"-points +age\\np 1 -1000\\nq 1 1000\\nr 0 0\\ns 0 -1000\\nt 1 -1000\",\n    \"output\": \"q 1 1000\\nr 0 0\\ns 0 -1000\\np 1 -1000\\nt 1 -1000\\nfirst: q\"\n  },\n  {\n    \"input\": \"+age -name\\nx 5 1\\nx 5 1\\nw 5 2\\nv 5 0\",\n    \"output\": \"x 5 1\\nx 5 1\\nw 5 2\\nv 5 0\\nfirst: x x\"\n  },\n  {\n    \"input\": \"-name -age\\nbo 3 1\\ncy 2 2\\nbo 1 9\",\n    \"output\": \"cy 2 2\\nbo 3 1\\nbo 1 9\\nfirst: cy\"\n  },\n  {\n    \"input\": \"+points +age\\na 1 10\\nb 1 9\\nc 1 -9\\nd 1 100\\ne 1 -100\",\n    \"output\": \"e 1 -100\\nc 1 -9\\nb 1 9\\na 1 10\\nd 1 100\\nfirst: e\"\n  },\n  {\n    \"input\": \"-points +age\\nk 7 4\\nj 2 4\\nk 2 4\\nm 9 3\",\n    \"output\": \"j 2 4\\nk 2 4\\nk 7 4\\nm 9 3\\nfirst: j k\"\n  },\n  {\n    \"input\": \"+name +points\\nsam 1 50\\nsam 2 -50\\nsam 3 50\",\n    \"output\": \"sam 2 -50\\nsam 1 50\\nsam 3 50\\nfirst: sam\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001951,
+    "input": 2,
+    "cache_write": 1262,
+    "cache_read": 0,
+    "output": 3397,
+    "thinking": 2595
+   }
+  }
+ ]
+}

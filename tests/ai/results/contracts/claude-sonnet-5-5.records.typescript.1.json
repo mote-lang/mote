@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "records",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst lines = fs.readFileSync(0, \"utf8\").split(\"\\n\").map(l => l.replace(/\\r$/, \"\"));\nconst rules = lines[0].trim().split(\" \").map(r => ({\n  dir: r[0] === \"-\" ? -1 : 1,\n  key: r.slice(1) as \"name\" | \"age\" | \"points\",\n}));\n\ninterface Rec { name: string; age: number; points: number }\nconst recs: Rec[] = [];\nfor (let i = 1; i < lines.length; i++) {\n  const l = lines[i].trim();\n  if (!l) continue;\n  const p = l.split(\" \");\n  recs.push({ name: p[0], age: parseInt(p[1], 10), points: parseInt(p[2], 10) });\n}\n\nfunction cmpKey(a: Rec, b: Rec, k: \"name\" | \"age\" | \"points\"): number {\n  const x = a[k];\n  const y = b[k];\n  return x < y ? -1 : x > y ? 1 : 0;\n}\n\nrecs.sort((a, b) => {\n  for (const r of rules) {\n    const c = cmpKey(a, b, r.key);\n    if (c !== 0) return c * r.dir;\n  }\n  return 0;\n});\n\nconst out: string[] = [];\nfor (const r of recs) out.push(`${r.name} ${r.age} ${r.points}`);\nif (recs.length === 0) {\n  out.push(\"first: none\");\n} else {\n  const f = recs[0];\n  const names: string[] = [];\n  for (const r of recs) {\n    if (rules.every(ru => cmpKey(f, r, ru.key) === 0)) names.push(r.name);\n  }\n  out.push(\"first: \" + names.join(\" \"));\n}\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.012472,
+    "input": 2,
+    "cache_write": 1227,
+    "cache_read": 0,
+    "output": 756,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

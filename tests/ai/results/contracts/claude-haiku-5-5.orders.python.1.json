@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "orders",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\n\ndef main():\n    raw = sys.stdin.read().split('\\n')\n    lines = [l.strip() for l in raw]\n    lines = [l for l in lines if l != '']\n    if not lines:\n        return\n\n    n = int(lines[0])\n\n    # num -> [name, count, total, max]\n    custs = {}\n    for i in range(1, 1 + n):\n        parts = lines[i].split(maxsplit=1)\n        num = int(parts[0])\n        name = parts[1] if len(parts) > 1 else ''\n        custs[num] = [name, 0, 0, 0]\n\n    unknown_order = []\n    unknown_seen = set()\n    known_sum = 0\n\n    for line in lines[1 + n:]:\n        parts = line.split()\n        if len(parts) < 2:\n            continue\n        c = int(parts[0])\n        a = int(parts[1])\n        if c in custs:\n            rec = custs[c]\n            rec[1] += 1\n            rec[2] += a\n            if a > rec[3]:\n                rec[3] = a\n            known_sum += a\n        else:\n            if c not in unknown_seen:\n                unknown_seen.add(c)\n                unknown_order.append(c)\n\n    items = sorted(custs.items(), key=lambda kv: (-kv[1][2], kv[1][0], kv[0]))\n\n    out = []\n    for num, rec in items:\n        name, cnt, tot, mx = rec\n        out.append(f\"{name} {cnt} {tot} {mx}\")\n    for c in unknown_order:\n        out.append(f\"unknown {c}\")\n    out.append(f\"sum {known_sum}\")\n\n    sys.stdout.write('\\n'.join(out) + '\\n')\n\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000927,
+    "input": 2,
+    "cache_write": 1237,
+    "cache_read": 0,
+    "output": 1358,
+    "thinking": 694
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

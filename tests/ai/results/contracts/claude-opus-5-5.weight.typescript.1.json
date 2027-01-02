@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\").split(/\\s+/).filter(s => s.length > 0).map(Number);\nlet p = 0;\nconst W = data[p++] ?? 0;\nconst N = data[p++] ?? 0;\nconst dp: number[] = new Array(W + 1).fill(0);\nfor (let i = 0; i < N; i++) {\n  const w = data[p++] ?? 0;\n  const v = data[p++] ?? 0;\n  if (w > W) continue;\n  for (let c = W; c >= w; c--) {\n    const cand = dp[c - w] + v;\n    if (cand > dp[c]) dp[c] = cand;\n  }\n}\nconsole.log(String(dp[W]));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.016988,
+    "input": 2,
+    "cache_write": 1005,
+    "cache_read": 0,
+    "output": 447,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

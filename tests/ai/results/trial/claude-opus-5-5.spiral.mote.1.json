@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String input = readInput()?;\n    List<String> w = strings.words(ref input);\n    if (w.length < 2) {\n        print(\"\");\n        return Ok();\n    }\n    int r = parseInt(ref w[0])?;\n    int c = parseInt(ref w[1])?;\n    mut List<long> g = [];\n    for (int k = 0; k < r * c; k++) {\n        add(mut ref g, parseLong(ref w[2 + k])?);\n    }\n    mut List<String> out = [];\n    mut int top = 0;\n    mut int bottom = r - 1;\n    mut int left = 0;\n    mut int right = c - 1;\n    while (top <= bottom && left <= right) {\n        for (int j = left; j <= right; j++) {\n            add(mut ref out, toString(g[top * c + j]));\n        }\n        for (int i = top + 1; i <= bottom; i++) {\n            add(mut ref out, toString(g[i * c + right]));\n        }\n        if (top < bottom) {\n            for (int j = right - 1; j >= left; j--) {\n                add(mut ref out, toString(g[bottom * c + j]));\n            }\n        }\n        if (left < right) {\n            for (int i = bottom - 1; i >= top + 1; i--) {\n                add(mut ref out, toString(g[i * c + left]));\n            }\n        }\n        top += 1;\n        bottom -= 1;\n        left += 1;\n        right -= 1;\n    }\n    print(join(ref out, \" \"));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.033504,
+    "input": 2,
+    "cache_write": 860,
+    "cache_read": 15280,
+    "output": 1178,
+    "thinking": 619
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

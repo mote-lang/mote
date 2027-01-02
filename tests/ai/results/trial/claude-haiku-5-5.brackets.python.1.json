@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split('\\n')\n    if not data or data[0].strip() == '':\n        return\n    n = int(data[0].strip())\n    lines = data[1:1 + n]\n    while len(lines) < n:\n        lines.append('')\n\n    pairs = {')': '(', ']': '[', '}': '{'}\n    closers = {'(': ')', '[': ']', '{': '}'}\n    out = []\n\n    for raw in lines:\n        line = raw[:-1] if raw.endswith('\\r') else raw\n        stack = []\n        result = None\n        for i, ch in enumerate(line):\n            if ch in closers:\n                stack.append(ch)\n            elif ch in pairs:\n                if not stack or stack[-1] != pairs[ch]:\n                    result = \"wrong at %d\" % (i + 1)\n                    break\n                stack.pop()\n        if result is None:\n            if stack:\n                result = \"missing \" + \"\".join(closers[c] for c in reversed(stack))\n            else:\n                result = \"ok\"\n        out.append(result)\n\n    if out:\n        sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000725,
+    "input": 2,
+    "cache_write": 1117,
+    "cache_read": 0,
+    "output": 1002,
+    "thinking": 488
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

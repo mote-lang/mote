@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read, Write};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut it = input.split_whitespace();\n\n    let r: usize = it.next().map(|t| t.parse().unwrap()).unwrap_or(0);\n    let c: usize = it.next().map(|t| t.parse().unwrap()).unwrap_or(0);\n\n    let mut grid: Vec<Vec<&str>> = vec![vec![\"\"; c]; r];\n    for i in 0..r {\n        for j in 0..c {\n            if let Some(tok) = it.next() {\n                grid[i][j] = tok;\n            }\n        }\n    }\n\n    let mut out: Vec<&str> = Vec::new();\n    if r > 0 && c > 0 {\n        let mut top: isize = 0;\n        let mut bottom: isize = r as isize - 1;\n        let mut left: isize = 0;\n        let mut right: isize = c as isize - 1;\n\n        while top <= bottom && left <= right {\n            // top row, left to right\n            for j in left..=right {\n                out.push(grid[top as usize][j as usize]);\n            }\n            top += 1;\n\n            // right column, top to bottom\n            for i in top..=bottom {\n                out.push(grid[i as usize][right as usize]);\n            }\n            right -= 1;\n\n            if top <= bottom && left <= right {\n                // bottom row, right to left\n                for j in (left..=right).rev() {\n                    out.push(grid[bottom as usize][j as usize]);\n                }\n                bottom -= 1;\n\n                // left column, bottom to top\n                for i in (top..=bottom).rev() {\n                    out.push(grid[i as usize][left as usize]);\n                }\n                left += 1;\n            }\n        }\n    }\n\n    let stdout = io::stdout();\n    let mut handle = stdout.lock();\n    writeln!(handle, \"{}\", out.join(\" \")).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001087,
+    "input": 2,
+    "cache_write": 1075,
+    "cache_read": 0,
+    "output": 1743,
+    "thinking": 982
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

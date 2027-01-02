@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "playlist",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\n\nfn fmt(v: &Vec<i128>) -> String {\n    if v.is_empty() {\n        \"empty\".to_string()\n    } else {\n        v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(\" \")\n    }\n}\n\nfn pos(s: &str, lo: i64, hi: i64) -> Option<usize> {\n    let p: i64 = s.parse().ok()?;\n    if p < lo || p > hi {\n        None\n    } else {\n        Some(p as usize)\n    }\n}\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut lines = s.lines();\n    let mut list: Vec<i128> = Vec::new();\n    if let Some(first) = lines.next() {\n        let mut it = first.split_whitespace();\n        let _n = it.next();\n        for t in it {\n            if let Ok(x) = t.parse::<i128>() {\n                list.push(x);\n            }\n        }\n    }\n    let mut hist: Vec<Vec<i128>> = Vec::new();\n    let mut out = String::new();\n    for line in lines {\n        let t: Vec<&str> = line.split_whitespace().collect();\n        if t.is_empty() {\n            continue;\n        }\n        let len = list.len() as i64;\n        let res: Option<Vec<i128>> = (|| {\n            match t[0] {\n                \"insert\" if t.len() == 3 => {\n                    let p = pos(t[1], 1, len + 1)?;\n                    let x: i128 = t[2].parse().ok()?;\n                    let mut v = list.clone();\n                    v.insert(p - 1, x);\n                    Some(v)\n                }\n                \"remove\" if t.len() == 2 => {\n                    let p = pos(t[1], 1, len)?;\n                    let mut v = list.clone();\n                    v.remove(p - 1);\n                    Some(v)\n                }\n                \"move\" if t.len() == 3 => {\n                    let p = pos(t[1], 1, len)?;\n                    let q = pos(t[2], 1, len)?;\n                    let mut v = list.clone();\n                    let x = v.remove(p - 1);\n                    v.insert(q - 1, x);\n                    Some(v)\n                }\n                \"reverse\" if t.len() == 3 => {\n                    let p = pos(t[1], 1, len)?;\n                    let q = pos(t[2], 1, len)?;\n                    if p > q {\n                        return None;\n                    }\n                    let mut v = list.clone();\n                    v[p - 1..q].reverse();\n                    Some(v)\n                }\n                _ => None,\n            }\n        })();\n        if t[0] == \"undo\" && t.len() == 1 {\n            if let Some(prev) = hist.pop() {\n                list = prev;\n                out.push_str(&fmt(&list));\n            } else {\n                out.push_str(\"invalid\");\n            }\n        } else if let Some(v) = res {\n            let old = std::mem::replace(&mut list, v);\n            hist.push(old);\n            out.push_str(&fmt(&list));\n        } else {\n            out.push_str(\"invalid\");\n        }\n        out.push('\\n');\n    }\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.042752,
+    "input": 2,
+    "cache_write": 1313,
+    "cache_read": 0,
+    "output": 1612,
+    "thinking": 265
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

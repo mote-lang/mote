@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst data = fs.readFileSync(0, \"utf8\");\nconst lines = data.split(\"\\n\");\nconst out: string[] = [];\nlet count = 0;\n\nfunction match(p: string, t: string): boolean {\n  let i = 0, j = 0, star = -1, mark = 0;\n  const n = t.length, m = p.length;\n  while (i < n) {\n    if (j < m && (p[j] === \"?\" || p[j] === t[i])) {\n      i++; j++;\n    } else if (j < m && p[j] === \"*\") {\n      star = j; mark = i; j++;\n    } else if (star !== -1) {\n      j = star + 1; mark++; i = mark;\n    } else {\n      return false;\n    }\n  }\n  while (j < m && p[j] === \"*\") j++;\n  return j === m;\n}\n\nfor (let raw of lines) {\n  const line = raw.replace(/\\r$/, \"\");\n  if (line.length === 0) continue;\n  const sp = line.indexOf(\" \");\n  let p: string, t: string;\n  if (sp < 0) { p = line; t = \"\"; } else { p = line.slice(0, sp); t = line.slice(sp + 1); }\n  if (match(p, t)) { out.push(\"yes\"); count++; } else out.push(\"no\");\n}\nout.push(\"matches \" + count);\nprocess.stdout.write(out.join(\"\\n\") + \"\\n\");\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.019208,
+    "input": 2,
+    "cache_write": 1040,
+    "cache_read": 0,
+    "output": 544,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

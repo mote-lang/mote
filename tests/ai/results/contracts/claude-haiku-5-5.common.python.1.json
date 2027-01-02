@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "common",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.read().split()\n    idx = 0\n    n = int(data[idx]); idx += 1\n    A = [int(x) for x in data[idx:idx + n]]\n    idx += n\n    m = int(data[idx]); idx += 1\n    B = [int(x) for x in data[idx:idx + m]]\n    idx += m\n\n    # L[i][j] = LCS length of A[i:] and B[j:]\n    L = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n - 1, -1, -1):\n        for j in range(m - 1, -1, -1):\n            best = L[i + 1][j]\n            if L[i][j + 1] > best:\n                best = L[i][j + 1]\n            if A[i] == B[j] and L[i + 1][j + 1] + 1 > best:\n                best = L[i + 1][j + 1] + 1\n            L[i][j] = best\n\n    res = []\n    i = 0\n    j = 0\n    k = L[0][0]\n    while k > 0:\n        found = False\n        for p in range(i, n):\n            v = A[p]\n            q = -1\n            for t in range(j, m):\n                if B[t] == v:\n                    q = t\n                    break\n            if q == -1:\n                continue\n            if L[p + 1][q + 1] >= k - 1:\n                res.append(v)\n                i = p + 1\n                j = q + 1\n                k -= 1\n                found = True\n                break\n        if not found:\n            break  # should not happen\n\n    print(len(res))\n    if res:\n        print(\" \".join(map(str, res)))\n    else:\n        print(\"empty\")\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001287,
+    "input": 2,
+    "cache_write": 1076,
+    "cache_read": 0,
+    "output": 2143,
+    "thinking": 1404
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

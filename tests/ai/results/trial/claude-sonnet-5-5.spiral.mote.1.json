@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "spiral",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> w = strings.words(ref text);\n    int r = parseInt(ref w[0])?;\n    int c = parseInt(ref w[1])?;\n    mut List<int> g = [];\n    for (int k = 0; k < r * c; k++) {\n        int v = parseInt(ref w[2 + k])?;\n        add(mut ref g, v);\n    }\n    mut List<String> parts = [];\n    mut int top = 0;\n    mut int bottom = r - 1;\n    mut int left = 0;\n    mut int right = c - 1;\n    while (top <= bottom && left <= right) {\n        for (int j = left; j <= right; j++) {\n            add(mut ref parts, toString(g[top * c + j]));\n        }\n        top += 1;\n        for (int i = top; i <= bottom; i++) {\n            add(mut ref parts, toString(g[i * c + right]));\n        }\n        right -= 1;\n        if (top <= bottom) {\n            for (int j = right; j >= left; j--) {\n                add(mut ref parts, toString(g[bottom * c + j]));\n            }\n            bottom -= 1;\n        }\n        if (left <= right) {\n            for (int i = bottom; i >= top; i--) {\n                add(mut ref parts, toString(g[i * c + left]));\n            }\n            left += 1;\n        }\n    }\n    print(join(ref parts, \" \"));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.017512,
+    "input": 2,
+    "cache_write": 865,
+    "cache_read": 15280,
+    "output": 1252,
+    "thinking": 754
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

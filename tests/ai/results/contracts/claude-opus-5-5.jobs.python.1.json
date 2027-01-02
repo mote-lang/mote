@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "jobs",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys, heapq\n\ndef main():\n    lines = sys.stdin.read().split('\\n')\n    if not lines:\n        return\n    jobs = lines[0].split()\n    deps = set()\n    for line in lines[1:]:\n        p = line.split()\n        if len(p) >= 2:\n            deps.add((p[0], p[1]))\n    indeg = {j: 0 for j in jobs}\n    succ = {j: [] for j in jobs}\n    for a, b in deps:\n        if a not in indeg:\n            indeg[a] = 0; succ[a] = []\n        if b not in indeg:\n            indeg[b] = 0; succ[b] = []\n        succ[a].append(b)\n        indeg[b] += 1\n    heap = [j for j in indeg if indeg[j] == 0]\n    heapq.heapify(heap)\n    order = []\n    done = set()\n    while heap:\n        j = heapq.heappop(heap)\n        order.append(j)\n        done.add(j)\n        for b in succ[j]:\n            indeg[b] -= 1\n            if indeg[b] == 0:\n                heapq.heappush(heap, b)\n    out = \"order:\" + \"\".join(\" \" + j for j in order)\n    print(out)\n    never = sorted(j for j in indeg if j not in done)\n    if never:\n        print(\"never:\" + \"\".join(\" \" + j for j in never))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.02014,
+    "input": 2,
+    "cache_write": 1064,
+    "cache_read": 0,
+    "output": 581,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "task": "records",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\nuse std::cmp::Ordering;\n\n#[derive(Clone)]\nstruct R { name: String, age: i64, pts: i64 }\n\nfn cmp_rule(a: &R, b: &R, rule: &str) -> Ordering {\n    let (sign, key) = rule.split_at(1);\n    let o = match key {\n        \"name\" => a.name.cmp(&b.name),\n        \"age\" => a.age.cmp(&b.age),\n        _ => a.pts.cmp(&b.pts),\n    };\n    if sign == \"-\" { o.reverse() } else { o }\n}\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    let mut lines = s.lines();\n    let first = lines.next().unwrap_or(\"\");\n    let rules: Vec<String> = first.split_whitespace().map(|x| x.to_string()).collect();\n    let r1 = rules.get(0).cloned().unwrap_or(\"+name\".to_string());\n    let r2 = rules.get(1).cloned().unwrap_or(\"+age\".to_string());\n    let mut recs: Vec<R> = Vec::new();\n    for l in lines {\n        let p: Vec<&str> = l.split_whitespace().collect();\n        if p.len() < 3 { continue; }\n        recs.push(R { name: p[0].to_string(), age: p[1].parse().unwrap(), pts: p[2].parse().unwrap() });\n    }\n    recs.sort_by(|a, b| cmp_rule(a, b, &r1).then_with(|| cmp_rule(a, b, &r2)));\n    let mut out = String::new();\n    for r in &recs {\n        out.push_str(&format!(\"{} {} {}\\n\", r.name, r.age, r.pts));\n    }\n    if recs.is_empty() {\n        out.push_str(\"first: none\\n\");\n    } else {\n        let f = recs[0].clone();\n        let names: Vec<&str> = recs.iter()\n            .filter(|r| cmp_rule(r, &f, &r1) == Ordering::Equal && cmp_rule(r, &f, &r2) == Ordering::Equal)\n            .map(|r| r.name.as_str()).collect();\n        out.push_str(&format!(\"first: {}\\n\", names.join(\" \")));\n    }\n    print!(\"{}\", out);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "cost": 0.029188,
+    "input": 2,
+    "cache_write": 1220,
+    "cache_read": 0,
+    "output": 971,
+    "thinking": 110
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

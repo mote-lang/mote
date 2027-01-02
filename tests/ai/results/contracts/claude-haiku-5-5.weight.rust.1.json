@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "weight",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::{self, Read};\n\nfn main() {\n    let mut s = String::new();\n    io::stdin().read_to_string(&mut s).unwrap();\n    let mut it = s.split_ascii_whitespace().map(|x| x.parse::<i64>().unwrap());\n\n    let w = it.next().unwrap_or(0) as usize;\n    let n = it.next().unwrap_or(0) as usize;\n\n    // dp[c] = maximum value achievable with total weight <= c\n    let mut dp = vec![0i64; w + 1];\n\n    for _ in 0..n {\n        let wt = match it.next() {\n            Some(v) => v as usize,\n            None => break,\n        };\n        let val = it.next().unwrap_or(0);\n        if wt > w {\n            continue;\n        }\n        for c in (wt..=w).rev() {\n            let cand = dp[c - wt] + val;\n            if cand > dp[c] {\n                dp[c] = cand;\n            }\n        }\n    }\n\n    println!(\"{}\", dp[w]);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000772,
+    "input": 2,
+    "cache_write": 1027,
+    "cache_read": 0,
+    "output": 1132,
+    "thinking": 649
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

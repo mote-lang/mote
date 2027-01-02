@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "common",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import { readFileSync } from \"fs\";\n\nconst data: number[] = readFileSync(0, \"utf8\")\n  .split(/\\s+/)\n  .filter((s) => s.length > 0)\n  .map((s) => Number(s));\n\nlet pos = 0;\nconst n: number = pos < data.length ? data[pos++] : 0;\nconst A: number[] = [];\nfor (let k = 0; k < n; k++) {\n  A.push(data[pos++]);\n}\nconst m: number = pos < data.length ? data[pos++] : 0;\nconst B: number[] = [];\nfor (let k = 0; k < m; k++) {\n  B.push(data[pos++]);\n}\n\n// f[i][j] = LCS length of A[i..] and B[j..]\nconst f: number[][] = [];\nfor (let i = 0; i <= n; i++) {\n  f.push(new Array<number>(m + 1).fill(0));\n}\nfor (let i = n - 1; i >= 0; i--) {\n  for (let j = m - 1; j >= 0; j--) {\n    let best = Math.max(f[i + 1][j], f[i][j + 1]);\n    if (A[i] === B[j]) {\n      best = Math.max(best, 1 + f[i + 1][j + 1]);\n    }\n    f[i][j] = best;\n  }\n}\n\nconst result: number[] = [];\nlet i = 0;\nlet j = 0;\nlet rem = f[0][0];\nwhile (rem > 0) {\n  let chosen = false;\n  for (let p = i; p < n && !chosen; p++) {\n    // smallest q >= j with B[q] === A[p]\n    let q = -1;\n    for (let t = j; t < m; t++) {\n      if (B[t] === A[p]) {\n        q = t;\n        break;\n      }\n    }\n    if (q >= 0 && f[p + 1][q + 1] >= rem - 1) {\n      result.push(A[p]);\n      i = p + 1;\n      j = q + 1;\n      rem--;\n      chosen = true;\n    }\n  }\n  if (!chosen) {\n    break; // should not happen\n  }\n}\n\nconst out: string[] = [];\nout.push(String(result.length));\nout.push(result.length === 0 ? \"empty\" : result.join(\" \"));\nconsole.log(out.join(\"\\n\"));\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001756,
+    "input": 2,
+    "cache_write": 1098,
+    "cache_read": 0,
+    "output": 3073,
+    "thinking": 2102
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

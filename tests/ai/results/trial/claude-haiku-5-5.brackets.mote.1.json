@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "brackets",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "String check(ref String line) {\n    List<byte> bytes = toBytes(ref line);\n    mut List<int> stack = [];\n    for (int i = 0; i < bytes.length; i++) {\n        int c = bytes[i];\n        if (c == 40) {\n            add(mut ref stack, 41);\n        } else if (c == 91) {\n            add(mut ref stack, 93);\n        } else if (c == 123) {\n            add(mut ref stack, 125);\n        } else if (c == 41 || c == 93 || c == 125) {\n            if (stack.length == 0) {\n                return \"wrong at \" + toString(i + 1);\n            }\n            int top = stack[stack.length - 1];\n            if (top != c) {\n                return \"wrong at \" + toString(i + 1);\n            }\n            removeAt(mut ref stack, stack.length - 1);\n        }\n    }\n    if (stack.length == 0) {\n        return \"ok\";\n    }\n    mut String s = \"\";\n    for (int j = stack.length - 1; j >= 0; j--) {\n        int e = stack[j];\n        if (e == 41) {\n            s += \")\";\n        } else if (e == 93) {\n            s += \"]\";\n        } else {\n            s += \"}\";\n        }\n    }\n    return \"missing \" + s;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> parts = split(ref text, \"\\n\");\n    int n = parseInt(trim(ref parts[0]))?;\n    for (int k = 1; k <= n; k++) {\n        if (k < parts.length) {\n            print(check(ref parts[k]));\n        } else {\n            print(\"ok\");\n        }\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.00271,
+    "input": 2,
+    "cache_write": 943,
+    "cache_read": 15280,
+    "output": 4736,
+    "thinking": 4179
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "sudoku",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "boolean ok(ref List<int> g, int pos, int d) {\n    int r = pos / 9;\n    int c = pos % 9;\n    for (int i = 0; i < 9; i++) {\n        if (i != c && g[r * 9 + i] == d) {\n            return false;\n        }\n        if (i != r && g[i * 9 + c] == d) {\n            return false;\n        }\n    }\n    int br = r / 3 * 3;\n    int bc = c / 3 * 3;\n    for (int i = 0; i < 3; i++) {\n        for (int j = 0; j < 3; j++) {\n            int idx = (br + i) * 9 + bc + j;\n            if (idx != pos && g[idx] == d) {\n                return false;\n            }\n        }\n    }\n    return true;\n}\n\nboolean solve(mut ref List<int> g) {\n    mut int best = -1;\n    mut int bestCount = 10;\n    for (int pos = 0; pos < 81; pos++) {\n        if (g[pos] == 0) {\n            mut int cnt = 0;\n            for (int d = 1; d <= 9; d++) {\n                if (ok(ref g, pos, d)) {\n                    cnt += 1;\n                }\n            }\n            if (cnt == 0) {\n                return false;\n            }\n            if (cnt < bestCount) {\n                bestCount = cnt;\n                best = pos;\n            }\n        }\n    }\n    if (best < 0) {\n        return true;\n    }\n    for (int d = 1; d <= 9; d++) {\n        if (ok(ref g, best, d)) {\n            g[best] = d;\n            if (solve(mut ref g)) {\n                return true;\n            }\n            g[best] = 0;\n        }\n    }\n    return false;\n}\n\nResult<void> main() {\n    String text = readInput()?;\n    List<String> parts = split(ref text, \"\\n\");\n    mut List<int> g = [];\n    for (ref String line : parts) {\n        String t = trim(ref line);\n        if (countBytes(ref t) > 0) {\n            List<byte> bs = toBytes(ref t);\n            for (byte b : bs) {\n                if (b == 46) {\n                    add(mut ref g, 0);\n                } else {\n                    add(mut ref g, toInt(b) - 48);\n                }\n            }\n        }\n    }\n    if (g.length != 81) {\n        print(\"none\");\n        return Ok();\n    }\n    mut boolean valid = true;\n    for (int pos = 0; pos < 81; pos++) {\n        if (g[pos] != 0) {\n            if (!ok(ref g, pos, g[pos])) {\n                valid = false;\n            }\n        }\n    }\n    if (!valid) {\n        print(\"none\");\n        return Ok();\n    }\n    if (solve(mut ref g)) {\n        for (int r = 0; r < 9; r++) {\n            mut String row = \"\";\n            for (int c = 0; c < 9; c++) {\n                row += toString(g[r * 9 + c]);\n            }\n            print(ref row);\n        }\n    } else {\n        print(\"none\");\n    }\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.027438,
+    "input": 2,
+    "cache_write": 979,
+    "cache_read": 15280,
+    "output": 2199,
+    "thinking": 1181
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

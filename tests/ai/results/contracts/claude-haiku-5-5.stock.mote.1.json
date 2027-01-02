@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "mote",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    mut Map<String, long> stock = Map {};\n    mut Map<String, long> net = Map {};\n    mut long refused = 0;\n\n    for (String line : strings.lines(ref text)) {\n        List<String> words = strings.words(ref line);\n        if (words.length == 3) {\n            String cmd = copy(ref words[0]);\n            String item = copy(ref words[1]);\n            long amount = parseLong(ref words[2])?;\n\n            if (cmd == \"deliver\") {\n                long oldStock = orElse(get(ref stock, ref item), 0);\n                put(mut ref stock, copy(ref item), oldStock + amount);\n            } else if (cmd == \"sell\") {\n                long inStock = orElse(get(ref stock, ref item), 0);\n                if (inStock < amount) {\n                    refused += 1;\n                } else {\n                    put(mut ref stock, copy(ref item), inStock - amount);\n                    long sellNet = orElse(get(ref net, ref item), 0);\n                    put(mut ref net, copy(ref item), sellNet + amount);\n                }\n            } else if (cmd == \"return\") {\n                long soldSoFar = orElse(get(ref net, ref item), 0);\n                if (amount > soldSoFar) {\n                    refused += 1;\n                } else {\n                    long stockNow = orElse(get(ref stock, ref item), 0);\n                    put(mut ref stock, copy(ref item), stockNow + amount);\n                    put(mut ref net, copy(ref item), soldSoFar - amount);\n                }\n            } else {\n                refused += 1;\n            }\n        }\n    }\n\n    List<String> names = keys(ref stock);\n    sort(mut ref names);\n    for (ref String name : names) {\n        long finalStock = orElse(get(ref stock, ref name), 0);\n        long finalNet = orElse(get(ref net, ref name), 0);\n        print(name + \" \" + toString(finalStock) + \" \" + toString(finalNet));\n    }\n    print(\"refused \" + toString(refused));\n    return Ok();\n}\n",
+   "result": "not-built",
+   "errors": "It does not compile:\n```\nmain.mt:44:18: error [not-mutable]: This variable cannot change.\n  source says: \"names\"\n  see also: line 43, column 5\n  fix: Declare it with `mut`.\n\n```",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.004388,
+    "input": 2,
+    "cache_write": 1058,
+    "cache_read": 15280,
+    "output": 8046,
+    "thinking": 7222
+   }
+  },
+  {
+   "program": "import std/strings;\n\nResult<void> main() {\n    String text = readInput()?;\n    mut Map<String, long> stock = Map {};\n    mut Map<String, long> net = Map {};\n    mut long refused = 0;\n\n    for (String line : strings.lines(ref text)) {\n        List<String> words = strings.words(ref line);\n        if (words.length == 3) {\n            String cmd = copy(ref words[0]);\n            String item = copy(ref words[1]);\n            long amount = parseLong(ref words[2])?;\n\n            if (cmd == \"deliver\") {\n                long oldStock = orElse(get(ref stock, ref item), 0);\n                put(mut ref stock, copy(ref item), oldStock + amount);\n            } else if (cmd == \"sell\") {\n                long inStock = orElse(get(ref stock, ref item), 0);\n                if (inStock < amount) {\n                    refused += 1;\n                } else {\n                    put(mut ref stock, copy(ref item), inStock - amount);\n                    long sellNet = orElse(get(ref net, ref item), 0);\n                    put(mut ref net, copy(ref item), sellNet + amount);\n                }\n            } else if (cmd == \"return\") {\n                long soldSoFar = orElse(get(ref net, ref item), 0);\n                if (amount > soldSoFar) {\n                    refused += 1;\n                } else {\n                    long stockNow = orElse(get(ref stock, ref item), 0);\n                    put(mut ref stock, copy(ref item), stockNow + amount);\n                    put(mut ref net, copy(ref item), soldSoFar - amount);\n                }\n            } else {\n                refused += 1;\n            }\n        }\n    }\n\n    mut List<String> names = keys(ref stock);\n    sort(mut ref names);\n    for (ref String name : names) {\n        long finalStock = orElse(get(ref stock, ref name), 0);\n        long finalNet = orElse(get(ref net, ref name), 0);\n        print(name + \" \" + toString(finalStock) + \" \" + toString(finalNet));\n    }\n    print(\"refused \" + toString(refused));\n    return Ok();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.002178,
+    "input": 2,
+    "cache_write": 8158,
+    "cache_read": 16338,
+    "output": 765,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

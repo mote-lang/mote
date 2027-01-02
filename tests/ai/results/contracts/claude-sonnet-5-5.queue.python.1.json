@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys, heapq\n\ndef main():\n    d = {}\n    h = []\n    t = 0\n    out = []\n    for line in sys.stdin.read().split(\"\\n\"):\n        p = line.split()\n        if not p:\n            continue\n        c = p[0]\n        if c == \"add\":\n            n = p[1]\n            pr = int(p[2])\n            if n in d:\n                out.append(\"refused\")\n            else:\n                t += 1\n                d[n] = (pr, t)\n                heapq.heappush(h, (-pr, t, n))\n        elif c == \"change\":\n            n = p[1]\n            pr = int(p[2])\n            if n not in d:\n                out.append(\"refused\")\n            else:\n                j = d[n][1]\n                d[n] = (pr, j)\n                heapq.heappush(h, (-pr, j, n))\n        elif c == \"leave\":\n            n = p[1]\n            if n in d:\n                del d[n]\n            else:\n                out.append(\"refused\")\n        elif c == \"next\":\n            res = None\n            while h:\n                np_, j, n = heapq.heappop(h)\n                if n in d and d[n] == (-np_, j):\n                    res = n\n                    del d[n]\n                    break\n            out.append(res if res is not None else \"nobody\")\n    out.append(\"waiting %d\" % len(d))\n    print(\"\\n\".join(out))\n\nmain()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.011424,
+    "input": 2,
+    "cache_write": 1225,
+    "cache_read": 0,
+    "output": 652,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

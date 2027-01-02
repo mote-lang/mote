@@ -1,0 +1,450 @@
+{
+ "inputs": [
+  {
+   "input": "\"a b\"  \n",
+   "output": "\"a b\"\n"
+  },
+  {
+   "input": "[ null ,[[\n-17  ]\n,\"\"], false]\n\n",
+   "output": "[\n  null,\n  [\n    [\n      -17\n    ],\n    \"\"\n  ],\n  false\n]\n"
+  },
+  {
+   "input": " \"a b\"\n",
+   "output": "\"a b\"\n"
+  },
+  {
+   "input": "  fals:\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "[true\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": " \\0  \n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "0  [\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "-17 \n",
+   "output": "-17\n"
+  },
+  {
+   "input": " \"\"\n\n",
+   "output": "\"\"\n"
+  },
+  {
+   "input": "\nfalse\n]\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "\"\"\n\n",
+   "output": "\"\"\n"
+  },
+  {
+   "input": "\nnull  \n",
+   "output": "null\n"
+  },
+  {
+   "input": "{} \n",
+   "output": "{}\n"
+  },
+  {
+   "input": ",\n} \n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "\n[]\n",
+   "output": "[]\n"
+  },
+  {
+   "input": "  [\"\"\n]\n",
+   "output": "[\n  \"\"\n]\n"
+  },
+  {
+   "input": "  -17\n",
+   "output": "-17\n"
+  },
+  {
+   "input": " -170\n",
+   "output": "-170\n"
+  },
+  {
+   "input": "\n{\"x\"\n:12 ,  \"x\":\n\"{,}\" , \"y\" :  {  }\n} \n",
+   "output": "{\n  \"x\": 12,\n  \"x\": \"{,}\",\n  \"y\": {}\n}\n"
+  },
+  {
+   "input": "\ntrue\n\n",
+   "output": "true\n"
+  },
+  {
+   "input": "\"\"{,}\"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "12  \n",
+   "output": "12\n"
+  },
+  {
+   "input": "} 0\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "null\n",
+   "output": "null\n"
+  },
+  {
+   "input": "\n0\"a b\"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": ": 0\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": " \"{,}\"  \n",
+   "output": "\"{,}\"\n"
+  },
+  {
+   "input": "\ntrue]\n\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "\n0 \n",
+   "output": "0\n"
+  },
+  {
+   "input": "\"a b\"\n",
+   "output": "\"a b\"\n"
+  },
+  {
+   "input": "-17\n",
+   "output": "-17\n"
+  },
+  {
+   "input": "12 \n",
+   "output": "12\n"
+  },
+  {
+   "input": " {\"x\" :\n\"a b\" }\n",
+   "output": "{\n  \"x\": \"a b\"\n}\n"
+  },
+  {
+   "input": "\n-17\n",
+   "output": "-17\n"
+  },
+  {
+   "input": "[0\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "0\n",
+   "output": "0\n"
+  },
+  {
+   "input": " [\n12, {\"x\"  :{  \"x\"  : null} ,\n\"x\": {\n\"x\":\"a b\" , \"x\": \"{,}\"},\"y\" :0 },\"a b\"]\n",
+   "output": "[\n  12,\n  {\n    \"x\": {\n      \"x\": null\n    },\n    \"x\": {\n      \"x\": \"a b\",\n      \"x\": \"{,}\"\n    },\n    \"y\": 0\n  },\n  \"a b\"\n]\n"
+  },
+  {
+   "input": "[]  \n",
+   "output": "[]\n"
+  },
+  {
+   "input": ",\n12\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": " \"{\"y\"  :\"\"  }\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "\"a b}\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": " \"a b\"\n\n",
+   "output": "\"a b\"\n"
+  },
+  {
+   "input": "[{\"x\":0 ,  \"x\"]: 12  }\n]\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "[]\n",
+   "output": "[]\n"
+  },
+  {
+   "input": "{\"x\":-17}\n",
+   "output": "{\n  \"x\": -17\n}\n"
+  },
+  {
+   "input": "true\n",
+   "output": "true\n"
+  },
+  {
+   "input": " \"\"  \n",
+   "output": "\"\"\n"
+  },
+  {
+   "input": " nul-l\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "\nnull\n",
+   "output": "null\n"
+  },
+  {
+   "input": "  x\"a b\"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "[  \"a b\",\n[  [] ,\"\",false],{ \"y\"  :-17 } ]  \n",
+   "output": "[\n  \"a b\",\n  [\n    [],\n    \"\",\n    false\n  ],\n  {\n    \"y\": -17\n  }\n]\n"
+  },
+  {
+   "input": "  {}\n",
+   "output": "{}\n"
+  },
+  {
+   "input": "12\n",
+   "output": "12\n"
+  },
+  {
+   "input": " \"-\"\n\n",
+   "output": "\"-\"\n"
+  },
+  {
+   "input": "[\"{,}\",  x12 ]\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": " \\\"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "true \"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "\"a b\"]\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "\n12\n",
+   "output": "12\n"
+  },
+  {
+   "input": "\n}\"a b\" \n",
+   "output": "invalid\n"
+  },
+  {
+   "input": ",false \n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "\n{ \"x\"\n:0,[ \"y\":\n{\"y\"\n:null},\n\"y\" :[  \"{,}\"\n]  }\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "false\n",
+   "output": "false\n"
+  },
+  {
+   "input": "[true0,0 ] \n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "  \"{,}\"\n\n",
+   "output": "\"{,}\"\n"
+  },
+  {
+   "input": " \"{,}\"\"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "fals\"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": " [\n]\n\n",
+   "output": "[]\n"
+  },
+  {
+   "input": "\n[12,\n{\"y\": {\n\"x\"\n:false } ,\"y\" :-17},\"\"]  \n",
+   "output": "[\n  12,\n  {\n    \"y\": {\n      \"x\": false\n    },\n    \"y\": -17\n  },\n  \"\"\n]\n"
+  },
+  {
+   "input": " \"}\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "[ ]\n\n",
+   "output": "[]\n"
+  },
+  {
+   "input": "\n\"\"\n",
+   "output": "\"\"\n"
+  },
+  {
+   "input": "\nfalse\n",
+   "output": "false\n"
+  },
+  {
+   "input": "true  \n",
+   "output": "true\n"
+  },
+  {
+   "input": "  {\"y\": false ,  \"x\" :false}\n",
+   "output": "{\n  \"y\": false,\n  \"x\": false\n}\n"
+  },
+  {
+   "input": " -1]  \n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "12\" \n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "{\"y\"\n:\"{,}\"  }\n\n",
+   "output": "{\n  \"y\": \"{,}\"\n}\n"
+  },
+  {
+   "input": " true\n\n",
+   "output": "true\n"
+  },
+  {
+   "input": "  \"a b\"\n",
+   "output": "\"a b\"\n"
+  },
+  {
+   "input": "\n{\"y\"\n: null\n,  \"y\":  {\"y\":true ,\"x\"\n:12,\"y\"\n:  true}, \"y\": null}\n",
+   "output": "{\n  \"y\": null,\n  \"y\": {\n    \"y\": true,\n    \"x\": 12,\n    \"y\": true\n  },\n  \"y\": null\n}\n"
+  },
+  {
+   "input": "[]\n\n",
+   "output": "[]\n"
+  },
+  {
+   "input": "{\"x\"  :\"{,}\"} \n",
+   "output": "{\n  \"x\": \"{,}\"\n}\n"
+  },
+  {
+   "input": "{\"y\"  : 12}\"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "  \"{,}\"\n",
+   "output": "\"{,}\"\n"
+  },
+  {
+   "input": "{}\n",
+   "output": "{}\n"
+  },
+  {
+   "input": "0\"\"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "trxe\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "fals-\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "{\"y\": [ {  \"y\":0,\"y\"  :0}  ,\"y\":{\n\"x\"  :[\"a b\"  ,  false\n,\n-17]}, \"y\": 0}\n\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "]\"\n",
+   "output": "invalid\n"
+  },
+  {
+   "input": "\"{,}\"  \n",
+   "output": "\"{,}\"\n"
+  },
+  {
+   "input": "\n\"a b\"\n",
+   "output": "\"a b\"\n"
+  },
+  {
+   "input": "{}\n\n",
+   "output": "{}\n"
+  },
+  {
+   "input": "{\"y\":12,\"y\":false }\n",
+   "output": "{\n  \"y\": 12,\n  \"y\": false\n}\n"
+  },
+  {
+   "input": "\n[false ,false]\n",
+   "output": "[\n  false,\n  false\n]\n"
+  },
+  {
+   "input": " false \n",
+   "output": "false\n"
+  },
+  {
+   "input": "null\n\n",
+   "output": "null\n"
+  },
+  {
+   "input": "true \n",
+   "output": "true\n"
+  },
+  {
+   "input": "{  }\n",
+   "output": "{}\n"
+  }
+ ],
+ "wrong": [
+  {
+   "source": "claude-haiku-5-5.json.python.1",
+   "change": "line 46: Eq to NotEq",
+   "wrong": 49,
+   "program": "import sys\n\nclass Bad(Exception):\n    pass\n\ndef main():\n    s = sys.stdin.read()\n    n = len(s)\n    pos = 0\n\n    def ws():\n        nonlocal pos\n        while pos < n and s[pos] in ' \\n\\r':\n            pos += 1\n\n    def parse_string():\n        nonlocal pos\n        start = pos\n        pos += 1\n        while True:\n            if pos >= n:\n                raise Bad()\n            ch = s[pos]\n            if ch == '\"':\n                break\n            if ch == '\\\\' or not 32 <= ord(ch) <= 126:\n                raise Bad()\n            pos += 1\n        pos += 1\n        return s[start:pos]\n\n    def is_digit(i):\n        return i < n and '0' <= s[i] <= '9'\n\n    def parse_number():\n        nonlocal pos\n        start = pos\n        neg = False\n        if s[pos] == '-':\n            neg = True\n            pos += 1\n        if not is_digit(pos):\n            raise Bad()\n        if s[pos] != '0':\n            if neg:\n                raise Bad()\n            pos += 1\n            digits = 1\n        else:\n            digits = 0\n            while is_digit(pos):\n                pos += 1\n                digits += 1\n        if digits > 15:\n            raise Bad()\n        return s[start:pos]\n\n    def parse_word():\n        nonlocal pos\n        for w in ('true', 'false', 'null'):\n            if s.startswith(w, pos):\n                pos += len(w)\n                return w\n        raise Bad()\n\n    def parse_value(depth):\n        nonlocal pos\n        ws()\n        if pos >= n:\n            raise Bad()\n        c = s[pos]\n        if c == '{':\n            return parse_obj(depth + 1)\n        if c == '[':\n            return parse_arr(depth + 1)\n        if c == '\"':\n            return ('str', parse_string())\n        if c == '-' or '0' <= c <= '9':\n            return ('num', parse_number())\n        if c in 'tfn':\n            return ('word', parse_word())\n        raise Bad()\n\n    def parse_obj(depth):\n        nonlocal pos\n        if depth > 100:\n            raise Bad()\n        pos += 1\n        members = []\n        ws()\n        if pos < n and s[pos] == '}':\n            pos += 1\n            return ('obj', members)\n        while True:\n            ws()\n            if pos >= n or s[pos] != '\"':\n                raise Bad()\n            key = parse_string()\n            ws()\n            if pos >= n or s[pos] != ':':\n                raise Bad()\n            pos += 1\n            val = parse_value(depth)\n            members.append((key, val))\n            ws()\n            if pos >= n:\n                raise Bad()\n            if s[pos] == ',':\n                pos += 1\n                continue\n            if s[pos] == '}':\n                pos += 1\n                return ('obj', members)\n            raise Bad()\n\n    def parse_arr(depth):\n        nonlocal pos\n        if depth > 100:\n            raise Bad()\n        pos += 1\n        items = []\n        ws()\n        if pos < n and s[pos] == ']':\n            pos += 1\n            return ('arr', items)\n        while True:\n            val = parse_value(depth)\n            items.append(val)\n            ws()\n            if pos >= n:\n                raise Bad()\n            if s[pos] == ',':\n                pos += 1\n                continue\n            if s[pos] == ']':\n                pos += 1\n                return ('arr', items)\n            raise Bad()\n\n    def render(v, ind):\n        kind = v[0]\n        if kind in ('str', 'num', 'word'):\n            return [v[1]]\n        if kind == 'obj':\n            members = v[1]\n            if not members:\n                return ['{}']\n            lines = ['{']\n            for i, (k, val) in enumerate(members):\n                sub = render(val, ind + 2)\n                member_lines = [' ' * (ind + 2) + k + ': ' + sub[0]] + sub[1:]\n                if i < len(members) - 1:\n                    member_lines[-1] += ','\n                lines.extend(member_lines)\n            lines.append(' ' * ind + '}')\n            return lines\n        items = v[1]\n        if not items:\n            return ['[]']\n        lines = ['[']\n        for i, val in enumerate(items):\n            sub = render(val, ind + 2)\n            item_lines = [' ' * (ind + 2) + sub[0]] + sub[1:]\n            if i < len(items) - 1:\n                item_lines[-1] += ','\n            lines.extend(item_lines)\n        lines.append(' ' * ind + ']')\n        return lines\n    try:\n        value = parse_value(0)\n        ws()\n        if pos != n:\n            raise Bad()\n    except (Bad, IndexError):\n        print('invalid')\n        return\n    print('\\n'.join(render(value, 0)))\nmain()"
+  },
+  {
+   "source": "claude-haiku-5-5.json.python.1",
+   "change": "line 63: If taken out",
+   "wrong": 75,
+   "program": "import sys\n\nclass Bad(Exception):\n    pass\n\ndef main():\n    s = sys.stdin.read()\n    n = len(s)\n    pos = 0\n\n    def ws():\n        nonlocal pos\n        while pos < n and s[pos] in ' \\n\\r':\n            pos += 1\n\n    def parse_string():\n        nonlocal pos\n        start = pos\n        pos += 1\n        while True:\n            if pos >= n:\n                raise Bad()\n            ch = s[pos]\n            if ch == '\"':\n                break\n            if ch == '\\\\' or not 32 <= ord(ch) <= 126:\n                raise Bad()\n            pos += 1\n        pos += 1\n        return s[start:pos]\n\n    def is_digit(i):\n        return i < n and '0' <= s[i] <= '9'\n\n    def parse_number():\n        nonlocal pos\n        start = pos\n        neg = False\n        if s[pos] == '-':\n            neg = True\n            pos += 1\n        if not is_digit(pos):\n            raise Bad()\n        if s[pos] == '0':\n            if neg:\n                raise Bad()\n            pos += 1\n            digits = 1\n        else:\n            digits = 0\n            while is_digit(pos):\n                pos += 1\n                digits += 1\n        if digits > 15:\n            raise Bad()\n        return s[start:pos]\n\n    def parse_word():\n        nonlocal pos\n        for w in ('true', 'false', 'null'):\n            pass\n        raise Bad()\n\n    def parse_value(depth):\n        nonlocal pos\n        ws()\n        if pos >= n:\n            raise Bad()\n        c = s[pos]\n        if c == '{':\n            return parse_obj(depth + 1)\n        if c == '[':\n            return parse_arr(depth + 1)\n        if c == '\"':\n            return ('str', parse_string())\n        if c == '-' or '0' <= c <= '9':\n            return ('num', parse_number())\n        if c in 'tfn':\n            return ('word', parse_word())\n        raise Bad()\n\n    def parse_obj(depth):\n        nonlocal pos\n        if depth > 100:\n            raise Bad()\n        pos += 1\n        members = []\n        ws()\n        if pos < n and s[pos] == '}':\n            pos += 1\n            return ('obj', members)\n        while True:\n            ws()\n            if pos >= n or s[pos] != '\"':\n                raise Bad()\n            key = parse_string()\n            ws()\n            if pos >= n or s[pos] != ':':\n                raise Bad()\n            pos += 1\n            val = parse_value(depth)\n            members.append((key, val))\n            ws()\n            if pos >= n:\n                raise Bad()\n            if s[pos] == ',':\n                pos += 1\n                continue\n            if s[pos] == '}':\n                pos += 1\n                return ('obj', members)\n            raise Bad()\n\n    def parse_arr(depth):\n        nonlocal pos\n        if depth > 100:\n            raise Bad()\n        pos += 1\n        items = []\n        ws()\n        if pos < n and s[pos] == ']':\n            pos += 1\n            return ('arr', items)\n        while True:\n            val = parse_value(depth)\n            items.append(val)\n            ws()\n            if pos >= n:\n                raise Bad()\n            if s[pos] == ',':\n                pos += 1\n                continue\n            if s[pos] == ']':\n                pos += 1\n                return ('arr', items)\n            raise Bad()\n\n    def render(v, ind):\n        kind = v[0]\n        if kind in ('str', 'num', 'word'):\n            return [v[1]]\n        if kind == 'obj':\n            members = v[1]\n            if not members:\n                return ['{}']\n            lines = ['{']\n            for i, (k, val) in enumerate(members):\n                sub = render(val, ind + 2)\n                member_lines = [' ' * (ind + 2) + k + ': ' + sub[0]] + sub[1:]\n                if i < len(members) - 1:\n                    member_lines[-1] += ','\n                lines.extend(member_lines)\n            lines.append(' ' * ind + '}')\n            return lines\n        items = v[1]\n        if not items:\n            return ['[]']\n        lines = ['[']\n        for i, val in enumerate(items):\n            sub = render(val, ind + 2)\n            item_lines = [' ' * (ind + 2) + sub[0]] + sub[1:]\n            if i < len(items) - 1:\n                item_lines[-1] += ','\n            lines.extend(item_lines)\n        lines.append(' ' * ind + ']')\n        return lines\n    try:\n        value = parse_value(0)\n        ws()\n        if pos != n:\n            raise Bad()\n    except (Bad, IndexError):\n        print('invalid')\n        return\n    print('\\n'.join(render(value, 0)))\nmain()"
+  },
+  {
+   "source": "claude-haiku-5-5.json.python.1",
+   "change": "line 47: If taken out",
+   "wrong": 2,
+   "program": "import sys\n\nclass Bad(Exception):\n    pass\n\ndef main():\n    s = sys.stdin.read()\n    n = len(s)\n    pos = 0\n\n    def ws():\n        nonlocal pos\n        while pos < n and s[pos] in ' \\n\\r':\n            pos += 1\n\n    def parse_string():\n        nonlocal pos\n        start = pos\n        pos += 1\n        while True:\n            if pos >= n:\n                raise Bad()\n            ch = s[pos]\n            if ch == '\"':\n                break\n            if ch == '\\\\' or not 32 <= ord(ch) <= 126:\n                raise Bad()\n            pos += 1\n        pos += 1\n        return s[start:pos]\n\n    def is_digit(i):\n        return i < n and '0' <= s[i] <= '9'\n\n    def parse_number():\n        nonlocal pos\n        start = pos\n        neg = False\n        if s[pos] == '-':\n            neg = True\n            pos += 1\n        if not is_digit(pos):\n            raise Bad()\n        if s[pos] == '0':\n            pass\n            pos += 1\n            digits = 1\n        else:\n            digits = 0\n            while is_digit(pos):\n                pos += 1\n                digits += 1\n        if digits > 15:\n            raise Bad()\n        return s[start:pos]\n\n    def parse_word():\n        nonlocal pos\n        for w in ('true', 'false', 'null'):\n            if s.startswith(w, pos):\n                pos += len(w)\n                return w\n        raise Bad()\n\n    def parse_value(depth):\n        nonlocal pos\n        ws()\n        if pos >= n:\n            raise Bad()\n        c = s[pos]\n        if c == '{':\n            return parse_obj(depth + 1)\n        if c == '[':\n            return parse_arr(depth + 1)\n        if c == '\"':\n            return ('str', parse_string())\n        if c == '-' or '0' <= c <= '9':\n            return ('num', parse_number())\n        if c in 'tfn':\n            return ('word', parse_word())\n        raise Bad()\n\n    def parse_obj(depth):\n        nonlocal pos\n        if depth > 100:\n            raise Bad()\n        pos += 1\n        members = []\n        ws()\n        if pos < n and s[pos] == '}':\n            pos += 1\n            return ('obj', members)\n        while True:\n            ws()\n            if pos >= n or s[pos] != '\"':\n                raise Bad()\n            key = parse_string()\n            ws()\n            if pos >= n or s[pos] != ':':\n                raise Bad()\n            pos += 1\n            val = parse_value(depth)\n            members.append((key, val))\n            ws()\n            if pos >= n:\n                raise Bad()\n            if s[pos] == ',':\n                pos += 1\n                continue\n            if s[pos] == '}':\n                pos += 1\n                return ('obj', members)\n            raise Bad()\n\n    def parse_arr(depth):\n        nonlocal pos\n        if depth > 100:\n            raise Bad()\n        pos += 1\n        items = []\n        ws()\n        if pos < n and s[pos] == ']':\n            pos += 1\n            return ('arr', items)\n        while True:\n            val = parse_value(depth)\n            items.append(val)\n            ws()\n            if pos >= n:\n                raise Bad()\n            if s[pos] == ',':\n                pos += 1\n                continue\n            if s[pos] == ']':\n                pos += 1\n                return ('arr', items)\n            raise Bad()\n\n    def render(v, ind):\n        kind = v[0]\n        if kind in ('str', 'num', 'word'):\n            return [v[1]]\n        if kind == 'obj':\n            members = v[1]\n            if not members:\n                return ['{}']\n            lines = ['{']\n            for i, (k, val) in enumerate(members):\n                sub = render(val, ind + 2)\n                member_lines = [' ' * (ind + 2) + k + ': ' + sub[0]] + sub[1:]\n                if i < len(members) - 1:\n                    member_lines[-1] += ','\n                lines.extend(member_lines)\n            lines.append(' ' * ind + '}')\n            return lines\n        items = v[1]\n        if not items:\n            return ['[]']\n        lines = ['[']\n        for i, val in enumerate(items):\n            sub = render(val, ind + 2)\n            item_lines = [' ' * (ind + 2) + sub[0]] + sub[1:]\n            if i < len(items) - 1:\n                item_lines[-1] += ','\n            lines.extend(item_lines)\n        lines.append(' ' * ind + ']')\n        return lines\n    try:\n        value = parse_value(0)\n        ws()\n        if pos != n:\n            raise Bad()\n    except (Bad, IndexError):\n        print('invalid')\n        return\n    print('\\n'.join(render(value, 0)))\nmain()"
+  },
+  {
+   "source": "claude-opus-5-5.json.python.1",
+   "change": "line 104: 0 to -1",
+   "wrong": 3,
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().decode('latin-1')\n    n = len(data)\n    pos = 0\n\n    class Bad(Exception):\n        pass\n\n    def ws():\n        nonlocal pos\n        while pos < n and data[pos] in ' \\n\\r':\n            pos += 1\n\n    def parse_string():\n        nonlocal pos\n        if pos >= n or data[pos] != '\"':\n            raise Bad\n        pos += 1\n        start = pos\n        while True:\n            if pos >= n:\n                raise Bad\n            c = data[pos]\n            if c == '\"':\n                s = data[start:pos]\n                pos += 1\n                return ('s', s)\n            o = ord(c)\n            if c == '\\\\' or o < 32 or o > 126:\n                raise Bad\n            pos += 1\n\n    def parse_value():\n        nonlocal pos\n        ws()\n        if pos >= n:\n            raise Bad\n        c = data[pos]\n        if c == '{':\n            pos += 1\n            members = []\n            ws()\n            if pos < n and data[pos] == '}':\n                pos += 1\n                return ('o', members)\n            while True:\n                ws()\n                k = parse_string()\n                ws()\n                if pos >= n or data[pos] != ':':\n                    raise Bad\n                pos += 1\n                v = parse_value()\n                members.append((k[1], v))\n                ws()\n                if pos >= n:\n                    raise Bad\n                if data[pos] == ',':\n                    pos += 1\n                    continue\n                if data[pos] == '}':\n                    pos += 1\n                    return ('o', members)\n                raise Bad\n        if c == '[':\n            pos += 1\n            items = []\n            ws()\n            if pos < n and data[pos] == ']':\n                pos += 1\n                return ('a', items)\n            while True:\n                v = parse_value()\n                items.append(v)\n                ws()\n                if pos >= n:\n                    raise Bad\n                if data[pos] == ',':\n                    pos += 1\n                    continue\n                if data[pos] == ']':\n                    pos += 1\n                    return ('a', items)\n                raise Bad\n        if c == '\"':\n            return parse_string()\n        for w in ('true', 'false', 'null'):\n            if data.startswith(w, pos):\n                pos += len(w)\n                return ('w', w)\n        start = pos\n        neg = False\n        if c == '-':\n            neg = True\n            pos += 1\n        ds = pos\n        while pos < n and '0' <= data[pos] <= '9':\n            pos += 1\n        digits = data[ds:pos]\n        if not digits or len(digits) > 15:\n            raise Bad\n        if digits[-1] == '0' and (len(digits) > 1 or neg):\n            raise Bad\n        return ('n', data[start:pos])\n    try:\n        v = parse_value()\n        ws()\n        if pos != n:\n            raise Bad\n    except Bad:\n        print('invalid')\n        return\n    out = []\n\n    def fmt(v, ind, prefix, suffix):\n        t = v[0]\n        sp = ' ' * ind\n        if t == 's':\n            out.append(sp + prefix + '\"' + v[1] + '\"' + suffix)\n        elif t in ('n', 'w'):\n            out.append(sp + prefix + v[1] + suffix)\n        elif t == 'a':\n            items = v[1]\n            if not items:\n                out.append(sp + prefix + '[]' + suffix)\n                return\n            out.append(sp + prefix + '[')\n            for i, it in enumerate(items):\n                fmt(it, ind + 2, '', ',' if i < len(items) - 1 else '')\n            out.append(sp + ']' + suffix)\n        else:\n            mem = v[1]\n            if not mem:\n                out.append(sp + prefix + '{}' + suffix)\n                return\n            out.append(sp + prefix + '{')\n            for i, (k, it) in enumerate(mem):\n                fmt(it, ind + 2, '\"' + k + '\": ', ',' if i < len(mem) - 1 else '')\n            out.append(sp + '}' + suffix)\n    fmt(v, 0, '', '')\n    sys.stdout.write('\\n'.join(out) + '\\n')\nsys.setrecursionlimit(10000)\nmain()"
+  },
+  {
+   "source": "claude-opus-5-5.json.python.1",
+   "change": "line 31: If taken out",
+   "wrong": 2,
+   "program": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().decode('latin-1')\n    n = len(data)\n    pos = 0\n\n    class Bad(Exception):\n        pass\n\n    def ws():\n        nonlocal pos\n        while pos < n and data[pos] in ' \\n\\r':\n            pos += 1\n\n    def parse_string():\n        nonlocal pos\n        if pos >= n or data[pos] != '\"':\n            raise Bad\n        pos += 1\n        start = pos\n        while True:\n            if pos >= n:\n                raise Bad\n            c = data[pos]\n            if c == '\"':\n                s = data[start:pos]\n                pos += 1\n                return ('s', s)\n            o = ord(c)\n            pass\n            pos += 1\n\n    def parse_value():\n        nonlocal pos\n        ws()\n        if pos >= n:\n            raise Bad\n        c = data[pos]\n        if c == '{':\n            pos += 1\n            members = []\n            ws()\n            if pos < n and data[pos] == '}':\n                pos += 1\n                return ('o', members)\n            while True:\n                ws()\n                k = parse_string()\n                ws()\n                if pos >= n or data[pos] != ':':\n                    raise Bad\n                pos += 1\n                v = parse_value()\n                members.append((k[1], v))\n                ws()\n                if pos >= n:\n                    raise Bad\n                if data[pos] == ',':\n                    pos += 1\n                    continue\n                if data[pos] == '}':\n                    pos += 1\n                    return ('o', members)\n                raise Bad\n        if c == '[':\n            pos += 1\n            items = []\n            ws()\n            if pos < n and data[pos] == ']':\n                pos += 1\n                return ('a', items)\n            while True:\n                v = parse_value()\n                items.append(v)\n                ws()\n                if pos >= n:\n                    raise Bad\n                if data[pos] == ',':\n                    pos += 1\n                    continue\n                if data[pos] == ']':\n                    pos += 1\n                    return ('a', items)\n                raise Bad\n        if c == '\"':\n            return parse_string()\n        for w in ('true', 'false', 'null'):\n            if data.startswith(w, pos):\n                pos += len(w)\n                return ('w', w)\n        start = pos\n        neg = False\n        if c == '-':\n            neg = True\n            pos += 1\n        ds = pos\n        while pos < n and '0' <= data[pos] <= '9':\n            pos += 1\n        digits = data[ds:pos]\n        if not digits or len(digits) > 15:\n            raise Bad\n        if digits[0] == '0' and (len(digits) > 1 or neg):\n            raise Bad\n        return ('n', data[start:pos])\n    try:\n        v = parse_value()\n        ws()\n        if pos != n:\n            raise Bad\n    except Bad:\n        print('invalid')\n        return\n    out = []\n\n    def fmt(v, ind, prefix, suffix):\n        t = v[0]\n        sp = ' ' * ind\n        if t == 's':\n            out.append(sp + prefix + '\"' + v[1] + '\"' + suffix)\n        elif t in ('n', 'w'):\n            out.append(sp + prefix + v[1] + suffix)\n        elif t == 'a':\n            items = v[1]\n            if not items:\n                out.append(sp + prefix + '[]' + suffix)\n                return\n            out.append(sp + prefix + '[')\n            for i, it in enumerate(items):\n                fmt(it, ind + 2, '', ',' if i < len(items) - 1 else '')\n            out.append(sp + ']' + suffix)\n        else:\n            mem = v[1]\n            if not mem:\n                out.append(sp + prefix + '{}' + suffix)\n                return\n            out.append(sp + prefix + '{')\n            for i, (k, it) in enumerate(mem):\n                fmt(it, ind + 2, '\"' + k + '\": ', ',' if i < len(mem) - 1 else '')\n            out.append(sp + '}' + suffix)\n    fmt(v, 0, '', '')\n    sys.stdout.write('\\n'.join(out) + '\\n')\nsys.setrecursionlimit(10000)\nmain()"
+  }
+ ],
+ "real": [
+  {
+   "name": "claude-haiku-5-5.json.typescript.1",
+   "language": "typescript",
+   "wrong": 21,
+   "stopped": 0,
+   "example": {
+    "input": "[  0  ,[\n {\n \"x\":-17,\n \"z\"  :\"\"\n ,\n \"z\"  :  -17 }, 0  ,  [  null,  true,\n [ ]] , {\n \"y\"\n : {\n \"y\" :  false\n ,  \"z\": { \"x\"\n :\n null,\n \"z\":\n {\"x\": -17\n ,  \"x\"\n : {\n \"y\" :0,  \"z\"\n :  -17 } ,\"x\" : -17  ,\"z\":  { \"x\"  :\"a b\"  ,  \"x\"  :\n \"a b\"  ,\"x\"\n : \"\" }  } ,\n \"x\"  :  [123456789012345,\"{,}\"\n ]\n ,\n \"z\"  :\"a b\"\n },\"y\":  [ -17,  [ null\n ,0\n ,  123456789012345\n ,  [ -17 ,\n \"\",  null,  \"a b\" ] ]  ,\n { \"y\"  : {\"x\": -17,\"y\"  :\"a b\"  , \"y\"\n :\n null,\"z\"  :-17 }, \"z\"\n : true,  \"x\": false\n }  ]\n , \"z\"  :\n -17 }  ,  \"x\" :  0  , \"x\":\n 123456789012345\n ,  \"x\"  : [\n ]  }  ]  ,\n \"a b\"\n ]\n",
+    "right": "[\n  0,\n  [\n    {\n      \"x\": -17,\n      \"z\": \"\",\n      \"z\": -17\n    },\n    0,\n    [\n      null,\n      true,\n      []\n    ],\n    {\n      \"y\": {\n        \"y\": false,\n        \"z\": {\n          \"x\": null,\n          \"z\": {\n            \"x\": -17,\n            \"x\": {\n              \"y\": 0,\n              \"z\": -17\n            },\n            \"x\": -17,\n            \"z\": {\n              \"x\": \"a b\",\n              \"x\": \"a b\",\n              \"x\": \"\"\n            }\n          },\n          \"x\": [\n            123456789012345,\n            \"{,}\"\n          ],\n          \"z\": \"a b\"\n        },\n        \"y\": [\n          -17,\n          [\n            null,\n            0,\n            123456789012345,\n            [\n              -17,\n              \"\",\n              null,\n              \"a b\"\n            ]\n          ],\n          {\n            \"y\": {\n              \"x\": -17,\n              \"y\": \"a b\",\n              \"y\": null,\n              \"z\": -17\n            },\n            \"z\": true,\n            \"x\": false\n          }\n        ],\n        \"z\": -17\n      },\n      \"x\": 0,\n      \"x\": 123456789012345,\n      \"x\": []\n    }\n  ],\n  \"a b\"\n]\n",
+    "got": "invalid\n"
+   },
+   "program": "import * as fs from \"node:fs\";\n\ntype Node =\n  | { k: \"raw\"; s: string }\n  | { k: \"obj\"; m: [string, Node][] }\n  | { k: \"arr\"; v: Node[] };\n\nconst MAX_DEPTH = 100;\n\nclass Invalid extends Error {}\n\nfunction fail(): never {\n  throw new Invalid(\"invalid\");\n}\n\nfunction parse(s: string): Node {\n  let pos = 0;\n  const len = s.length;\n\n  const isWs = (c: number): boolean => c === 32 || c === 10 || c === 13;\n\n  function ws(): void {\n    while (pos < len && isWs(s.charCodeAt(pos))) pos++;\n  }\n\n  function parseString(): string {\n    if (pos >= len || s.charCodeAt(pos) !== 34) fail();\n    const start = pos;\n    pos++;\n    while (true) {\n      if (pos >= len) fail();\n      const c = s.charCodeAt(pos);\n      if (c === 34) {\n        pos++;\n        return s.slice(start, pos);\n      }\n      if (c < 32 || c > 126 || c === 92) fail();\n      pos++;\n    }\n  }\n\n  function isDigit(c: number): boolean {\n    return c >= 48 && c <= 57;\n  }\n\n  function parseNumber(): string {\n    const start = pos;\n    if (pos < len && s.charCodeAt(pos) === 45) pos++;\n    const digitStart = pos;\n    if (pos >= len) fail();\n    const c0 = s.charCodeAt(pos);\n    if (c0 === 48) {\n      pos++;\n    } else if (c0 >= 49 && c0 <= 57) {\n      while (pos < len && isDigit(s.charCodeAt(pos))) pos++;\n    } else {\n      fail();\n    }\n    const digits = s.slice(digitStart, pos);\n    if (digits.length > 15) fail();\n    if (digits === \"0\" && digitStart > start) fail(); // \"-0\"\n    return s.slice(start, pos);\n  }\n\n  function literal(word: string): Node {\n    if (s.startsWith(word, pos)) {\n      pos += word.length;\n      return { k: \"raw\", s: word };\n    }\n    fail();\n  }\n\n  function parseValue(depth: number): Node {\n    ws();\n    if (pos >= len) fail();\n    const c = s.charCodeAt(pos);\n\n    if (c === 123) {\n      // '{'\n      const d = depth + 1;\n      if (d > MAX_DEPTH) fail();\n      pos++;\n      ws();\n      const members: [string, Node][] = [];\n      if (pos < len && s.charCodeAt(pos) === 125) {\n        pos++;\n        return { k: \"obj\", m: members };\n      }\n      while (true) {\n        const key = parseString();\n        ws();\n        if (pos >= len || s.charCodeAt(pos) !== 58) fail();\n        pos++;\n        const val = parseValue(d);\n        members.push([key, val]);\n        ws();\n        if (pos >= len) fail();\n        const sep = s.charCodeAt(pos);\n        if (sep === 44) {\n          pos++;\n          continue;\n        }\n        if (sep === 125) {\n          pos++;\n          return { k: \"obj\", m: members };\n        }\n        fail();\n      }\n    }\n\n    if (c === 91) {\n      // '['\n      const d = depth + 1;\n      if (d > MAX_DEPTH) fail();\n      pos++;\n      ws();\n      const items: Node[] = [];\n      if (pos < len && s.charCodeAt(pos) === 93) {\n        pos++;\n        return { k: \"arr\", v: items };\n      }\n      while (true) {\n        items.push(parseValue(d));\n        ws();\n        if (pos >= len) fail();\n        const sep = s.charCodeAt(pos);\n        if (sep === 44) {\n          pos++;\n          continue;\n        }\n        if (sep === 93) {\n          pos++;\n          return { k: \"arr\", v: items };\n        }\n        fail();\n      }\n    }\n\n    if (c === 34) {\n      return { k: \"raw\", s: parseString() };\n    }\n\n    if (c === 45 || isDigit(c)) {\n      return { k: \"raw\", s: parseNumber() };\n    }\n\n    if (c === 116) return literal(\"true\");\n    if (c === 102) return literal(\"false\");\n    if (c === 110) return literal(\"null\");\n\n    fail();\n  }\n\n  const node = parseValue(0);\n  ws();\n  if (pos !== len) fail();\n  return node;\n}\n\nfunction show(n: Node, ind: number): string {\n  if (n.k === \"raw\") return n.s;\n  if (n.k === \"obj\") {\n    if (n.m.length === 0) return \"{}\";\n    const pad = \" \".repeat(ind + 2);\n    const lines = n.m.map(\n      ([key, val], i) =>\n        pad + key + \": \" + show(val, ind + 2) + (i < n.m.length - 1 ? \",\" : \"\")\n    );\n    return \"{\\n\" + lines.join(\"\\n\") + \"\\n\" + \" \".repeat(ind) + \"}\";\n  }\n  if (n.v.length === 0) return \"[]\";\n  const pad = \" \".repeat(ind + 2);\n  const lines = n.v.map(\n    (val, i) => pad + show(val, ind + 2) + (i < n.v.length - 1 ? \",\" : \"\")\n  );\n  return \"[\\n\" + lines.join(\"\\n\") + \"\\n\" + \" \".repeat(ind) + \"]\";\n}\n\nfunction main(): void {\n  const input = fs.readFileSync(0, \"utf8\");\n  let output: string;\n  try {\n    const node = parse(input);\n    output = show(node, 0);\n  } catch {\n    output = \"invalid\";\n  }\n  process.stdout.write(output + \"\\n\");\n}\n\nmain();\n"
+  }
+ ]
+}

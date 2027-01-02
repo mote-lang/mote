@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "queue",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "",
+   "output": "waiting 0"
+  },
+  {
+   "input": "add a 5\nadd b 5\nchange a 5\nnext\nnext\nwaiting 0",
+   "output": "a\nb\nwaiting 0"
+  },
+  {
+   "input": "add a 1\nadd b 1\nleave a\nadd a 1\nnext\nnext\n",
+   "output": "b\na\nwaiting 0"
+  },
+  {
+   "input": "add a 1\nadd b 1\nnext\nadd a 1\nnext\nnext\n",
+   "output": "a\nb\na\nwaiting 0"
+  },
+  {
+   "input": "add x -1000\nadd y -999\nadd z 1000\nnext\nnext\nnext\n",
+   "output": "z\ny\nx\nwaiting 0"
+  },
+  {
+   "input": "add a 10\nadd b 5\nchange a 1\nnext\nnext\n",
+   "output": "b\na\nwaiting 0"
+  },
+  {
+   "input": "add a 1\nleave a\nchange a 2\nleave a\nadd a 3\n",
+   "output": "refused\nrefused\nwaiting 1"
+  },
+  {
+   "input": "add a 5\nadd b 3\nadd a 1\nnext\nnext\n",
+   "output": "refused\na\nb\nwaiting 0"
+  },
+  {
+   "input": "add a 0\nadd b 0\nadd c 0\nleave b\nnext\nnext\nnext\n",
+   "output": "a\nc\nnobody\nwaiting 0"
+  },
+  {
+   "input": "add a 1\nadd b 2\nadd c 3\nleave b\nnext\nchange a 7\nadd b 0\n",
+   "output": "c\nwaiting 2"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"\",\n    \"output\": \"waiting 0\"\n  },\n  {\n    \"input\": \"add a 5\\nadd b 5\\nchange a 5\\nnext\\nnext\\nwaiting 0\",\n    \"output\": \"a\\nb\\nwaiting 0\"\n  },\n  {\n    \"input\": \"add a 1\\nadd b 1\\nleave a\\nadd a 1\\nnext\\nnext\\n\",\n    \"output\": \"b\\na\\nwaiting 0\"\n  },\n  {\n    \"input\": \"add a 1\\nadd b 1\\nnext\\nadd a 1\\nnext\\nnext\\n\",\n    \"output\": \"a\\nb\\na\\nwaiting 0\"\n  },\n  {\n    \"input\": \"add x -1000\\nadd y -999\\nadd z 1000\\nnext\\nnext\\nnext\\n\",\n    \"output\": \"z\\ny\\nx\\nwaiting 0\"\n  },\n  {\n    \"input\": \"add a 10\\nadd b 5\\nchange a 1\\nnext\\nnext\\n\",\n    \"output\": \"b\\na\\nwaiting 0\"\n  },\n  {\n    \"input\": \"add a 1\\nleave a\\nchange a 2\\nleave a\\nadd a 3\\n\",\n    \"output\": \"refused\\nrefused\\nwaiting 1\"\n  },\n  {\n    \"input\": \"add a 5\\nadd b 3\\nadd a 1\\nnext\\nnext\\n\",\n    \"output\": \"refused\\na\\nb\\nwaiting 0\"\n  },\n  {\n    \"input\": \"add a 0\\nadd b 0\\nadd c 0\\nleave b\\nnext\\nnext\\nnext\\n\",\n    \"output\": \"a\\nc\\nnobody\\nwaiting 0\"\n  },\n  {\n    \"input\": \"add a 1\\nadd b 2\\nadd c 3\\nleave b\\nnext\\nchange a 7\\nadd b 0\\n\",\n    \"output\": \"c\\nwaiting 2\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001182,
+    "input": 2,
+    "cache_write": 1283,
+    "cache_read": 0,
+    "output": 1851,
+    "thinking": 1218
+   }
+  }
+ ]
+}

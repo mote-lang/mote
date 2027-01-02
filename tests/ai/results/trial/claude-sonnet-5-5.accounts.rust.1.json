@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "accounts",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::collections::BTreeMap;\nuse std::io::{self, Read, Write};\n\nfn main() {\n    let mut s = String::new();\n    io::stdin().read_to_string(&mut s).unwrap();\n    let mut m: BTreeMap<String, u128> = BTreeMap::new();\n    let mut out = String::new();\n    for (i, line) in s.lines().enumerate() {\n        let p: Vec<&str> = line.split_whitespace().collect();\n        let mut ok = false;\n        if !p.is_empty() {\n            match p[0] {\n                \"open\" if p.len() == 3 => {\n                    if let Ok(a) = p[2].parse::<u128>() {\n                        if !m.contains_key(p[1]) {\n                            m.insert(p[1].to_string(), a);\n                            ok = true;\n                        }\n                    }\n                }\n                \"deposit\" if p.len() == 3 => {\n                    if let Ok(a) = p[2].parse::<u128>() {\n                        if let Some(v) = m.get_mut(p[1]) {\n                            *v += a;\n                            ok = true;\n                        }\n                    }\n                }\n                \"transfer\" if p.len() == 4 => {\n                    if let Ok(a) = p[3].parse::<u128>() {\n                        if m.contains_key(p[1]) && m.contains_key(p[2]) && m[p[1]] >= a {\n                            if p[1] != p[2] {\n                                *m.get_mut(p[1]).unwrap() -= a;\n                                *m.get_mut(p[2]).unwrap() += a;\n                            }\n                            ok = true;\n                        }\n                    }\n                }\n                \"close\" if p.len() == 3 => {\n                    if p[1] != p[2] && m.contains_key(p[1]) && m.contains_key(p[2]) {\n                        let v = m.remove(p[1]).unwrap();\n                        *m.get_mut(p[2]).unwrap() += v;\n                        ok = true;\n                    }\n                }\n                _ => {}\n            }\n        }\n        if !ok {\n            out.push_str(&format!(\"line {} refused\\n\", i + 1));\n        }\n    }\n    let mut total: u128 = 0;\n    for (k, v) in &m {\n        out.push_str(&format!(\"{} {}\\n\", k, v));\n        total += *v;\n    }\n    out.push_str(&format!(\"total {}\\n\", total));\n    io::stdout().write_all(out.as_bytes()).unwrap();\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.015692,
+    "input": 2,
+    "cache_write": 1287,
+    "cache_read": 0,
+    "output": 1054,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

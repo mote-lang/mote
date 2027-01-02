@@ -1,0 +1,38 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "task": "stock",
+ "language": "rust",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "use std::io::*;\nuse std::collections::BTreeMap;\n\nfn main() {\n    let mut s = String::new();\n    stdin().read_to_string(&mut s).unwrap();\n    // (stock, net, delivered)\n    let mut m: BTreeMap<String, (i64, i64, bool)> = BTreeMap::new();\n    let mut r = 0;\n    for line in s.lines() {\n        let p: Vec<&str> = line.split_whitespace().collect();\n        if p.len() < 3 {\n            continue;\n        }\n        let n: i64 = p[2].parse().unwrap();\n        let e = m.entry(p[1].to_string()).or_insert((0, 0, false));\n        match p[0] {\n            \"deliver\" => {\n                e.0 += n;\n                e.2 = true;\n            }\n            \"sell\" => {\n                if e.0 < n {\n                    r += 1;\n                } else {\n                    e.0 -= n;\n                    e.1 += n;\n                }\n            }\n            _ => {\n                if e.1 < n {\n                    r += 1;\n                } else {\n                    e.0 += n;\n                    e.1 -= n;\n                }\n            }\n        }\n    }\n    let mut o = String::new();\n    for (k, v) in &m {\n        if v.2 {\n            o.push_str(&format!(\"{} {} {}\\n\", k, v.0, v.1));\n        }\n    }\n    o.push_str(&format!(\"refused {}\\n\", r));\n    print!(\"{}\", o);\n}\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "cost": 0.011422,
+    "input": 2,
+    "cache_write": 1227,
+    "cache_read": 0,
+    "output": 651,
+    "thinking": 0
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

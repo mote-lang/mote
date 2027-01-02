@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "wildcard",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "a*b*c abxbybc",
+   "output": "yes\nmatches 1"
+  },
+  {
+   "input": "a*b*c abxbyb",
+   "output": "no\nmatches 0"
+  },
+  {
+   "input": "??? abc\n??? ab\n??? abcd",
+   "output": "yes\nno\nno\nmatches 1"
+  },
+  {
+   "input": "**** z\n*?* q",
+   "output": "yes\nyes\nmatches 2"
+  },
+  {
+   "input": "a*a*a aa\na*a*a aaa",
+   "output": "no\nyes\nmatches 1"
+  },
+  {
+   "input": "*a?c aabac\n*b?c aabac",
+   "output": "no\nyes\nmatches 1"
+  },
+  {
+   "input": "? a\n? ab\n?? ab",
+   "output": "yes\nno\nyes\nmatches 2"
+  },
+  {
+   "input": "?*? a\n?*? ab\n*x*y* xyxy",
+   "output": "no\nyes\nyes\nmatches 2"
+  },
+  {
+   "input": "abc abd\nab* ab\na* b",
+   "output": "no\nyes\nno\nmatches 1"
+  },
+  {
+   "input": "*?b* ab\n*?b* ba",
+   "output": "yes\nno\nmatches 1"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"a*b*c abxbybc\",\n    \"output\": \"yes\\nmatches 1\"\n  },\n  {\n    \"input\": \"a*b*c abxbyb\",\n    \"output\": \"no\\nmatches 0\"\n  },\n  {\n    \"input\": \"??? abc\\n??? ab\\n??? abcd\",\n    \"output\": \"yes\\nno\\nno\\nmatches 1\"\n  },\n  {\n    \"input\": \"**** z\\n*?* q\",\n    \"output\": \"yes\\nyes\\nmatches 2\"\n  },\n  {\n    \"input\": \"a*a*a aa\\na*a*a aaa\",\n    \"output\": \"no\\nyes\\nmatches 1\"\n  },\n  {\n    \"input\": \"*a?c aabac\\n*b?c aabac\",\n    \"output\": \"no\\nyes\\nmatches 1\"\n  },\n  {\n    \"input\": \"? a\\n? ab\\n?? ab\",\n    \"output\": \"yes\\nno\\nyes\\nmatches 2\"\n  },\n  {\n    \"input\": \"?*? a\\n?*? ab\\n*x*y* xyxy\",\n    \"output\": \"no\\nyes\\nyes\\nmatches 2\"\n  },\n  {\n    \"input\": \"abc abd\\nab* ab\\na* b\",\n    \"output\": \"no\\nyes\\nno\\nmatches 1\"\n  },\n  {\n    \"input\": \"*?b* ab\\n*?b* ba\",\n    \"output\": \"yes\\nno\\nmatches 1\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001848,
+    "input": 2,
+    "cache_write": 1083,
+    "cache_read": 0,
+    "output": 3262,
+    "thinking": 2783
+   }
+  }
+ ]
+}

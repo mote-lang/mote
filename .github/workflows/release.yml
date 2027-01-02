@@ -37,4 +37,5 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "Mote $version" --generate-notes \
             "build/release/mote-$version-mac-x86_64.tar.gz" \
             "build/release/mote-$version-linux-x86_64.tar.gz" \
+            "build/release/mote-$version-linux-arm64.tar.gz" \
             "build/release/mote-$version-sha256.txt"

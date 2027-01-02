@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "sheet",
+ "kind": "tests",
+ "repeat": 1,
+ "check": [
+  {
+   "input": "",
+   "output": ""
+  },
+  {
+   "input": "set A1 -007\nshow A1",
+   "output": "-7"
+  },
+  {
+   "input": "set A1 12a\nset A2 x  y  z\nshow A1\nget A2\nget A3\nset A3 =A1*2\nget A3",
+   "output": "12a\nx  y  z\n\n#TEXT"
+  },
+  {
+   "input": "set A1 =  ( 1 + 2 ) * 3\nshow A1\nget A1\nset A2 =SUM( A1 : A1 ) + 1\nshow A2\nget A2",
+   "output": "=(1+2)*3\n9\n=SUM(A1:A1)+1\n10"
+  },
+  {
+   "input": "set A1 =7/2*2\nset A2 =-7/2\nset A3 =10-4-3\nset A4 =-(2+3)*2\nget A1\nget A2\nget A3\nget A4",
+   "output": "6\n-3\n3\n-10"
+  },
+  {
+   "input": "set A1 4\nset A2 hi\nset A3 =SUM(A1:A2)\nset A4 -9\nset B1 =COUNT(A1:A4)\nset B2 =MAX(C1:C3)\nset B3 =MAX(A1:A4)\nset B4 =SUM(A1:A4)\nget B1\nget B2\nget B3\nget B4",
+   "output": "3\n0\n4\n-1"
+  },
+  {
+   "input": "set A1 hi\nset A2 =A1+1\nset A3 =A2*2\nset A4 =1/0\nset A5 =A4+A1\nset A6 =SUM(A1:A1)\nset A7 =COUNT(A1:A2)\nget A2\nget A3\nget A5\nget A6\nget A7",
+   "output": "#TEXT\n#TEXT\n#DIV\n0\n#TEXT"
+  },
+  {
+   "input": "set A1 1\nset A2 2\nset A3 =A1+A2+SUM(A1:A2)\ninsert 2\nshow A4\nget A4\nget A2\nget A3",
+   "output": "=A1+A3+SUM(A1:A3)\n6\n\n2"
+  },
+  {
+   "input": "set A1 1\nset A2 2\nset A3 3\nset B1 =SUM(A2:A4)\nset C1 =A2+A3\nset D1 =SUM(A2:A2)\ndelete 2\nshow B1\nget B1\nshow C1\nget C1\nshow D1\nget D1",
+   "output": "=SUM(A2:A3)\n3\n=#REF+A2\n#REF\n=SUM(#REF)\n#REF"
+  },
+  {
+   "input": "set A1 =SUM(A1:A2)\nset A2 7\nset A3 =A1\nget A1\nget A3\nclear A1\nget A1\nget A3",
+   "output": "#CYCLE\n#CYCLE\n\n0"
+  }
+ ],
+ "attempts": [
+  {
+   "answer": "[\n  {\n    \"input\": \"\",\n    \"output\": \"\"\n  },\n  {\n    \"input\": \"set A1 -007\\nshow A1\",\n    \"output\": \"-7\"\n  },\n  {\n    \"input\": \"set A1 12a\\nset A2 x  y  z\\nshow A1\\nget A2\\nget A3\\nset A3 =A1*2\\nget A3\",\n    \"output\": \"12a\\nx  y  z\\n\\n#TEXT\"\n  },\n  {\n    \"input\": \"set A1 =  ( 1 + 2 ) * 3\\nshow A1\\nget A1\\nset A2 =SUM( A1 : A1 ) + 1\\nshow A2\\nget A2\",\n    \"output\": \"=(1+2)*3\\n9\\n=SUM(A1:A1)+1\\n10\"\n  },\n  {\n    \"input\": \"set A1 =7/2*2\\nset A2 =-7/2\\nset A3 =10-4-3\\nset A4 =-(2+3)*2\\nget A1\\nget A2\\nget A3\\nget A4\",\n    \"output\": \"6\\n-3\\n3\\n-10\"\n  },\n  {\n    \"input\": \"set A1 4\\nset A2 hi\\nset A3 =SUM(A1:A2)\\nset A4 -9\\nset B1 =COUNT(A1:A4)\\nset B2 =MAX(C1:C3)\\nset B3 =MAX(A1:A4)\\nset B4 =SUM(A1:A4)\\nget B1\\nget B2\\nget B3\\nget B4\",\n    \"output\": \"3\\n0\\n4\\n-1\"\n  },\n  {\n    \"input\": \"set A1 hi\\nset A2 =A1+1\\nset A3 =A2*2\\nset A4 =1/0\\nset A5 =A4+A1\\nset A6 =SUM(A1:A1)\\nset A7 =COUNT(A1:A2)\\nget A2\\nget A3\\nget A5\\nget A6\\nget A7\",\n    \"output\": \"#TEXT\\n#TEXT\\n#DIV\\n0\\n#TEXT\"\n  },\n  {\n    \"input\": \"set A1 1\\nset A2 2\\nset A3 =A1+A2+SUM(A1:A2)\\ninsert 2\\nshow A4\\nget A4\\nget A2\\nget A3\",\n    \"output\": \"=A1+A3+SUM(A1:A3)\\n6\\n\\n2\"\n  },\n  {\n    \"input\": \"set A1 1\\nset A2 2\\nset A3 3\\nset B1 =SUM(A2:A4)\\nset C1 =A2+A3\\nset D1 =SUM(A2:A2)\\ndelete 2\\nshow B1\\nget B1\\nshow C1\\nget C1\\nshow D1\\nget D1\",\n    \"output\": \"=SUM(A2:A3)\\n3\\n=#REF+A2\\n#REF\\n=SUM(#REF)\\n#REF\"\n  },\n  {\n    \"input\": \"set A1 =SUM(A1:A2)\\nset A2 7\\nset A3 =A1\\nget A1\\nget A3\\nclear A1\\nget A1\\nget A3\",\n    \"output\": \"#CYCLE\\n#CYCLE\\n\\n0\"\n  }\n]\n",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.003778,
+    "input": 2,
+    "cache_write": 2395,
+    "cache_read": 0,
+    "output": 6598,
+    "thinking": 5544
+   }
+  }
+ ]
+}

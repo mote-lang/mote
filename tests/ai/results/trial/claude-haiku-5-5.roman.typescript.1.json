@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "typescript",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import * as fs from \"fs\";\n\nconst ROMAN: [number, string][] = [\n  [1000, \"M\"], [900, \"CM\"], [500, \"D\"], [400, \"CD\"],\n  [100, \"C\"], [90, \"XC\"], [50, \"L\"], [40, \"XL\"],\n  [10, \"X\"], [9, \"IX\"], [5, \"V\"], [4, \"IV\"], [1, \"I\"],\n];\n\nconst CHAR_VALUE: Map<string, number> = new Map([\n  [\"I\", 1], [\"V\", 5], [\"X\", 10], [\"L\", 50],\n  [\"C\", 100], [\"D\", 500], [\"M\", 1000],\n]);\n\nfunction toRoman(n: number): string {\n  let r = \"\";\n  let rest = n;\n  for (const [v, s] of ROMAN) {\n    while (rest >= v) {\n      r += s;\n      rest -= v;\n    }\n  }\n  return r;\n}\n\nfunction fromRoman(s: string): number | null {\n  const vals: number[] = [];\n  for (const c of s) {\n    const v = CHAR_VALUE.get(c);\n    if (v === undefined) return null;\n    vals.push(v);\n  }\n  let total = 0;\n  for (let i = 0; i < vals.length; i++) {\n    if (i + 1 < vals.length && vals[i] < vals[i + 1]) {\n      total -= vals[i];\n    } else {\n      total += vals[i];\n    }\n  }\n  return total;\n}\n\nfunction main(): void {\n  let text = \"\";\n  try {\n    text = fs.readFileSync(0, \"utf8\");\n  } catch {\n    text = \"\";\n  }\n\n  const lines = text\n    .split(\"\\n\")\n    .map((l) => l.replace(/\\r$/, \"\"))\n    .filter((l) => l.length > 0);\n\n  const out: string[] = [];\n  let sum = 0;\n\n  for (const line of lines) {\n    if (/^-?\\d+$/.test(line)) {\n      const n = Number(line);\n      if (n >= 1 && n <= 3999) {\n        out.push(toRoman(n));\n        sum += n;\n      } else {\n        out.push(\"bad\");\n      }\n    } else if (/^[A-Z]+$/.test(line)) {\n      const v = fromRoman(line);\n      if (v !== null && v >= 1 && v <= 3999 && toRoman(v) === line) {\n        out.push(String(v));\n        sum += v;\n      } else {\n        out.push(\"bad\");\n      }\n    } else {\n      out.push(\"bad\");\n    }\n  }\n\n  out.push(`sum ${sum}`);\n  console.log(out.join(\"\\n\"));\n}\n\nmain();\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.001718,
+    "input": 2,
+    "cache_write": 1145,
+    "cache_read": 0,
+    "output": 2978,
+    "thinking": 2015
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}

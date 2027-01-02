@@ -1,0 +1,38 @@
+{
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "task": "roman",
+ "language": "python",
+ "repeat": 1,
+ "accepted": true,
+ "attempts": [
+  {
+   "program": "import sys\nimport re\n\nROMAN_TABLE = [\n    (1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"),\n    (100, \"C\"), (90, \"XC\"), (50, \"L\"), (40, \"XL\"),\n    (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"), (1, \"I\"),\n]\n\nROMAN_VALUES = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n\n\ndef to_roman(n):\n    parts = []\n    for value, symbol in ROMAN_TABLE:\n        while n >= value:\n            parts.append(symbol)\n            n -= value\n    return \"\".join(parts)\n\n\ndef from_roman(s):\n    total = 0\n    for i, ch in enumerate(s):\n        v = ROMAN_VALUES[ch]\n        if i + 1 < len(s) and ROMAN_VALUES[s[i + 1]] > v:\n            total -= v\n        else:\n            total += v\n    return total\n\n\ndef main():\n    data = sys.stdin.read().split(\"\\n\")\n    lines = [line.strip() for line in data]\n    lines = [line for line in lines if line != \"\"]\n\n    out = []\n    total = 0\n    digit_re = re.compile(r\"-?\\d+\")\n    word_re = re.compile(r\"[A-Z]+\")\n\n    for line in lines:\n        if digit_re.fullmatch(line):\n            n = int(line)\n            if 1 <= n <= 3999:\n                out.append(to_roman(n))\n                total += n\n            else:\n                out.append(\"bad\")\n        elif word_re.fullmatch(line):\n            v = from_roman(line)\n            if 1 <= v <= 3999 and to_roman(v) == line:\n                out.append(str(v))\n                total += v\n            else:\n                out.append(\"bad\")\n        else:\n            out.append(\"bad\")\n\n    out.append(\"sum \" + str(total))\n    sys.stdout.write(\"\\n\".join(out) + \"\\n\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "result": "accepted",
+   "errors": "",
+   "used": {
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "cost": 0.000881,
+    "input": 2,
+    "cache_write": 1126,
+    "cache_read": 0,
+    "output": 1311,
+    "thinking": 617
+   }
+  }
+ ],
+ "hidden": [
+  "right",
+  "right",
+  "right",
+  "stopped",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right",
+  "right"
+ ]
+}
