@@ -1,7 +1,7 @@
 """Feeds damaged programs to the compiler. It must always answer, and never crash or hang.
 
 If it accepts one, running the result must end in one of the ways that a Mote program can end, without leaking
-or misusing memory. The compiler in bootstrap/ gives a second opinion: a program that both accept must do
+or misusing memory. The stored compiler gives a second opinion: a program that both accept must do
 exactly the same. That catches mistakes made since the last `make freeze`, but not older ones.
 
 usage: python3 tests/fuzz.py [rounds] [seed] [--also-arm]
@@ -19,7 +19,7 @@ import sys
 import tempfile
 
 from damage import damage, damage_project
-from program import TARGET, run_program_file
+from program import TARGET, run_program_file, stored_name
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 also_arm = "--also-arm" in sys.argv
@@ -31,6 +31,9 @@ print(f"seed {seed}, {rounds} rounds")
 # Freed memory is overwritten, so that using it is likely to be noticed.
 ENV = {**os.environ, "MOTE_SECONDS": "5", "MOTE_MEGABYTES": "1000", "MOTE_CHECK_MEMORY": "1", "MOTE_JSON": "1"}
 RUNTIME = (ROOT / "runtime/runtime.mt").read_bytes()
+
+
+OLDER = stored_name()
 
 
 def compiled(compiler, data, modules, target=TARGET):
@@ -65,7 +68,7 @@ def check(number):
         return "rejected", data, modules, ""
     if r.returncode != 0:
         return "bad", data, modules, "the compiler: " + r.stderr.decode(errors="replace")[:3000]
-    older = compiled(f"bootstrap/{TARGET}", data, modules)
+    older = compiled(OLDER, data, modules)
     with tempfile.TemporaryDirectory() as folder:
         new = run(folder, "new", r.stdout)
         if new.returncode not in (0, 1, 2) or (new.returncode and not new.stderr.startswith(b"{")):

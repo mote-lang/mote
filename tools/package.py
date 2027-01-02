@@ -29,9 +29,9 @@ FILES = ["bin/mote", "runtime/runtime.mt", "runtime/start.mt", "docs/SYNTAX.md",
 FILES += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "std").rglob("*.mt"))
 version = (ROOT / "VERSION").read_text().strip()
 sys.path.append(str(ROOT / "tests"))
-from program import TARGET as target
-if (ROOT / "build/mote-compiler").read_bytes() != (ROOT / f"bootstrap/{target}").read_bytes():
-    sys.exit("bootstrap/ does not hold the current compiler: run `make freeze` and commit it first")
+from program import stored_name
+if (ROOT / "build/mote-compiler").read_bytes() != (ROOT / stored_name()).read_bytes():
+    sys.exit("the stored compiler is not the current one: run `make freeze` and commit it first")
 if subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, check=True).stdout:
     sys.exit("commit everything first, so that the packages belong to one commit")
 
@@ -49,7 +49,7 @@ sums = ""
 for system in "mac", "linux", "arm":
     folder = f"mote-{version}-" + ("linux-arm64" if system == "arm" else f"{system}-x86_64")
     contents = {name: (ROOT / name).read_bytes() for name in FILES}
-    contents["lib/mote-compiler"] = (ROOT / "bootstrap" / system).read_bytes()
+    contents["lib/mote-compiler"] = (ROOT / stored_name(system)).read_bytes()
     contents["lib/mote-start"] = start_for(system)
     contents["examples/items.mt"] = (ROOT / "tests/run/items.mt").read_bytes()
     raw = io.BytesIO()

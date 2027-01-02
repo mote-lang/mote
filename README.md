@@ -47,13 +47,14 @@ downloaded, because these are not signed by Apple. `curl` or `gh release downloa
 
 ## Build it from source
 
-This needs `git` and `make`, and Python for the tests. No C compiler is used.
+This needs `git`, `make` and `curl`, and Python for the tests. No C compiler is used. The first `make` downloads an older
+compiler, which builds this one.
 [Getting and building the compiler](docs/BUILDING.md) explains more: updating, older versions, and changing it.
 
 ```sh
 git clone https://github.com/mote-lang/mote.git
 cd mote
-make                              # builds the compiler with an older copy of itself
+make                              # builds the compiler with an older one
 bin/mote run tests/run/items.mt   # compiles and runs a program, with limits on time and memory
 echo 'void main() { print("hi"); }' | bin/mote run -   # the same without any file
 bin/mote build --for arm tests/run/items.mt -o items   # a program for another system, here Linux on ARM

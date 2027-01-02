@@ -11,6 +11,12 @@ import time
 TARGET = "mac" if sys.platform == "darwin" else "arm" if platform.machine() in ("aarch64", "arm64") else "linux"
 
 
+def stored_name(system=TARGET):
+    """The file with the stored compiler for a system. `make` downloads it."""
+    sums = (pathlib.Path(__file__).resolve().parent.parent / "bootstrap/checksums.txt").read_text()
+    return next(f"bootstrap/{name}-{sum}" for sum, name in (line.split() for line in sums.splitlines()) if name == system)
+
+
 def run_program_file(path, data, env, timeout):
     """Writes the program to a file, and runs it with no input."""
     pathlib.Path(path).write_bytes(data)
