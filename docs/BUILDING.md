@@ -14,6 +14,21 @@ the version for Intel with Rosetta, but this was not tried.
 
 ## 1. Download a release
 
+**From version 0.5.0 on**, one command installs Mote on macOS and Linux. `sh` does the same where there is no `bash`:
+
+```sh
+curl -fsSL https://github.com/mote-lang/mote/releases/latest/download/install.sh | bash
+mote upgrade            # later: changes to the newest version
+mote upgrade 0.5.0      # or to one that you name, also an older one
+```
+
+It needs no administrator. The versions are in `~/.mote`, and `~/.local/bin/mote` is a link to the one in use. `MOTE_HOME` and
+`MOTE_BIN` name other folders. It compares the package with its checksum and tries the new version before it changes the link.
+The version before stays, and older ones are removed. Mote never looks for a new version by itself. To remove Mote,
+delete `~/.mote` and `~/.local/bin/mote`.
+
+### Without the installer
+
 The [releases page](https://github.com/mote-lang/mote/releases) has a package for each system. It needs nothing else.
 For Linux, write `linux` instead of `mac`. From the next release on, there is also a package `linux-arm64`:
 
@@ -24,7 +39,10 @@ mote-0.4.0-mac-x86_64/bin/mote run mote-0.4.0-mac-x86_64/examples/items.mt
 ```
 
 To type only `mote`, add the folder `bin` to your `PATH`, or link to `bin/mote` from a folder that is in it. Keep the
-rest of the package where it is, because `bin/mote` uses it.
+rest of the package where it is, because `bin/mote` uses it. The library that programs import is in its folder `std`.
+
+To update such a copy, unpack the new version next to the old one and change the link or the `PATH`. Do not unpack it over the old one,
+and do not mix files of two versions: the compiler and the library belong together.
 
 macOS may refuse a package that a browser downloaded, because it is not signed by Apple. `curl` avoids that.
 

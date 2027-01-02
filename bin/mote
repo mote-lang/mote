@@ -8,6 +8,7 @@ usage='usage: mote check [--json] file.mt       only look for mistakes
        mote outline [--json] file.mt     show what other files can use of it, or of std/strings
        mote session [--json] [--done word]   keep files in memory, and work with them: `help` lists what it can do
        mote version
+       mote upgrade [version]           install the newest version, or the one that is named
 
 With `-` instead of a file, the program itself comes from standard input, and has no input of its own.
 `run` writes nothing to a disk.
@@ -47,6 +48,23 @@ action=${1:-}
 case $action in
 check | run | build | outline | session) ;;
 version | --version) echo "mote $(cat "$root/VERSION")"; exit 0 ;;
+upgrade)
+    # Only for what install.sh installed. It knows how to replace a version safely, so the new one's does all the work.
+    wanted=${1-latest}
+    [ $# -le 1 ] || { echo "$usage" >&2; exit 4; }
+    case $wanted in
+    latest) from=latest/download ;;
+    '' | *[!0-9.]*) fail 'a version is like 0.5.0' ;;
+    *) from=download/v$wanted ;;
+    esac
+    home=${root%/versions/*}
+    [ "$home" != "$root" ] && [ -f "$home/bin-folder" ] ||
+        fail "$root was not installed with install.sh. In a copy of the repository, run \`git pull\` and \`make\`. Otherwise see docs/BUILDING.md"
+    script=$(curl -fsSL --retry 3 "${MOTE_STORE:-https://github.com/mote-lang/mote/releases}/$from/install.sh") ||
+        fail "the installer of this version cannot be downloaded: $wanted"
+    printf '%s\n' "$script" | MOTE_HOME=$home MOTE_BIN=$(cat "$home/bin-folder") sh || exit 4
+    exit 0
+    ;;
 *) echo "$usage" >&2; exit 4 ;;
 esac
 format=text
@@ -96,6 +114,10 @@ while [ $# -gt 0 ]; do
     shift
 done
 [ -x "$compiler" ] || fail 'the compiler has not been built: run make'
+# Without this, a lost library would look like a mistake in the program. The last file of a package is std/strings.mt.
+for part in runtime/runtime.mt std/strings.mt; do
+    [ -r "$root/$part" ] || fail "this copy of Mote is not complete: $root/$part is missing. Get or unpack it again"
+done
 newline='
 '
 

@@ -54,6 +54,8 @@ test: all
 	python3 tests/command.py
 	python3 tests/reals.py
 	python3 tests/network.py
+	python3 tests/package.py
+	python3 tests/install.py
 
 fuzz: build/mote-compiler $(call stored,$(TARGET))
 	python3 tests/fuzz.py
@@ -61,7 +63,7 @@ fuzz: build/mote-compiler $(call stored,$(TARGET))
 # Builds and tests on Linux, in a container that can change nothing here and has no network.
 linux: $(call stored,linux)
 	docker run --rm --network none -v "$(CURDIR)":/mote:ro python:3 sh -c 'mkdir /w && cd /mote && \
-		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime std tests /w && cd /w && \
+		cp -R Makefile README.md LICENSE NOTICE bin VERSION bootstrap compiler docs examples runtime std tests tools /w && cd /w && \
 		make test && python3 tests/fuzz.py 1000'
 
 # The same for Linux on ARM. Docker emulates the processor if this one is another, which is slow. The second container
@@ -69,10 +71,10 @@ linux: $(call stored,linux)
 arm: build/mote-compiler $(call stored,linux)
 	@$(call compile,build/mote-compiler,arm,build/for-arm)
 	docker run --rm --network none --platform linux/arm64 -v "$(CURDIR)":/mote:ro python:3 sh -c 'mkdir /w && cd /mote && \
-		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime std tests /w && cd /w && \
+		cp -R Makefile README.md LICENSE NOTICE bin VERSION bootstrap compiler docs examples runtime std tests tools /w && cd /w && \
 		make OLDER=/mote/build/for-arm test'
 	docker run --rm --network none --platform linux/amd64 -v "$(CURDIR)":/mote:ro python:3 sh -c 'mkdir /w && cd /mote && \
-		cp -R Makefile README.md bin VERSION bootstrap compiler docs runtime std tests /w && cd /w && \
+		cp -R Makefile README.md LICENSE NOTICE bin VERSION bootstrap compiler docs examples runtime std tests tools /w && cd /w && \
 		make && python3 tests/fuzz.py 1000 --also-arm'
 
 # Measures the compiler and its programs against Rust, Go and C, in a container.

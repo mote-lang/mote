@@ -10,7 +10,7 @@ with no C compiler, assembler, linker or system library. `arm` always means Linu
 
 ```sh
 make            # the stored compiler (downloaded once to bootstrap/) builds the compiler, which then rebuilds itself and must give the same bytes
-make test       # run.py (compiler), command.py (bin/mote), reals.py (reading and printing doubles), network.py (std/http)
+make test       # run.py (compiler), command.py (bin/mote), reals.py (reading and printing doubles), network.py (std/http), package.py (a package, unpacked elsewhere), install.py (tools/install.sh, `mote upgrade`)
 make fuzz       # damaged programs, compared with what the stored compiler makes
 make linux      # build, test and fuzz on Linux in Docker
 make arm        # the same on ARM, emulated, and compares damaged programs with those for Intel. Takes 7 minutes
